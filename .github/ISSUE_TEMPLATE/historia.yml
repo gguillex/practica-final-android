@@ -1,0 +1,62 @@
+name: Historia de usuario
+description: Funcionalidad visible para el jugador (HU-xx)
+title: "HU-XX: "
+labels: ["historia"]
+body:
+  - type: textarea
+    id: historia
+    attributes:
+      label: Historia
+      description: Quién, qué y para qué.
+      placeholder: Como jugador, quiero ... para ...
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: Uno por línea, en formato Dado / Cuando / Entonces. Incluye al menos un caso de error.
+      placeholder: |
+        - Dado ..., cuando ..., entonces ...
+        - Dado ..., cuando ..., entonces ...
+    validations:
+      required: true
+  - type: dropdown
+    id: moscow
+    attributes:
+      label: Prioridad (MoSCoW)
+      options:
+        - Must
+        - Should
+        - Could
+        - Won't
+    validations:
+      required: true
+  - type: dropdown
+    id: puntos
+    attributes:
+      label: Story points
+      options:
+        - "1"
+        - "2"
+        - "3"
+        - "5"
+        - "8"
+    validations:
+      required: true
+  - type: input
+    id: sprint
+    attributes:
+      label: Sprint
+      placeholder: "Sprint 2"
+  - type: input
+    id: dependencias
+    attributes:
+      label: Dependencias
+      description: Issues que tienen que estar terminados antes.
+      placeholder: "#12, #14"
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas técnicas
+      description: Capas que toca, pareja asignada, enlaces al diseño...
