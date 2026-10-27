@@ -1,0 +1,60 @@
+name: Tarea técnica o de análisis
+description: Trabajo que no ve el jugador directamente (TT-xx o AN-xx)
+title: "TT-XX: "
+labels: ["tarea"]
+body:
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options:
+        - TT (tarea técnica)
+        - AN (análisis y diseño)
+    validations:
+      required: true
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Qué hay que hacer
+    validations:
+      required: true
+  - type: textarea
+    id: criterio
+    attributes:
+      label: Criterio de aceptación
+      description: Cómo se comprueba que está terminada.
+    validations:
+      required: true
+  - type: dropdown
+    id: moscow
+    attributes:
+      label: Prioridad (MoSCoW)
+      options:
+        - Must
+        - Should
+        - Could
+        - Won't
+    validations:
+      required: true
+  - type: dropdown
+    id: puntos
+    attributes:
+      label: Story points
+      description: Las tareas AN no se estiman.
+      options:
+        - Sin estimar
+        - "1"
+        - "2"
+        - "3"
+        - "5"
+        - "8"
+  - type: input
+    id: sprint
+    attributes:
+      label: Sprint
+      placeholder: "Sprint 0"
+  - type: input
+    id: dependencias
+    attributes:
+      label: Dependencias
+      placeholder: "#3"
