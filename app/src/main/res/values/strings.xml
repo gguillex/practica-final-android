@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- tools:locale: los textos están en español, para que el corrector del lint no los revise como inglés. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
     <string name="app_name">Club de Pádel Idle</string>
 
     <!-- Barra de navegación -->
@@ -15,6 +16,19 @@
     <string name="titulo_detalle">Zona: %1$s</string>
     <string name="titulo_estadisticas">Estadísticas</string>
     <string name="titulo_perfil">Perfil</string>
+
+    <!-- Formularios de cuenta (HU-01, HU-02) -->
+    <string name="campo_nombre_club">Nombre del club</string>
+    <string name="campo_email">Email</string>
+    <string name="campo_contrasena">Contraseña</string>
+    <string name="contrasena_mostrar">Mostrar</string>
+    <string name="contrasena_ocultar">Ocultar</string>
+    <string name="cargando">Cargando</string>
+
+    <!-- Registro (HU-01) -->
+    <string name="registro_subtitulo">Ponle nombre a tu club: empezarás con 100 monedas y las 5 zonas en nivel 1.</string>
+    <string name="registro_boton">Crear mi club</string>
+    <string name="registro_ir_a_login">Ya tengo cuenta: iniciar sesión</string>
 
     <!-- Errores de cuenta y sesión (HU-01, HU-02) -->
     <string name="error_campos_vacios">Rellena todos los campos.</string>
@@ -32,8 +46,6 @@
     <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
     <string name="provisional_iniciar_sesion">Entrar (simula el inicio de sesión)</string>
     <string name="provisional_ir_a_registro">No tengo cuenta: registrarme</string>
-    <string name="provisional_crear_club">Crear mi club (simula el registro)</string>
-    <string name="provisional_volver_a_login">Ya tengo cuenta: volver</string>
     <string name="provisional_entrar_al_club">Entrar al club</string>
     <string name="provisional_ver_pistas">Ver la zona de pistas</string>
     <string name="provisional_volver_a_inicio">Volver a Inicio</string>

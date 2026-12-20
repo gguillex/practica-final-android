@@ -1,0 +1,63 @@
+package es.ucam.clubpadel.fakes
+
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.components.SingletonComponent
+import dagger.hilt.testing.TestInstallIn
+import es.ucam.clubpadel.data.repository.AuthRepository
+import es.ucam.clubpadel.data.repository.ClubRepository
+import es.ucam.clubpadel.data.repository.ErrorAuth
+import es.ucam.clubpadel.di.RepositoryModule
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Sustituye a `RepositoryModule` en todos los tests instrumentados: las pantallas reciben
+ * repositorios en memoria y los tests no dependen de Firebase ni de la red.
+ *
+ * Los tests piden el falso con `@Inject lateinit var auth: FakeAuthRepository` para
+ * prepararlo (por ejemplo, crear una cuenta antes de iniciar sesión).
+ */
+@Module
+@TestInstallIn(components = [SingletonComponent::class], replaces = [RepositoryModule::class])
+abstract class RepositoriosFalsosModule {
+
+    @Binds
+    abstract fun enlazarAuthRepository(impl: FakeAuthRepository): AuthRepository
+
+    @Binds
+    abstract fun enlazarClubRepository(impl: FakeClubRepository): ClubRepository
+}
+
+/** [AuthRepository] en memoria para los tests instrumentados. */
+@Singleton
+class FakeAuthRepository @Inject constructor() : AuthRepository {
+
+    /** email → contraseña de las cuentas creadas. */
+    val cuentas = mutableMapOf<String, String>()
+
+    override var usuarioActual: String? = null
+
+    override suspend fun registrar(email: String, contrasena: String): Result<String> {
+        if (email in cuentas) return Result.failure(ErrorAuth.EmailYaRegistrado())
+        cuentas[email] = contrasena
+        return Result.success("uid-$email".also { usuarioActual = it })
+    }
+
+    override suspend fun eliminarCuentaActual(): Result<Unit> {
+        usuarioActual = null
+        return Result.success(Unit)
+    }
+}
+
+/** [ClubRepository] en memoria para los tests instrumentados. */
+@Singleton
+class FakeClubRepository @Inject constructor() : ClubRepository {
+
+    val clubesCreados = mutableListOf<String>()
+
+    override suspend fun crearClub(nombreClub: String): Result<Unit> {
+        clubesCreados += nombreClub
+        return Result.success(Unit)
+    }
+}

@@ -3,9 +3,10 @@ package es.ucam.clubpadel.ui.navigation
 import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.testing.TestNavHostController
@@ -13,6 +14,7 @@ import androidx.navigation.toRoute
 import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import es.ucam.clubpadel.HiltTestActivity
 import es.ucam.clubpadel.R
 import es.ucam.clubpadel.ui.ClubPadelApp
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
@@ -36,8 +38,10 @@ class NavegacionTest {
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
 
+    // HiltTestActivity (solo en debug) deja que las pantallas pidan sus ViewModels a Hilt.
+    // Los repositorios son los falsos de RepositoriosFalsosModule: no se toca Firebase.
     @get:Rule(order = 1)
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<HiltTestActivity>()
 
     private lateinit var navController: TestNavHostController
 
@@ -49,6 +53,19 @@ class NavegacionTest {
         composeRule.onNodeWithText(texto(id)).performClick()
     }
 
+    private fun escribir(@StringRes campo: Int, valor: String) {
+        composeRule.onNodeWithText(texto(campo)).performTextInput(valor)
+    }
+
+    private fun registrarse() {
+        pulsar(R.string.provisional_ir_a_registro)
+        escribir(R.string.campo_nombre_club, "Club de prueba")
+        escribir(R.string.campo_email, "prueba@club.es")
+        escribir(R.string.campo_contrasena, "secreta")
+        pulsar(R.string.registro_boton)
+        composeRule.waitForIdle()
+    }
+
     private inline fun <reified T : Any> estaEn(): Boolean =
         navController.currentDestination?.hasRoute<T>() == true
 
@@ -57,6 +74,7 @@ class NavegacionTest {
 
     @Before
     fun montarLaApp() {
+        hiltRule.inject()
         composeRule.setContent {
             navController = TestNavHostController(LocalContext.current).apply {
                 navigatorProvider.addNavigator(ComposeNavigator())
@@ -78,7 +96,7 @@ class NavegacionTest {
         pulsar(R.string.provisional_ir_a_registro)
         assertTrue(estaEn<Rutas.Registro>())
 
-        pulsar(R.string.provisional_volver_a_login)
+        pulsar(R.string.registro_ir_a_login)
         assertTrue(estaEn<Rutas.Login>())
     }
 
@@ -93,8 +111,7 @@ class NavegacionTest {
 
     @Test
     fun registrarse_lleva_a_inicio_y_saca_el_registro_de_la_pila() {
-        pulsar(R.string.provisional_ir_a_registro)
-        pulsar(R.string.provisional_crear_club)
+        registrarse()
 
         assertTrue(estaEn<Rutas.Inicio>())
         assertFalse(estaEnLaPila<Rutas.Registro>())
