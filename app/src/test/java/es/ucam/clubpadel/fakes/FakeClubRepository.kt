@@ -67,4 +67,30 @@ class FakeClubRepository : ClubRepository {
         club.value = actual.copy(dinero = actual.dinero + cobrado, ultimaRecogidaMillis = ahora)
         return Result.success(cobrado)
     }
+
+    var errorAlMejorar: ErrorClub? = null
+    var llamadasAMejorar = 0
+        private set
+
+    /** Igual que la transacción de verdad: comprueba el saldo, recoge la caja y sube el nivel. */
+    override suspend fun mejorarZona(zonaId: String): Result<Unit> {
+        llamadasAMejorar++
+        errorAlMejorar?.let { return Result.failure(it) }
+        val nivel = ReglasJuego.nivelDe(zonas.value, zonaId)
+        if (nivel == 0) return Result.failure(ErrorClub.ZonaNoEncontrada())
+        val actual = club.value
+        if (!ReglasJuego.puedeMejorar(actual.dinero, zonaId, nivel)) {
+            return Result.failure(ErrorClub.SaldoInsuficiente())
+        }
+        val ahora = reloj?.ahoraMillis() ?: 0L
+        val caja = actual.ultimaRecogidaMillis
+            ?.let { ReglasJuego.pendiente((ahora - it) / 1_000, zonas.value) }
+            ?: 0L
+        club.value = actual.copy(
+            dinero = actual.dinero - ReglasJuego.costeMejora(zonaId, nivel) + caja,
+            ultimaRecogidaMillis = ahora,
+        )
+        zonas.value = zonas.value.map { if (it.id == zonaId) it.copy(nivel = nivel + 1) else it }
+        return Result.success(Unit)
+    }
 }

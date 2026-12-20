@@ -10,6 +10,7 @@ import es.ucam.clubpadel.data.model.Zona
 import es.ucam.clubpadel.data.repository.AuthRepository
 import es.ucam.clubpadel.data.repository.ClubRepository
 import es.ucam.clubpadel.data.repository.ErrorAuth
+import es.ucam.clubpadel.data.repository.ErrorClub
 import es.ucam.clubpadel.data.repository.Reloj
 import es.ucam.clubpadel.data.repository.RelojDelSistema
 import es.ucam.clubpadel.di.RepositoryModule
@@ -98,5 +99,16 @@ class FakeClubRepository @Inject constructor() : ClubRepository {
             ?: 0L
         club.value = actual.copy(dinero = actual.dinero + cobrado, ultimaRecogidaMillis = ahora)
         return Result.success(cobrado)
+    }
+
+    override suspend fun mejorarZona(zonaId: String): Result<Unit> {
+        val nivel = ReglasJuego.nivelDe(zonas.value, zonaId)
+        val actual = club.value
+        if (!ReglasJuego.puedeMejorar(actual.dinero, zonaId, nivel)) {
+            return Result.failure(ErrorClub.SaldoInsuficiente())
+        }
+        club.value = actual.copy(dinero = actual.dinero - ReglasJuego.costeMejora(zonaId, nivel))
+        zonas.value = zonas.value.map { if (it.id == zonaId) it.copy(nivel = nivel + 1) else it }
+        return Result.success(Unit)
     }
 }

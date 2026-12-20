@@ -114,6 +114,37 @@ class FirestoreClubRepository @Inject constructor(
         }.await()
     }
 
+    /**
+     * Mejora una zona en una transacción (HU-06).
+     *
+     * El saldo se comprueba con el dinero leído **dentro** de la transacción, no con el que
+     * enseña la pantalla: si entretanto se gastó desde otro móvil, la mejora falla y el saldo
+     * nunca queda negativo.
+     *
+     * Además recoge la caja: lo pendiente se calcula con los niveles actuales, y si no se cobrara
+     * antes, el nivel nuevo multiplicaría también lo ganado antes de mejorar.
+     */
+    override suspend fun mejorarZona(zonaId: String): Result<Unit> = conErroresDeClub {
+        val usuario = documentoDelUsuario()
+        val documentoZona = usuario.collection(EsquemaFirestore.ZONAS).document(zonaId)
+        firestore.runTransaction { transaccion ->
+            val leido = transaccion.leerClub(usuario)
+            val nivel = ReglasJuego.nivelDe(leido.zonas, zonaId)
+            if (nivel == 0) throw ErrorClub.ZonaNoEncontrada()
+            if (!ReglasJuego.puedeMejorar(leido.dinero, zonaId, nivel)) throw ErrorClub.SaldoInsuficiente()
+
+            val coste = ReglasJuego.costeMejora(zonaId, nivel)
+            transaccion.update(
+                usuario,
+                mapOf(
+                    EsquemaFirestore.DINERO to leido.dinero - coste + leido.pendienteAhora(),
+                    EsquemaFirestore.ULTIMA_RECOGIDA to FieldValue.serverTimestamp(),
+                ),
+            )
+            transaccion.update(documentoZona, EsquemaFirestore.NIVEL, nivel + 1)
+        }.await()
+    }
+
     /** El club tal y como se ha leído dentro de una transacción. */
     private data class ClubLeido(
         val dinero: Long,

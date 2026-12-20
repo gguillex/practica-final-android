@@ -35,6 +35,13 @@ interface ClubRepository {
      * del servidor, en una transacción. Devuelve las monedas cobradas.
      */
     suspend fun recogerCaja(): Result<Long>
+
+    /**
+     * Sube un nivel la zona [zonaId] y descuenta su coste, en una transacción (HU-06).
+     * Antes recoge la caja, para que el nivel nuevo solo cuente desde ahora.
+     * Sin saldo suficiente falla con [ErrorClub.SaldoInsuficiente] y no cambia nada.
+     */
+    suspend fun mejorarZona(zonaId: String): Result<Unit>
 }
 
 /** Errores al leer o escribir el club que la interfaz sabe explicar al jugador. */
@@ -44,6 +51,12 @@ sealed class ErrorClub(causa: Throwable? = null) : Exception(causa) {
 
     /** La cuenta existe pero su club no (por ejemplo, si la app se cerró a mitad del registro). */
     class ClubNoEncontrado : ErrorClub()
+
+    /** La zona que se quiere mejorar no existe en el club. */
+    class ZonaNoEncontrada : ErrorClub()
+
+    /** No hay dinero para pagar la mejora (por ejemplo, si se gastó desde otro móvil). */
+    class SaldoInsuficiente : ErrorClub()
     class SinConexion(causa: Throwable? = null) : ErrorClub(causa)
     class Desconocido(causa: Throwable? = null) : ErrorClub(causa)
 }
