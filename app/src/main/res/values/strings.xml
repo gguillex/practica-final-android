@@ -16,6 +16,18 @@
     <string name="titulo_estadisticas">Estadísticas</string>
     <string name="titulo_perfil">Perfil</string>
 
+    <!-- Errores de cuenta y sesión (HU-01, HU-02) -->
+    <string name="error_campos_vacios">Rellena todos los campos.</string>
+    <string name="error_nombre_club_largo">El nombre del club puede tener como mucho 30 caracteres.</string>
+    <string name="error_email_no_valido">El email no tiene un formato válido.</string>
+    <string name="error_contrasena_corta">La contraseña debe tener al menos 6 caracteres.</string>
+    <string name="error_email_repetido">Ya hay una cuenta con este email. Inicia sesión.</string>
+    <string name="error_credenciales">El email o la contraseña no son correctos.</string>
+    <string name="error_demasiados_intentos">Demasiados intentos. Espera un momento y vuelve a probar.</string>
+    <string name="error_crear_club">No se ha podido crear el club. Vuelve a intentarlo.</string>
+    <string name="error_sin_conexion">No hay conexión a internet. Comprueba la red y vuelve a intentarlo.</string>
+    <string name="error_desconocido">Algo ha fallado. Vuelve a intentarlo.</string>
+
     <!-- Pantallas provisionales (TT-07): se borran cuando cada historia ponga su pantalla real -->
     <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
     <string name="provisional_iniciar_sesion">Entrar (simula el inicio de sesión)</string>
