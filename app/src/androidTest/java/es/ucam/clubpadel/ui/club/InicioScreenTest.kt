@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -44,6 +45,7 @@ class InicioScreenTest {
     )
 
     private var recogidas = 0
+    private var reintentos = 0
     private val zonasPulsadas = mutableListOf<String>()
 
     private fun mostrar(estado: ClubUiState) {
@@ -53,6 +55,7 @@ class InicioScreenTest {
                     uiState = estado,
                     snackbarHostState = SnackbarHostState(),
                     onRecogerClick = { recogidas++ },
+                    onReintentarClick = { reintentos++ },
                     onEntrarAlClub = {},
                     onZonaClick = { zonasPulsadas += it },
                 )
@@ -104,10 +107,21 @@ class InicioScreenTest {
     }
 
     @Test
-    fun si_falla_la_carga_se_muestra_el_error() {
+    fun mientras_carga_se_ve_la_rueda_de_carga() {
+        mostrar(ClubUiState(cargando = true))
+
+        composeRule.onNodeWithContentDescription(texto(R.string.cargando)).assertIsDisplayed()
+        composeRule.onNodeWithText(texto(R.string.caja_recoger)).assertDoesNotExist()
+    }
+
+    @Test
+    fun si_falla_la_carga_se_muestra_el_error_y_se_puede_reintentar() {
         mostrar(ClubUiState(cargando = false, error = R.string.error_sin_conexion))
 
         composeRule.onNodeWithText(texto(R.string.error_sin_conexion)).assertIsDisplayed()
+        composeRule.onNodeWithText(texto(R.string.reintentar)).performClick()
+
+        assertEquals(1, reintentos)
         assertTrue(zonasPulsadas.isEmpty())
     }
 }

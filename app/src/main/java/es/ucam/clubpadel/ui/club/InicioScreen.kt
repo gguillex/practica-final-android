@@ -9,14 +9,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,6 +24,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.ui.components.ContenidoSegunEstado
+import es.ucam.clubpadel.ui.components.EfectoErrorEnSnackbar
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 
 /**
@@ -44,45 +44,45 @@ fun InicioRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Si recoger falla, se avisa con un Snackbar. Cuando se cierra, el ViewModel olvida el error;
-    // hacerlo antes cambiaría la clave del efecto y cortaría el Snackbar.
-    val mensajeError = uiState.errorOperacion?.let { stringResource(it) }
-    LaunchedEffect(mensajeError) {
-        if (mensajeError != null) {
-            snackbarHostState.showSnackbar(mensajeError)
-            viewModel.errorMostrado()
-        }
-    }
+    // Si recoger falla, se avisa con un Snackbar (HU-09).
+    EfectoErrorEnSnackbar(
+        error = uiState.errorOperacion,
+        snackbarHostState = snackbarHostState,
+        onErrorMostrado = viewModel::errorMostrado,
+    )
 
     InicioScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
         onRecogerClick = viewModel::recogerCaja,
+        onReintentarClick = viewModel::reintentar,
         onEntrarAlClub = onEntrarAlClub,
         onZonaClick = onZonaClick,
         modifier = modifier,
     )
 }
 
-/** Inicio sin estado: pinta [uiState] y avisa de los eventos. */
+/**
+ * Inicio sin estado: pinta [uiState] y avisa de los eventos. Mientras carga muestra una
+ * rueda y, si falla, el error con Reintentar (HU-09).
+ */
 @Composable
 fun InicioScreen(
     uiState: ClubUiState,
     snackbarHostState: SnackbarHostState,
     onRecogerClick: () -> Unit,
+    onReintentarClick: () -> Unit,
     onEntrarAlClub: () -> Unit,
     onZonaClick: (zonaId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        when {
-            uiState.cargando -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-            uiState.error != null -> Text(
-                text = stringResource(uiState.error),
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.align(Alignment.Center).padding(24.dp),
-            )
-            else -> ContenidoInicio(uiState, onRecogerClick, onEntrarAlClub, onZonaClick)
+        ContenidoSegunEstado(
+            cargando = uiState.cargando,
+            error = uiState.error,
+            onReintentar = onReintentarClick,
+        ) {
+            ContenidoInicio(uiState, onRecogerClick, onEntrarAlClub, onZonaClick)
         }
         SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
@@ -165,6 +165,7 @@ private fun InicioScreenPreview() {
             ),
             snackbarHostState = remember { SnackbarHostState() },
             onRecogerClick = {},
+            onReintentarClick = {},
             onEntrarAlClub = {},
             onZonaClick = {},
         )
