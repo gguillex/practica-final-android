@@ -9,7 +9,13 @@ plugins {
 
 android {
     namespace = "es.ucam.clubpadel"
-    compileSdk = 37
+    // 37.1: el BOM de Compose 2026.12.00 exige compilar contra la API 37.1 o superior.
+    // Solo cambia las APIs disponibles al compilar: targetSdk y minSdk siguen igual (D10).
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "es.ucam.clubpadel"
