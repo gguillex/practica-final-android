@@ -53,6 +53,8 @@
     <!-- Errores del club (TT-12, HU-04 a HU-06) -->
     <string name="error_club_no_encontrado">No se encuentra tu club. Cierra sesión y vuelve a registrarte.</string>
     <string name="error_sin_sesion">Tu sesión ha caducado. Vuelve a iniciar sesión.</string>
+    <string name="error_saldo_insuficiente">No tienes dinero suficiente para esta mejora.</string>
+    <string name="error_zona_no_encontrada">Esta zona no existe en tu club.</string>
 
     <!-- Caja (HU-04, HU-05) -->
     <string name="caja_titulo">Caja</string>

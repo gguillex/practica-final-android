@@ -90,6 +90,24 @@ class ClubViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Mejora una zona (HU-06). La usan el Detalle y, más adelante, el panel de la escena (HU-16).
+     *
+     * Si no hay saldo no se llama al repositorio (el botón ya está desactivado); aun así, la
+     * transacción lo vuelve a comprobar con el dinero del servidor.
+     */
+    fun mejorarZona(zonaId: String) {
+        val zona = uiState.value.zona(zonaId) ?: return
+        if (operaciones.value.zonaMejorando != null || !zona.sePuedeMejorar) return
+        operaciones.update { it.copy(zonaMejorando = zonaId, errorOperacion = null) }
+        viewModelScope.launch {
+            val resultado = clubRepository.mejorarZona(zonaId)
+            operaciones.update {
+                it.copy(zonaMejorando = null, errorOperacion = resultado.exceptionOrNull()?.let(::mensajeDe))
+            }
+        }
+    }
+
     /** Vuelve a cargar el club después de un error. */
     fun reintentar() {
         intentos.update { it + 1 }
@@ -142,6 +160,8 @@ class ClubViewModel @Inject constructor(
         is ErrorClub.SinConexion -> R.string.error_sin_conexion
         is ErrorClub.ClubNoEncontrado -> R.string.error_club_no_encontrado
         is ErrorClub.SinSesion -> R.string.error_sin_sesion
+        is ErrorClub.SaldoInsuficiente -> R.string.error_saldo_insuficiente
+        is ErrorClub.ZonaNoEncontrada -> R.string.error_zona_no_encontrada
         else -> R.string.error_desconocido
     }
 
