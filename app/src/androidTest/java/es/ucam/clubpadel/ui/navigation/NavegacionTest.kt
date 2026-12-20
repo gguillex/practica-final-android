@@ -16,6 +16,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import es.ucam.clubpadel.HiltTestActivity
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.fakes.FakeAuthRepository
 import es.ucam.clubpadel.ui.ClubPadelApp
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 import org.junit.Assert.assertEquals
@@ -24,9 +25,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import javax.inject.Inject
 
 /**
- * Criterio de aceptación de TT-07: se navega entre las 7 pantallas y la pila se limpia
+ * Criterios de aceptación de TT-07, HU-01, HU-02 y HU-03: se navega entre las 7 pantallas,
+ * la sesión se recuerda al abrir la app y la pila se limpia
  * tras iniciar y cerrar sesión.
  *
  * Usa un `TestNavHostController` para poder preguntar en qué destino está la app.
@@ -43,6 +46,9 @@ class NavegacionTest {
     @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<HiltTestActivity>()
 
+    @Inject
+    lateinit var authRepository: FakeAuthRepository
+
     private lateinit var navController: TestNavHostController
 
     private val contexto = InstrumentationRegistry.getInstrumentation().targetContext
@@ -58,11 +64,20 @@ class NavegacionTest {
     }
 
     private fun registrarse() {
-        pulsar(R.string.provisional_ir_a_registro)
+        pulsar(R.string.login_ir_a_registro)
         escribir(R.string.campo_nombre_club, "Club de prueba")
-        escribir(R.string.campo_email, "prueba@club.es")
+        escribir(R.string.campo_email, "nueva@club.es")
         escribir(R.string.campo_contrasena, "secreta")
         pulsar(R.string.registro_boton)
+        composeRule.waitForIdle()
+    }
+
+    /** Inicia sesión desde el login con una cuenta que ya existe en el repositorio falso. */
+    private fun iniciarSesion() {
+        authRepository.cuentas[EMAIL] = CONTRASENA
+        escribir(R.string.campo_email, EMAIL)
+        escribir(R.string.campo_contrasena, CONTRASENA)
+        pulsar(R.string.login_boton)
         composeRule.waitForIdle()
     }
 
@@ -73,8 +88,12 @@ class NavegacionTest {
         navController.backStack.any { it.destination.hasRoute<T>() }
 
     @Before
-    fun montarLaApp() {
+    fun inyectar() {
         hiltRule.inject()
+    }
+
+    /** Se llama al principio de cada test, después de preparar los repositorios falsos. */
+    private fun montarLaApp() {
         composeRule.setContent {
             navController = TestNavHostController(LocalContext.current).apply {
                 navigatorProvider.addNavigator(ComposeNavigator())
@@ -87,13 +106,30 @@ class NavegacionTest {
 
     @Test
     fun la_app_empieza_en_login_sin_barra_de_navegacion() {
+        montarLaApp()
+
         assertTrue(estaEn<Rutas.Login>())
         composeRule.onNodeWithText(texto(R.string.nav_estadisticas)).assertDoesNotExist()
     }
 
     @Test
+    fun con_la_sesion_recordada_la_app_empieza_en_inicio() {
+        // Dado que Firebase recuerda la sesión de la última vez
+        authRepository.usuarioActual = "uid-$EMAIL"
+
+        // Cuando se abre la app
+        montarLaApp()
+
+        // Entonces se entra directamente en Inicio, sin pasar por el login
+        assertTrue(estaEn<Rutas.Inicio>())
+        assertFalse(estaEnLaPila<Rutas.Login>())
+    }
+
+    @Test
     fun login_abre_registro_y_volver_regresa_al_login() {
-        pulsar(R.string.provisional_ir_a_registro)
+        montarLaApp()
+
+        pulsar(R.string.login_ir_a_registro)
         assertTrue(estaEn<Rutas.Registro>())
 
         pulsar(R.string.registro_ir_a_login)
@@ -102,7 +138,9 @@ class NavegacionTest {
 
     @Test
     fun iniciar_sesion_lleva_a_inicio_y_saca_el_login_de_la_pila() {
-        pulsar(R.string.provisional_iniciar_sesion)
+        montarLaApp()
+
+        iniciarSesion()
 
         assertTrue(estaEn<Rutas.Inicio>())
         assertFalse(estaEnLaPila<Rutas.Login>())
@@ -110,7 +148,23 @@ class NavegacionTest {
     }
 
     @Test
+    fun con_la_contrasena_erronea_se_queda_en_login_con_un_error() {
+        montarLaApp()
+        authRepository.cuentas[EMAIL] = CONTRASENA
+
+        escribir(R.string.campo_email, EMAIL)
+        escribir(R.string.campo_contrasena, "otra-contrasena")
+        pulsar(R.string.login_boton)
+        composeRule.waitForIdle()
+
+        assertTrue(estaEn<Rutas.Login>())
+        composeRule.onNodeWithText(texto(R.string.error_credenciales)).assertIsDisplayed()
+    }
+
+    @Test
     fun registrarse_lleva_a_inicio_y_saca_el_registro_de_la_pila() {
+        montarLaApp()
+
         registrarse()
 
         assertTrue(estaEn<Rutas.Inicio>())
@@ -119,8 +173,21 @@ class NavegacionTest {
     }
 
     @Test
+    fun registrarse_con_un_email_repetido_muestra_un_error() {
+        montarLaApp()
+        authRepository.cuentas["nueva@club.es"] = "otra"
+
+        registrarse()
+
+        assertTrue(estaEn<Rutas.Registro>())
+        composeRule.onNodeWithText(texto(R.string.error_email_repetido)).assertIsDisplayed()
+    }
+
+    @Test
     fun el_detalle_recibe_el_identificador_de_la_zona() {
-        pulsar(R.string.provisional_iniciar_sesion)
+        montarLaApp()
+        iniciarSesion()
+
         pulsar(R.string.provisional_ver_pistas)
 
         assertTrue(estaEn<Rutas.Detalle>())
@@ -131,7 +198,9 @@ class NavegacionTest {
 
     @Test
     fun el_club_oculta_la_barra_y_vuelve_a_inicio() {
-        pulsar(R.string.provisional_iniciar_sesion)
+        montarLaApp()
+        iniciarSesion()
+
         pulsar(R.string.provisional_entrar_al_club)
 
         assertTrue(estaEn<Rutas.Club>())
@@ -143,7 +212,8 @@ class NavegacionTest {
 
     @Test
     fun la_barra_navega_a_estadisticas_y_a_perfil() {
-        pulsar(R.string.provisional_iniciar_sesion)
+        montarLaApp()
+        iniciarSesion()
 
         pulsar(R.string.nav_estadisticas)
         assertTrue(estaEn<Rutas.Estadisticas>())
@@ -157,12 +227,19 @@ class NavegacionTest {
 
     @Test
     fun cerrar_sesion_vuelve_al_login_y_vacia_la_pila_del_juego() {
-        pulsar(R.string.provisional_iniciar_sesion)
+        montarLaApp()
+        iniciarSesion()
+
         pulsar(R.string.nav_perfil)
         pulsar(R.string.provisional_cerrar_sesion)
 
         assertTrue(estaEn<Rutas.Login>())
         assertFalse(estaEnLaPila<Rutas.Inicio>())
         assertFalse(estaEnLaPila<Rutas.Perfil>())
+    }
+
+    private companion object {
+        const val EMAIL = "prueba@club.es"
+        const val CONTRASENA = "secreta"
     }
 }

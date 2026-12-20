@@ -26,7 +26,7 @@ import es.ucam.clubpadel.ui.perfil.PerfilRoute
  * pantalla se puede previsualizar y probar sin navegación, y toda la lógica de la pila
  * de navegación está en este archivo.
  *
- * @param destinoInicial grafo por el que se empieza. Con sesión iniciada será `GrafoJuego` (HU-02).
+ * @param destinoInicial grafo por el que se empieza: `GrafoJuego` si Firebase recuerda la sesión (HU-02).
  */
 @Composable
 fun ClubPadelNavHost(

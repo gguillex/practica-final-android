@@ -30,6 +30,11 @@
     <string name="registro_boton">Crear mi club</string>
     <string name="registro_ir_a_login">Ya tengo cuenta: iniciar sesión</string>
 
+    <!-- Login (HU-02) -->
+    <string name="login_subtitulo">Entra para recoger la caja de tu club.</string>
+    <string name="login_boton">Entrar</string>
+    <string name="login_ir_a_registro">No tengo cuenta: crear mi club</string>
+
     <!-- Errores de cuenta y sesión (HU-01, HU-02) -->
     <string name="error_campos_vacios">Rellena todos los campos.</string>
     <string name="error_nombre_club_largo">El nombre del club puede tener como mucho 30 caracteres.</string>
@@ -44,8 +49,6 @@
 
     <!-- Pantallas provisionales (TT-07): se borran cuando cada historia ponga su pantalla real -->
     <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
-    <string name="provisional_iniciar_sesion">Entrar (simula el inicio de sesión)</string>
-    <string name="provisional_ir_a_registro">No tengo cuenta: registrarme</string>
     <string name="provisional_entrar_al_club">Entrar al club</string>
     <string name="provisional_ver_pistas">Ver la zona de pistas</string>
     <string name="provisional_volver_a_inicio">Volver a Inicio</string>
