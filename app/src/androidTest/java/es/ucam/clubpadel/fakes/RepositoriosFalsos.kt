@@ -10,6 +10,8 @@ import es.ucam.clubpadel.data.model.Zona
 import es.ucam.clubpadel.data.repository.AuthRepository
 import es.ucam.clubpadel.data.repository.ClubRepository
 import es.ucam.clubpadel.data.repository.ErrorAuth
+import es.ucam.clubpadel.data.repository.Reloj
+import es.ucam.clubpadel.data.repository.RelojDelSistema
 import es.ucam.clubpadel.di.RepositoryModule
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +34,10 @@ abstract class RepositoriosFalsosModule {
 
     @Binds
     abstract fun enlazarClubRepository(impl: FakeClubRepository): ClubRepository
+
+    // En el emulador vale la hora real del móvil.
+    @Binds
+    abstract fun enlazarReloj(impl: RelojDelSistema): Reloj
 }
 
 /** [AuthRepository] en memoria para los tests instrumentados. */
