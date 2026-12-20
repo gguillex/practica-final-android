@@ -35,6 +35,9 @@
     <string name="login_boton">Entrar</string>
     <string name="login_ir_a_registro">No tengo cuenta: crear mi club</string>
 
+    <!-- Perfil (HU-03, HU-10) -->
+    <string name="perfil_cerrar_sesion">Cerrar sesión</string>
+
     <!-- Errores de cuenta y sesión (HU-01, HU-02) -->
     <string name="error_campos_vacios">Rellena todos los campos.</string>
     <string name="error_nombre_club_largo">El nombre del club puede tener como mucho 30 caracteres.</string>
@@ -53,5 +56,4 @@
     <string name="provisional_ver_pistas">Ver la zona de pistas</string>
     <string name="provisional_volver_a_inicio">Volver a Inicio</string>
     <string name="provisional_volver">Volver</string>
-    <string name="provisional_cerrar_sesion">Cerrar sesión</string>
 </resources>

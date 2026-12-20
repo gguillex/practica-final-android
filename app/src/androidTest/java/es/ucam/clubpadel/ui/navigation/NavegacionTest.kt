@@ -21,6 +21,7 @@ import es.ucam.clubpadel.ui.ClubPadelApp
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -231,11 +232,15 @@ class NavegacionTest {
         iniciarSesion()
 
         pulsar(R.string.nav_perfil)
-        pulsar(R.string.provisional_cerrar_sesion)
+        pulsar(R.string.perfil_cerrar_sesion)
+        // La vuelta a Login la hace un LaunchedEffect: hay que esperar a que se ejecute.
+        composeRule.waitForIdle()
 
         assertTrue(estaEn<Rutas.Login>())
         assertFalse(estaEnLaPila<Rutas.Inicio>())
         assertFalse(estaEnLaPila<Rutas.Perfil>())
+        // La sesión se ha olvidado de verdad: al reabrir la app se empezaría en Login.
+        assertNull(authRepository.usuarioActual)
     }
 
     private companion object {
