@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -87,6 +88,10 @@ fun InicioScreen(
     }
 }
 
+/**
+ * Contenido de Inicio con el club cargado (HU-07): dinero, caja, jugadores y visitantes,
+ * la fila de zonas y el botón para entrar en la escena del club.
+ */
 @Composable
 private fun ContenidoInicio(
     uiState: ClubUiState,
@@ -99,12 +104,15 @@ private fun ContenidoInicio(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            text = stringResource(R.string.titulo_inicio),
-            style = MaterialTheme.typography.headlineMedium,
+        val margen = Modifier.padding(horizontal = 16.dp)
+        ResumenClub(
+            nombreClub = uiState.nombreClub,
+            dinero = uiState.dinero,
+            ingresosPorSegundo = uiState.ingresosPorSegundo,
+            modifier = margen,
         )
         CajaCard(
             pendiente = uiState.pendiente,
@@ -114,13 +122,27 @@ private fun ContenidoInicio(
             sePuedeRecoger = uiState.sePuedeRecoger,
             recogiendo = uiState.recogiendo,
             onRecogerClick = onRecogerClick,
+            modifier = margen,
         )
-        OutlinedButton(onClick = onEntrarAlClub, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.provisional_entrar_al_club))
-        }
-        // Zona de ejemplo hasta que HU-07 ponga la lista de zonas.
-        OutlinedButton(onClick = { onZonaClick("pistas") }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.provisional_ver_pistas))
+        DatosDelClub(
+            jugadoresEnPista = uiState.jugadoresEnPista,
+            visitantes = uiState.visitantes,
+            modifier = margen,
+        )
+        Text(
+            text = stringResource(R.string.inicio_tus_zonas),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = margen,
+        )
+        // La fila ocupa todo el ancho para que las tarjetas lleguen al borde al desplazarla.
+        FilaDeZonas(zonas = uiState.zonas, onZonaClick = onZonaClick)
+        OutlinedButton(
+            onClick = onEntrarAlClub,
+            modifier = margen
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+        ) {
+            Text(stringResource(R.string.inicio_entrar_al_club))
         }
     }
 }
@@ -130,7 +152,17 @@ private fun ContenidoInicio(
 private fun InicioScreenPreview() {
     ClubPadelTheme {
         InicioScreen(
-            uiState = ClubUiState(cargando = false, pendiente = 39_600L, topeCaja = 79_200L),
+            uiState = ClubUiState(
+                cargando = false,
+                nombreClub = "Club Ana",
+                dinero = 12_345L,
+                zonas = zonasDeEjemplo,
+                ingresosPorSegundo = 21L,
+                pendiente = 39_600L,
+                topeCaja = 79_200L,
+                jugadoresEnPista = 12,
+                visitantes = 16,
+            ),
             snackbarHostState = remember { SnackbarHostState() },
             onRecogerClick = {},
             onEntrarAlClub = {},

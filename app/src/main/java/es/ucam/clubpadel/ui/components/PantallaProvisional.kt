@@ -74,7 +74,7 @@ private fun PantallaProvisionalPreview() {
         PantallaProvisional(
             titulo = stringResource(R.string.titulo_inicio),
             descripcion = stringResource(R.string.provisional_descripcion, "HU-07"),
-            acciones = listOf(AccionProvisional(R.string.provisional_entrar_al_club) {}),
+            acciones = listOf(AccionProvisional(R.string.provisional_volver_a_inicio) {}),
         )
     }
 }

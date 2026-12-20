@@ -69,6 +69,8 @@
     <string name="inicio_ingresos">+%1$s monedas por segundo</string>
     <string name="inicio_jugadores">Jugadores en pista: %1$d</string>
     <string name="inicio_visitantes">Visitantes: %1$d</string>
+    <string name="inicio_tus_zonas">Tus zonas</string>
+    <string name="inicio_entrar_al_club">Entrar al club</string>
 
     <!-- Zonas (HU-07, HU-08) -->
     <string name="zona_pistas">Pistas</string>
@@ -88,8 +90,6 @@
 
     <!-- Pantallas provisionales (TT-07): se borran cuando cada historia ponga su pantalla real -->
     <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
-    <string name="provisional_entrar_al_club">Entrar al club</string>
-    <string name="provisional_ver_pistas">Ver la zona de pistas</string>
     <string name="provisional_volver_a_inicio">Volver a Inicio</string>
     <string name="provisional_volver">Volver</string>
 </resources>

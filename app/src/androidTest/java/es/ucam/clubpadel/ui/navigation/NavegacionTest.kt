@@ -189,7 +189,7 @@ class NavegacionTest {
         montarLaApp()
         iniciarSesion()
 
-        pulsar(R.string.provisional_ver_pistas)
+        pulsar(R.string.zona_pistas)
 
         assertTrue(estaEn<Rutas.Detalle>())
         val detalle: Rutas.Detalle = navController.currentBackStackEntry!!.toRoute()
@@ -202,7 +202,7 @@ class NavegacionTest {
         montarLaApp()
         iniciarSesion()
 
-        pulsar(R.string.provisional_entrar_al_club)
+        pulsar(R.string.inicio_entrar_al_club)
 
         assertTrue(estaEn<Rutas.Club>())
         composeRule.onNodeWithText(texto(R.string.nav_estadisticas)).assertDoesNotExist()

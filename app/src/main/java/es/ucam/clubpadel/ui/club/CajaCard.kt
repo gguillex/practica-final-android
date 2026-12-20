@@ -72,6 +72,8 @@ fun CajaCard(
             )
             LinearProgressIndicator(
                 progress = { progreso },
+                // La pista por defecto tiene el mismo color que la tarjeta y no se vería.
+                trackColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics { contentDescription = descripcionBarra },
