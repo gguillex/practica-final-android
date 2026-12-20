@@ -78,6 +78,7 @@ private fun NavGraphBuilder.grafoJuego(navController: NavHostController) {
             // El parámetro llega dentro de la propia ruta: toRoute() la reconstruye con sus valores.
             val detalle: Rutas.Detalle = entrada.toRoute()
             DetalleRoute(
+                viewModel = entrada.viewModelDelGrafoJuego<ClubViewModel>(navController),
                 zonaId = detalle.zonaId,
                 onVolver = { navController.popBackStack() },
             )

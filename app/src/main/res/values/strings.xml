@@ -88,6 +88,19 @@
     <string name="zona_ingresos">+%1$s monedas/s</string>
     <string name="zona_descripcion_accesible">%1$s, nivel %2$d</string>
 
+    <!-- Detalle de una zona (HU-08) -->
+    <string name="detalle_volver">Volver</string>
+    <string name="detalle_ingresos_ahora">Ingresos ahora</string>
+    <string name="detalle_ingresos_mejorada">Tras mejorar</string>
+    <string name="detalle_tope_ahora">Caja ahora</string>
+    <string name="detalle_tope_mejorada">Caja tras mejorar</string>
+    <string name="detalle_horas">%1$d h de ingresos</string>
+    <string name="detalle_coste">Coste de la mejora</string>
+    <string name="detalle_tu_dinero">Tu dinero</string>
+    <string name="detalle_mejorar">Mejorar a nivel %1$d</string>
+    <string name="detalle_aviso_caja">Al mejorar también se recoge la caja.</string>
+    <string name="detalle_faltan">Te faltan %1$s monedas para esta mejora.</string>
+
     <!-- Pantallas provisionales (TT-07): se borran cuando cada historia ponga su pantalla real -->
     <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
     <string name="provisional_volver_a_inicio">Volver a Inicio</string>
