@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono de la zona "cafeteria" (HU-07): dibujo propio con trazos. El color lo pone el tinte de Icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4,9h12v5a5,5 0 0,1 -5,5h-2a5,5 0 0,1 -5,-5z M16,11h1.5a2.5,2.5 0 0,1 0,5h-1.5 M8,3v3 M12,3v3"
+        android:strokeWidth="2"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

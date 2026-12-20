@@ -64,6 +64,22 @@
     <string name="caja_recoger">Recoger</string>
     <string name="caja_descripcion_barra">Caja: %1$s de %2$s monedas</string>
 
+    <!-- Zonas (HU-07, HU-08) -->
+    <string name="zona_pistas">Pistas</string>
+    <string name="zona_cafeteria">Cafetería</string>
+    <string name="zona_tienda">Tienda</string>
+    <string name="zona_academia">Academia</string>
+    <string name="zona_recepcion">Recepción</string>
+    <string name="zona_desconocida">Zona desconocida</string>
+    <string name="zona_pistas_descripcion">Alquiler de pistas por horas. Cada nivel construye una pista más, hasta 6.</string>
+    <string name="zona_cafeteria_descripcion">Consumiciones de jugadores y visitantes.</string>
+    <string name="zona_tienda_descripcion">Venta de palas, pelotas y ropa.</string>
+    <string name="zona_academia_descripcion">Clases con entrenador.</string>
+    <string name="zona_recepcion_descripcion">No genera dinero: cada nivel amplía el tope de la caja en 2 horas.</string>
+    <string name="zona_nivel">Nivel %1$d</string>
+    <string name="zona_ingresos">+%1$s monedas/s</string>
+    <string name="zona_descripcion_accesible">%1$s, nivel %2$d</string>
+
     <!-- Pantallas provisionales (TT-07): se borran cuando cada historia ponga su pantalla real -->
     <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
     <string name="provisional_entrar_al_club">Entrar al club</string>
