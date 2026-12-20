@@ -13,9 +13,11 @@ import androidx.annotation.StringRes
  * @property error texto de `strings.xml` que explica el último fallo, o `null` si no hay.
  * @property sesionIniciada efecto puntual: la pantalla navega a Inicio y avisa con
  * `navegacionRealizada()` para que no se repita al rotar.
+ * @property sesionCerrada efecto puntual: la pantalla vuelve a Login (HU-03).
  */
 data class AuthUiState(
     val enCurso: Boolean = false,
     @param:StringRes val error: Int? = null,
     val sesionIniciada: Boolean = false,
+    val sesionCerrada: Boolean = false,
 )

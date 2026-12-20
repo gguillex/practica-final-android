@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel de la cuenta: registro (HU-01) e inicio de sesión (HU-02).
+ * ViewModel de la cuenta: registro (HU-01), inicio de sesión (HU-02) y cierre de sesión (HU-03).
  *
  * Solo conoce las interfaces de los repositorios, no Firebase. Valida los campos antes de
  * llamar a Firebase, para dar un mensaje claro sin gastar una petición, y traduce los errores
@@ -108,9 +108,18 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    /** La pantalla ya ha navegado: se limpia el efecto para que no se repita. */
+    /**
+     * Cierra la sesión (HU-03). La pantalla navega a Login limpiando la pila, así que Atrás
+     * no devuelve a pantallas de la sesión anterior.
+     */
+    fun cerrarSesion() {
+        authRepository.cerrarSesion()
+        _uiState.update { it.copy(sesionCerrada = true) }
+    }
+
+    /** La pantalla ya ha navegado: se limpian los efectos para que no se repitan. */
     fun navegacionRealizada() {
-        _uiState.update { it.copy(sesionIniciada = false) }
+        _uiState.update { it.copy(sesionIniciada = false, sesionCerrada = false) }
     }
 
     private fun terminarConError(@StringRes mensaje: Int) {

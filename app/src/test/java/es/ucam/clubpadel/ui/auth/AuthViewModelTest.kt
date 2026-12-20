@@ -246,6 +246,32 @@ class AuthViewModelTest {
         assertFalse(viewModel.haySesionIniciada)
     }
 
+    // --- HU-03: cerrar sesión ---
+
+    @Test
+    fun `cerrar sesion olvida la sesion y vuelve al login`() {
+        // Dado que tengo la sesión iniciada
+        authRepository.usuarioActual = "uid-ana"
+
+        // Cuando cierro sesión
+        viewModel.cerrarSesion()
+
+        // Entonces Firebase la olvida y la pantalla debe volver al login
+        assertNull(authRepository.usuarioActual)
+        assertFalse(viewModel.haySesionIniciada)
+        assertTrue(estado.sesionCerrada)
+    }
+
+    @Test
+    fun `tras volver al login se limpia el efecto de cerrar sesion`() {
+        authRepository.usuarioActual = "uid-ana"
+        viewModel.cerrarSesion()
+
+        viewModel.navegacionRealizada()
+
+        assertFalse(estado.sesionCerrada)
+    }
+
     @Test
     fun `un nuevo intento borra el error anterior`() = runTest {
         viewModel.registrar("", "", "")
