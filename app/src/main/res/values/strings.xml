@@ -23,6 +23,7 @@
     <string name="contrasena_mostrar">Mostrar</string>
     <string name="contrasena_ocultar">Ocultar</string>
     <string name="cargando">Cargando</string>
+    <string name="reintentar">Reintentar</string>
 
     <!-- Registro (HU-01) -->
     <string name="registro_subtitulo">Ponle nombre a tu club: empezarás con 100 monedas y las 5 zonas en nivel 1.</string>
