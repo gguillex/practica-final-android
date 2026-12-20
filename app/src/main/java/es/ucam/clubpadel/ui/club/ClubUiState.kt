@@ -45,6 +45,9 @@ data class ClubUiState(
  * Una zona lista para pintar: su nivel y los números que salen de él.
  *
  * @property sePuedeMejorar hay saldo para pagar la mejora. Si no, el botón Mejorar se desactiva.
+ * @property faltanParaMejorar monedas que faltan para pagar la mejora (0 si ya hay saldo).
+ * @property horasDeCaja horas de ingresos que caben en la caja con este nivel. Solo tiene
+ * sentido en la recepción, que no genera dinero sino tope; en el resto es 0.
  */
 data class ZonaUi(
     val id: String,
@@ -53,4 +56,7 @@ data class ZonaUi(
     val ingresosSiguienteNivel: Long,
     val costeMejora: Long,
     val sePuedeMejorar: Boolean,
+    val faltanParaMejorar: Long = 0L,
+    val horasDeCaja: Long = 0L,
+    val horasDeCajaSiguienteNivel: Long = 0L,
 )

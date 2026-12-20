@@ -146,14 +146,21 @@ class ClubViewModel @Inject constructor(
         )
     }
 
-    private fun Zona.comoZonaUi(dinero: Long) = ZonaUi(
-        id = id,
-        nivel = nivel,
-        ingresosPorSegundo = ReglasJuego.ingresosPorSegundo(id, nivel),
-        ingresosSiguienteNivel = ReglasJuego.ingresosPorSegundo(id, nivel + 1),
-        costeMejora = ReglasJuego.costeMejora(id, nivel),
-        sePuedeMejorar = ReglasJuego.puedeMejorar(dinero, id, nivel),
-    )
+    private fun Zona.comoZonaUi(dinero: Long): ZonaUi {
+        val coste = ReglasJuego.costeMejora(id, nivel)
+        val esRecepcion = id == ReglasJuego.RECEPCION
+        return ZonaUi(
+            id = id,
+            nivel = nivel,
+            ingresosPorSegundo = ReglasJuego.ingresosPorSegundo(id, nivel),
+            ingresosSiguienteNivel = ReglasJuego.ingresosPorSegundo(id, nivel + 1),
+            costeMejora = coste,
+            sePuedeMejorar = ReglasJuego.puedeMejorar(dinero, id, nivel),
+            faltanParaMejorar = (coste - dinero).coerceAtLeast(0L),
+            horasDeCaja = if (esRecepcion) ReglasJuego.topeSegundos(nivel) / SEGUNDOS_POR_HORA else 0L,
+            horasDeCajaSiguienteNivel = if (esRecepcion) ReglasJuego.topeSegundos(nivel + 1) / SEGUNDOS_POR_HORA else 0L,
+        )
+    }
 
     @StringRes
     private fun mensajeDe(error: Throwable): Int = when (error) {
@@ -181,5 +188,6 @@ class ClubViewModel @Inject constructor(
 
     private companion object {
         const val UN_SEGUNDO = 1_000L
+        const val SEGUNDOS_POR_HORA = 3_600L
     }
 }

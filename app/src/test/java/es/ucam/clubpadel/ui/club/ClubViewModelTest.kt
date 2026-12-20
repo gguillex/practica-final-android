@@ -362,6 +362,30 @@ class ClubViewModelTest {
         assertEquals(2 * 7_200L * 11L, estado.topeCaja)
     }
 
+    // --- HU-08: datos del Detalle ---
+
+    @Test
+    fun `el detalle sabe cuanto falta para la mejora`() = runTest {
+        // Las pistas cuestan 230 y hay 100
+        abrirPantalla()
+
+        val pistas = estado.zona(PISTAS)
+        assertEquals(130L, pistas?.faltanParaMejorar)
+        assertEquals(5L, pistas?.ingresosPorSegundo)
+        assertEquals(10L, pistas?.ingresosSiguienteNivel)
+        assertEquals(0L, estado.zona(CAFETERIA)?.faltanParaMejorar)
+    }
+
+    @Test
+    fun `la recepcion muestra las horas de caja en lugar de ingresos`() = runTest {
+        abrirPantalla()
+
+        val recepcion = estado.zona(RECEPCION)
+        assertEquals(2L, recepcion?.horasDeCaja)
+        assertEquals(4L, recepcion?.horasDeCajaSiguienteNivel)
+        assertEquals(0L, estado.zona(PISTAS)?.horasDeCaja)
+    }
+
     @Test
     fun `una zona que no existe no hace nada`() = runTest {
         abrirPantalla()
