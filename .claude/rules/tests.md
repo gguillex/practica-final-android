@@ -8,12 +8,16 @@ paths:
 
 - Tests unitarios en `app/src/test/` (JVM, rápidos) y de interfaz o de Hilt en `app/src/androidTest/` (necesitan emulador).
 - Misma ruta de paquete que la clase probada y nombre `XxxTest`.
-- Nombres de test en español y con comillas invertidas, describiendo el comportamiento:
+- Nombres de test en español, describiendo el comportamiento:
+  - En `app/src/test/` (JVM), con comillas invertidas y espacios:
 
-  ```kotlin
-  @Test
-  fun `recoger con la caja vacia no cambia el dinero`() { ... }
-  ```
+    ```kotlin
+    @Test
+    fun `recoger con la caja vacia no cambia el dinero`() { ... }
+    ```
+
+  - En `app/src/androidTest/`, **sin espacios** (`recoger_con_la_caja_vacia_no_cambia_el_dinero`): Android anterior a la API 30 no admite espacios en los nombres de método, y con `minSdk 26` el build de los tests instrumentados falla.
+- Los tests instrumentados que usan Hilt llevan `@HiltAndroidTest` y `HiltAndroidRule` con `order = 0` (antes que la regla de Compose). El runner es `es.ucam.clubpadel.HiltTestRunner`.
 
 - Estructura *Dado / Cuando / Entonces* (comentarios `// Dado`, `// Cuando`, `// Entonces`), igual que los criterios de aceptación.
 - `ReglasJuego` se prueba con casos concretos y casos límite: nivel 1, tope alcanzado, tiempo negativo, saldo exacto.
