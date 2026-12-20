@@ -140,6 +140,37 @@ class ReglasJuegoTest {
         assertEquals(porZona.values.sum(), ReglasJuego.pendiente(10L, zonasIniciales))
     }
 
+    // --- Aspecto, pistas y visitantes ---
+
+    @Test
+    fun `el aspecto cambia en los niveles 5 y 10`() {
+        assertEquals(1, ReglasJuego.aspectoDe(1))
+        assertEquals(1, ReglasJuego.aspectoDe(4))
+        assertEquals(2, ReglasJuego.aspectoDe(5))
+        assertEquals(2, ReglasJuego.aspectoDe(9))
+        assertEquals(3, ReglasJuego.aspectoDe(10))
+        assertEquals(3, ReglasJuego.aspectoDe(25))
+    }
+
+    @Test
+    fun `hay una pista por nivel hasta un maximo de 6`() {
+        assertEquals(1, ReglasJuego.pistasConstruidas(1))
+        assertEquals(6, ReglasJuego.pistasConstruidas(6))
+        assertEquals(6, ReglasJuego.pistasConstruidas(9))
+    }
+
+    @Test
+    fun `hay 4 jugadores por pista construida`() {
+        assertEquals(12, ReglasJuego.jugadoresEnPista(3))
+        assertEquals(24, ReglasJuego.jugadoresEnPista(8))
+    }
+
+    @Test
+    fun `los visitantes son los jugadores mas 2 por nivel de recepcion`() {
+        assertEquals(6, ReglasJuego.visitantes(nivelPistas = 1, nivelRecepcion = 1))
+        assertEquals(16, ReglasJuego.visitantes(nivelPistas = 3, nivelRecepcion = 2))
+    }
+
     @Test
     fun `nivelDe devuelve 0 si la zona no esta en la lista`() {
         assertEquals(1, ReglasJuego.nivelDe(zonasIniciales, PISTAS))

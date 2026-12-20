@@ -36,6 +36,13 @@ object ReglasJuego {
     /** Cada nivel de recepción permite acumular 2 horas de ingresos en la caja. */
     const val SEGUNDOS_DE_TOPE_POR_NIVEL = 7_200L
 
+    // Números de ambientación de la escena (HU-15): se calculan, no se guardan.
+    const val PISTAS_MAXIMAS = 6
+    const val JUGADORES_POR_PISTA = 4
+    const val VISITANTES_POR_NIVEL_DE_RECEPCION = 2
+    const val NIVEL_ASPECTO_2 = 5
+    const val NIVEL_ASPECTO_3 = 10
+
     /** Ingresos base en monedas por segundo. Recepción no genera: sube el tope de la caja. */
     private val INGRESOS_BASE: Map<String, Long> = mapOf(
         PISTAS to 5L,
@@ -108,6 +115,23 @@ object ReglasJuego {
     /** Dinero pendiente de recoger: `min(ahora − ultimaRecogida, tope) · Σ ingresos de las zonas`. */
     fun pendiente(segundosDesdeRecogida: Long, zonas: List<Zona>): Long =
         pendientePorZona(segundosDesdeRecogida, zonas).values.sum()
+
+    /** Aspecto con el que se dibuja una zona: 1 (niveles 1 a 4), 2 (5 a 9) o 3 (10 o más). */
+    fun aspectoDe(nivel: Int): Int = when {
+        nivel >= NIVEL_ASPECTO_3 -> 3
+        nivel >= NIVEL_ASPECTO_2 -> 2
+        else -> 1
+    }
+
+    /** Pistas dibujadas en la escena: una por nivel, hasta 6. */
+    fun pistasConstruidas(nivelPistas: Int): Int = nivelPistas.coerceIn(0, PISTAS_MAXIMAS)
+
+    /** Jugadores en pista: 4 por pista construida. */
+    fun jugadoresEnPista(nivelPistas: Int): Int = JUGADORES_POR_PISTA * pistasConstruidas(nivelPistas)
+
+    /** Visitantes del club: los jugadores en pista más 2 por nivel de recepción. */
+    fun visitantes(nivelPistas: Int, nivelRecepcion: Int): Int =
+        jugadoresEnPista(nivelPistas) + VISITANTES_POR_NIVEL_DE_RECEPCION * nivelRecepcion.coerceAtLeast(0)
 
     /** Nivel de una zona dentro de la lista, o 0 si no está. */
     fun nivelDe(zonas: List<Zona>, zonaId: String): Int =
