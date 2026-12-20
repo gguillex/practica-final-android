@@ -50,6 +50,10 @@
     <string name="error_sin_conexion">No hay conexión a internet. Comprueba la red y vuelve a intentarlo.</string>
     <string name="error_desconocido">Algo ha fallado. Vuelve a intentarlo.</string>
 
+    <!-- Errores del club (TT-12, HU-04 a HU-06) -->
+    <string name="error_club_no_encontrado">No se encuentra tu club. Cierra sesión y vuelve a registrarte.</string>
+    <string name="error_sin_sesion">Tu sesión ha caducado. Vuelve a iniciar sesión.</string>
+
     <!-- Pantallas provisionales (TT-07): se borran cuando cada historia ponga su pantalla real -->
     <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
     <string name="provisional_entrar_al_club">Entrar al club</string>

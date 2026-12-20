@@ -1,0 +1,56 @@
+package es.ucam.clubpadel.ui.club
+
+import androidx.annotation.StringRes
+
+/**
+ * Estado de las pantallas del juego (Inicio, Club, Detalle y Estadísticas), que comparten
+ * el mismo `ClubViewModel`.
+ *
+ * Todos los números ya vienen calculados con `ReglasJuego`: las pantallas solo los pintan.
+ * Los valores por defecto representan "cargando".
+ *
+ * @property error error al cargar el club: la pantalla entera muestra el mensaje y "Reintentar".
+ * @property errorOperacion error al recoger o mejorar: se muestra un momento y se limpia con
+ * `errorMostrado()`, sin tapar la pantalla.
+ * @property zonaMejorando id de la zona que se está mejorando, para desactivar su botón.
+ */
+data class ClubUiState(
+    val cargando: Boolean = true,
+    @param:StringRes val error: Int? = null,
+    val nombreClub: String = "",
+    val dinero: Long = 0L,
+    val zonas: List<ZonaUi> = emptyList(),
+    val ingresosPorSegundo: Long = 0L,
+    val pendiente: Long = 0L,
+    val topeCaja: Long = 0L,
+    val jugadoresEnPista: Int = 0,
+    val visitantes: Int = 0,
+    val recogiendo: Boolean = false,
+    val zonaMejorando: String? = null,
+    @param:StringRes val errorOperacion: Int? = null,
+) {
+    /** La caja ha llegado al tope: deja de sumar hasta que se recoja. */
+    val cajaLlena: Boolean get() = topeCaja > 0 && pendiente >= topeCaja
+
+    /** Lo lleno que está la caja, de 0 a 1, para la barra de progreso. */
+    val progresoCaja: Float get() = if (topeCaja > 0) pendiente.toFloat() / topeCaja else 0f
+
+    /** Se puede recoger si hay algo en la caja y no hay otra recogida en marcha. */
+    val sePuedeRecoger: Boolean get() = pendiente > 0 && !recogiendo
+
+    fun zona(zonaId: String): ZonaUi? = zonas.firstOrNull { it.id == zonaId }
+}
+
+/**
+ * Una zona lista para pintar: su nivel y los números que salen de él.
+ *
+ * @property sePuedeMejorar hay saldo para pagar la mejora. Si no, el botón Mejorar se desactiva.
+ */
+data class ZonaUi(
+    val id: String,
+    val nivel: Int,
+    val ingresosPorSegundo: Long,
+    val ingresosSiguienteNivel: Long,
+    val costeMejora: Long,
+    val sePuedeMejorar: Boolean,
+)
