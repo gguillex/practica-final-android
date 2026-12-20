@@ -250,6 +250,7 @@ class NavegacionTest {
 
         pulsar(R.string.nav_perfil)
         assertTrue(estaEn<Rutas.Perfil>())
+        composeRule.onNodeWithText("Club de prueba").assertIsDisplayed()
         // Inicio se queda en la base de la pila: Atrás desde una pestaña vuelve a Inicio.
         assertTrue(estaEnLaPila<Rutas.Inicio>())
         assertFalse(estaEnLaPila<Rutas.Estadisticas>())
