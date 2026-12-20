@@ -17,7 +17,7 @@ Estados posibles: **Propuesta** (pendiente de confirmar), **Aceptada** o **Susti
 | D7 | Repo privado durante el desarrollo, público al final; `google-services.json` en el repo | Propuesta |
 | D8 | Español en código y commits | Propuesta |
 | D9 | Navigation Compose con rutas `@Serializable` | Propuesta |
-| D10 | minSdk 26; compileSdk y targetSdk, la última estable | Propuesta |
+| D10 | minSdk 26; compileSdk y targetSdk 37 | Propuesta |
 
 ---
 
@@ -81,11 +81,17 @@ Estados posibles: **Propuesta** (pendiente de confirmar), **Aceptada** o **Susti
 
 - **Contexto:** el enunciado pide Navigation Compose con al menos cinco destinos y paso de parámetros.
 - **Decisión:** Navigation Compose 2.8 o superior con rutas *type-safe*: cada destino es un `object` o una `data class` anotada con `@Serializable`. El Detalle recibe `zonaId` como propiedad de su ruta.
-- **Alternativas:** rutas con `String` (`"detalle/{zonaId}"`), descartadas porque un error de escritura solo se descubre en ejecución.
-- **Consecuencias:** hace falta el plugin `kotlin("plugin.serialization")` en el proyecto base (TT-06).
+- **Alternativas:**
+  - Rutas con `String` (`"detalle/{zonaId}"`): descartadas porque un error de escritura solo se descubre en ejecución.
+  - Navigation 3 (`androidx.navigation3`), que es la que usa ya la plantilla oficial de arquitectura de Android: descartada porque en clase se ha visto `NavHost`, que es lo que pide el enunciado, y porque cambia el modelo (la pila de navegación es una lista que gestiona la propia app). Queda como vía futura.
+- **Consecuencias:** hace falta el plugin `org.jetbrains.kotlin.plugin.serialization` en el proyecto base (TT-06). Versión: Navigation Compose 2.10.
 
 ## D10 · Versiones de SDK
 
 - **Contexto:** hay que elegir el Android mínimo que soporta la app y el SDK con el que se compila.
-- **Decisión:** `minSdk = 26` (Android 8.0): trae `java.time` sin *desugaring* y cubre casi todos los dispositivos. `compileSdk` y `targetSdk`: la última versión estable que ofrezca Android Studio al crear el proyecto en TT-06, y como mínimo 35. Versión elegida: `[rellenar en TT-06]`.
-- **Consecuencias:** al apuntar a Android 13 o superior, el permiso `POST_NOTIFICATIONS` se pide en tiempo de ejecución (HU-14).
+- **Decisión:** `minSdk = 26` (Android 8.0): trae `java.time` sin *desugaring*, iconos adaptativos y cubre casi todos los dispositivos. `compileSdk = 37` y `targetSdk = 37` (Android 17), la API más alta que admite el Android Gradle Plugin 9.5 y la que usa la plantilla oficial de Android.
+- **Alternativas:** `targetSdk = 35`, la propuesta del plan original (descartada: ya no es la última y Google Play exige ir subiéndola cada año).
+- **Consecuencias:**
+  - Al apuntar a Android 13 o superior, el permiso `POST_NOTIFICATIONS` se pide en tiempo de ejecución (HU-14).
+  - Desde Android 15 la app se dibuja de borde a borde: cada pantalla debe respetar los *insets* (el `Scaffold` lo hace por nosotros).
+  - Hace falta una versión reciente de Android Studio, con el SDK de la API 37 instalado.
