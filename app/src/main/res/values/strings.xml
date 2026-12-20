@@ -64,6 +64,12 @@
     <string name="caja_recoger">Recoger</string>
     <string name="caja_descripcion_barra">Caja: %1$s de %2$s monedas</string>
 
+    <!-- Inicio (HU-07) -->
+    <string name="inicio_dinero">%1$s monedas</string>
+    <string name="inicio_ingresos">+%1$s monedas por segundo</string>
+    <string name="inicio_jugadores">Jugadores en pista: %1$d</string>
+    <string name="inicio_visitantes">Visitantes: %1$d</string>
+
     <!-- Zonas (HU-07, HU-08) -->
     <string name="zona_pistas">Pistas</string>
     <string name="zona_cafeteria">Cafetería</string>
