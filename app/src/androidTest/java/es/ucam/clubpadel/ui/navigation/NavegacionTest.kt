@@ -3,9 +3,12 @@ package es.ucam.clubpadel.ui.navigation
 import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.ComposeNavigator
@@ -17,6 +20,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import es.ucam.clubpadel.HiltTestActivity
 import es.ucam.clubpadel.R
 import es.ucam.clubpadel.fakes.FakeAuthRepository
+import es.ucam.clubpadel.fakes.FakeClubRepository
 import es.ucam.clubpadel.ui.ClubPadelApp
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 import org.junit.Assert.assertEquals
@@ -49,6 +53,9 @@ class NavegacionTest {
 
     @Inject
     lateinit var authRepository: FakeAuthRepository
+
+    @Inject
+    lateinit var clubRepository: FakeClubRepository
 
     private lateinit var navController: TestNavHostController
 
@@ -194,7 +201,29 @@ class NavegacionTest {
         assertTrue(estaEn<Rutas.Detalle>())
         val detalle: Rutas.Detalle = navController.currentBackStackEntry!!.toRoute()
         assertEquals("pistas", detalle.zonaId)
-        composeRule.onNodeWithText(contexto.getString(R.string.titulo_detalle, "pistas")).assertIsDisplayed()
+        composeRule.onNodeWithText(contexto.getString(R.string.detalle_mejorar, 2)).assertIsDisplayed()
+
+        // El botón de volver regresa a Inicio
+        composeRule.onNodeWithContentDescription(texto(R.string.detalle_volver)).performClick()
+        composeRule.waitForIdle()
+        assertTrue(estaEn<Rutas.Inicio>())
+    }
+
+    @Test
+    fun mejorar_desde_el_detalle_sube_el_nivel_y_descuenta_el_coste() {
+        montarLaApp()
+        iniciarSesion()
+
+        // La cafetería cuesta 92 y el club de prueba tiene 100 monedas
+        composeRule.onNodeWithText(texto(R.string.zona_cafeteria)).performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(contexto.getString(R.string.detalle_mejorar, 2)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(contexto.getString(R.string.zona_nivel, 2)).assertIsDisplayed()
+        assertEquals(8L, clubRepository.club.value.dinero)
+        // Sin saldo para el siguiente nivel, el botón queda desactivado
+        composeRule.onNodeWithText(contexto.getString(R.string.detalle_mejorar, 3)).assertIsNotEnabled()
     }
 
     @Test

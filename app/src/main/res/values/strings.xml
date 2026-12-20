@@ -13,7 +13,6 @@
     <string name="titulo_registro">Crear cuenta</string>
     <string name="titulo_inicio">Inicio</string>
     <string name="titulo_club">Tu club</string>
-    <string name="titulo_detalle">Zona: %1$s</string>
     <string name="titulo_estadisticas">Estadísticas</string>
     <string name="titulo_perfil">Perfil</string>
 
@@ -104,5 +103,4 @@
     <!-- Pantallas provisionales (TT-07): se borran cuando cada historia ponga su pantalla real -->
     <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
     <string name="provisional_volver_a_inicio">Volver a Inicio</string>
-    <string name="provisional_volver">Volver</string>
 </resources>
