@@ -37,6 +37,7 @@
 
     <!-- Perfil (HU-03, HU-10) -->
     <string name="perfil_cerrar_sesion">Cerrar sesión</string>
+    <string name="perfil_tu_club">Tu club</string>
 
     <!-- Errores de cuenta y sesión (HU-01, HU-02) -->
     <string name="error_campos_vacios">Rellena todos los campos.</string>

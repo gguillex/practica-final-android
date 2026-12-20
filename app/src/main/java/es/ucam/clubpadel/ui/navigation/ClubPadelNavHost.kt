@@ -86,8 +86,11 @@ private fun NavGraphBuilder.grafoJuego(navController: NavHostController) {
         composable<Rutas.Estadisticas> {
             EstadisticasRoute()
         }
-        composable<Rutas.Perfil> {
-            PerfilRoute(onSesionCerrada = { navController.salirDelJuego() })
+        composable<Rutas.Perfil> { entrada ->
+            PerfilRoute(
+                clubViewModel = entrada.viewModelDelGrafoJuego<ClubViewModel>(navController),
+                onSesionCerrada = { navController.salirDelJuego() },
+            )
         }
     }
 }
