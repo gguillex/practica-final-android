@@ -6,6 +6,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.Transaction
 import es.ucam.clubpadel.data.model.Club
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.data.model.Zona
@@ -25,6 +26,7 @@ import javax.inject.Inject
 class FirestoreClubRepository @Inject constructor(
     private val auth: FirebaseAuth,
     private val firestore: FirebaseFirestore,
+    private val reloj: Reloj,
 ) : ClubRepository {
 
     /**
@@ -83,6 +85,65 @@ class FirestoreClubRepository @Inject constructor(
             )
         }
         lote.commit().await()
+    }
+
+    /**
+     * Recoge la caja en una transacción de Firestore (HU-05).
+     *
+     * `runTransaction` lee el club **en el servidor**, calcula con `ReglasJuego` y escribe; si
+     * otra escritura cambia el club entretanto, Firestore repite la función con los datos
+     * nuevos. Así dos pulsaciones rápidas (o dos móviles) no cobran dos veces: la segunda lee
+     * la `ultimaRecogida` que acaba de escribir la primera y su pendiente es casi 0.
+     *
+     * Lo pendiente se calcula con la hora del móvil, pero lo que se guarda es la hora del
+     * servidor (D6). Adelantar el reloj del móvil daría como mucho una caja llena: el tope la limita.
+     */
+    override suspend fun recogerCaja(): Result<Long> = conErroresDeClub {
+        val usuario = documentoDelUsuario()
+        firestore.runTransaction { transaccion ->
+            val leido = transaccion.leerClub(usuario)
+            val cobrado = leido.pendienteAhora()
+            transaccion.update(
+                usuario,
+                mapOf(
+                    EsquemaFirestore.DINERO to leido.dinero + cobrado,
+                    EsquemaFirestore.ULTIMA_RECOGIDA to FieldValue.serverTimestamp(),
+                ),
+            )
+            cobrado
+        }.await()
+    }
+
+    /** El club tal y como se ha leído dentro de una transacción. */
+    private data class ClubLeido(
+        val dinero: Long,
+        val ultimaRecogidaMillis: Long?,
+        val zonas: List<Zona>,
+    )
+
+    /**
+     * Lee `users/{uid}` y sus 5 zonas dentro de la transacción. En una transacción hay que
+     * hacer todas las lecturas antes de la primera escritura.
+     */
+    private fun Transaction.leerClub(usuario: DocumentReference): ClubLeido {
+        val club = get(usuario)
+        if (!club.exists()) throw ErrorClub.ClubNoEncontrado()
+        val zonas = ReglasJuego.ZONAS.mapNotNull { zonaId ->
+            val nivel = get(usuario.collection(EsquemaFirestore.ZONAS).document(zonaId))
+                .getLong(EsquemaFirestore.NIVEL) ?: return@mapNotNull null
+            Zona(id = zonaId, nivel = nivel.toInt())
+        }
+        return ClubLeido(
+            dinero = club.getLong(EsquemaFirestore.DINERO) ?: 0L,
+            ultimaRecogidaMillis = club.getTimestamp(EsquemaFirestore.ULTIMA_RECOGIDA)?.toDate()?.time,
+            zonas = zonas,
+        )
+    }
+
+    /** Lo que hay en la caja ahora mismo, con las fórmulas de `ReglasJuego`. */
+    private fun ClubLeido.pendienteAhora(): Long {
+        val ultima = ultimaRecogidaMillis ?: return 0L
+        return ReglasJuego.pendiente((reloj.ahoraMillis() - ultima) / 1_000, zonas)
     }
 
     /** `users/{uid}` del usuario con sesión iniciada. Sin sesión lanza [ErrorClub.SinSesion]. */

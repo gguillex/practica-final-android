@@ -89,4 +89,14 @@ class FakeClubRepository @Inject constructor() : ClubRepository {
         clubesCreados += nombreClub
         return Result.success(Unit)
     }
+
+    override suspend fun recogerCaja(): Result<Long> {
+        val ahora = System.currentTimeMillis()
+        val actual = club.value
+        val cobrado = actual.ultimaRecogidaMillis
+            ?.let { ReglasJuego.pendiente((ahora - it) / 1_000, zonas.value) }
+            ?: 0L
+        club.value = actual.copy(dinero = actual.dinero + cobrado, ultimaRecogidaMillis = ahora)
+        return Result.success(cobrado)
+    }
 }

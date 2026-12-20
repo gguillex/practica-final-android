@@ -29,6 +29,12 @@ interface ClubRepository {
      * y la caja vacía (`ultimaRecogida` con la hora del servidor). Todo se escribe a la vez o nada.
      */
     suspend fun crearClub(nombreClub: String): Result<Unit>
+
+    /**
+     * Recoge la caja (HU-05): suma lo pendiente al dinero y pone `ultimaRecogida` a la hora
+     * del servidor, en una transacción. Devuelve las monedas cobradas.
+     */
+    suspend fun recogerCaja(): Result<Long>
 }
 
 /** Errores al leer o escribir el club que la interfaz sabe explicar al jugador. */
