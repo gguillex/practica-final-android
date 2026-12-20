@@ -30,6 +30,18 @@ class FakeAuthRepository : AuthRepository {
         return Result.success(uidDe(email).also { usuarioActual = it })
     }
 
+    var errorAlIniciarSesion: ErrorAuth? = null
+    var llamadasAIniciarSesion = 0
+        private set
+
+    override suspend fun iniciarSesion(email: String, contrasena: String): Result<Unit> {
+        llamadasAIniciarSesion++
+        errorAlIniciarSesion?.let { return Result.failure(it) }
+        if (cuentas[email] != contrasena) return Result.failure(ErrorAuth.CredencialesIncorrectas())
+        usuarioActual = uidDe(email)
+        return Result.success(Unit)
+    }
+
     override suspend fun eliminarCuentaActual(): Result<Unit> {
         cuentasEliminadas++
         cuentas.keys.firstOrNull { uidDe(it) == usuarioActual }?.let { cuentas.remove(it) }

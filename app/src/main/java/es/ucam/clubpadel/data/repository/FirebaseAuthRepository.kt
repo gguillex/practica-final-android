@@ -31,6 +31,11 @@ class FirebaseAuthRepository @Inject constructor(
             resultado.user?.uid ?: throw ErrorAuth.Desconocido()
         }
 
+    override suspend fun iniciarSesion(email: String, contrasena: String): Result<Unit> =
+        conErroresDeAuth {
+            auth.signInWithEmailAndPassword(email, contrasena).await()
+        }
+
     override suspend fun eliminarCuentaActual(): Result<Unit> =
         conErroresDeAuth {
             auth.currentUser?.delete()?.await()

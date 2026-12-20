@@ -44,6 +44,12 @@ class FakeAuthRepository @Inject constructor() : AuthRepository {
         return Result.success("uid-$email".also { usuarioActual = it })
     }
 
+    override suspend fun iniciarSesion(email: String, contrasena: String): Result<Unit> {
+        if (cuentas[email] != contrasena) return Result.failure(ErrorAuth.CredencialesIncorrectas())
+        usuarioActual = "uid-$email"
+        return Result.success(Unit)
+    }
+
     override suspend fun eliminarCuentaActual(): Result<Unit> {
         usuarioActual = null
         return Result.success(Unit)

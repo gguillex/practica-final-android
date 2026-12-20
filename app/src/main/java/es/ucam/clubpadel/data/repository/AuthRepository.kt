@@ -17,6 +17,9 @@ interface AuthRepository {
     /** Crea la cuenta con email y contraseña y deja la sesión iniciada. Devuelve el `uid` nuevo. */
     suspend fun registrar(email: String, contrasena: String): Result<String>
 
+    /** Inicia sesión con una cuenta que ya existe. Firebase guarda la sesión en el móvil. */
+    suspend fun iniciarSesion(email: String, contrasena: String): Result<Unit>
+
     /**
      * Borra la cuenta con la sesión iniciada. Se usa para deshacer un registro cuando la cuenta
      * se ha creado pero el club no, y así no queda una cuenta sin club.
