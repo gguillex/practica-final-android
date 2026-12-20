@@ -54,6 +54,13 @@
     <string name="error_club_no_encontrado">No se encuentra tu club. Cierra sesión y vuelve a registrarte.</string>
     <string name="error_sin_sesion">Tu sesión ha caducado. Vuelve a iniciar sesión.</string>
 
+    <!-- Caja (HU-04, HU-05) -->
+    <string name="caja_titulo">Caja</string>
+    <string name="caja_cantidad">%1$s monedas</string>
+    <string name="caja_tope">Tope de la caja: %1$s monedas. Sube la recepción para guardar más.</string>
+    <string name="caja_llena">¡Caja llena! Recógela para que vuelva a sumar.</string>
+    <string name="caja_descripcion_barra">Caja: %1$s de %2$s monedas</string>
+
     <!-- Pantallas provisionales (TT-07): se borran cuando cada historia ponga su pantalla real -->
     <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
     <string name="provisional_entrar_al_club">Entrar al club</string>

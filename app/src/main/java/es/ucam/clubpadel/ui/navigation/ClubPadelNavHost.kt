@@ -11,6 +11,7 @@ import androidx.navigation.toRoute
 import es.ucam.clubpadel.ui.auth.LoginRoute
 import es.ucam.clubpadel.ui.auth.RegistroRoute
 import es.ucam.clubpadel.ui.club.ClubRoute
+import es.ucam.clubpadel.ui.club.ClubViewModel
 import es.ucam.clubpadel.ui.club.DetalleRoute
 import es.ucam.clubpadel.ui.club.InicioRoute
 import es.ucam.clubpadel.ui.estadisticas.EstadisticasRoute
@@ -63,8 +64,9 @@ private fun NavGraphBuilder.grafoAuth(navController: NavHostController) {
 
 private fun NavGraphBuilder.grafoJuego(navController: NavHostController) {
     navigation<Rutas.GrafoJuego>(startDestination = Rutas.Inicio) {
-        composable<Rutas.Inicio> {
+        composable<Rutas.Inicio> { entrada ->
             InicioRoute(
+                viewModel = entrada.viewModelDelGrafoJuego<ClubViewModel>(navController),
                 onEntrarAlClub = { navController.navigate(Rutas.Club) },
                 onZonaClick = { zonaId -> navController.navigate(Rutas.Detalle(zonaId)) },
             )
