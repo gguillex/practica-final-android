@@ -1,4 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Club de Pádel Idle</string>
+
+    <!-- Barra de navegación -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_estadisticas">Estadísticas</string>
+    <string name="nav_perfil">Perfil</string>
+
+    <!-- Títulos de las pantallas -->
+    <string name="titulo_login">Iniciar sesión</string>
+    <string name="titulo_registro">Crear cuenta</string>
+    <string name="titulo_inicio">Inicio</string>
+    <string name="titulo_club">Tu club</string>
+    <string name="titulo_detalle">Zona: %1$s</string>
+    <string name="titulo_estadisticas">Estadísticas</string>
+    <string name="titulo_perfil">Perfil</string>
+
+    <!-- Pantallas provisionales (TT-07): se borran cuando cada historia ponga su pantalla real -->
+    <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
+    <string name="provisional_iniciar_sesion">Entrar (simula el inicio de sesión)</string>
+    <string name="provisional_ir_a_registro">No tengo cuenta: registrarme</string>
+    <string name="provisional_crear_club">Crear mi club (simula el registro)</string>
+    <string name="provisional_volver_a_login">Ya tengo cuenta: volver</string>
+    <string name="provisional_entrar_al_club">Entrar al club</string>
+    <string name="provisional_ver_pistas">Ver la zona de pistas</string>
+    <string name="provisional_volver_a_inicio">Volver a Inicio</string>
+    <string name="provisional_volver">Volver</string>
+    <string name="provisional_cerrar_sesion">Cerrar sesión</string>
 </resources>
