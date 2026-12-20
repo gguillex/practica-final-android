@@ -108,6 +108,7 @@ fun ClubPadelTheme(
 ) {
     MaterialTheme(
         colorScheme = if (oscuro) EsquemaOscuro else EsquemaClaro,
+        typography = Tipografia,
         content = content,
     )
 }
