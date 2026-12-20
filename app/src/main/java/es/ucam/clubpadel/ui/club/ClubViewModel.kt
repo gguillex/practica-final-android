@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -70,6 +71,24 @@ class ClubViewModel @Inject constructor(
 
     val uiState: StateFlow<ClubUiState> = combine(datos, tic, operaciones, ::construirEstado)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ClubUiState())
+
+    /**
+     * Recoge la caja (HU-05). La transacción la hace el repositorio; aquí solo se evita lanzar
+     * dos a la vez y se guarda el error si falla.
+     *
+     * Se mira `operaciones.value` y no `uiState.value`: `uiState` se recalcula un instante
+     * después, y dos pulsaciones muy seguidas aún verían `recogiendo = false`.
+     */
+    fun recogerCaja() {
+        if (operaciones.value.recogiendo || uiState.value.pendiente <= 0L) return
+        operaciones.update { it.copy(recogiendo = true, errorOperacion = null) }
+        viewModelScope.launch {
+            val resultado = clubRepository.recogerCaja()
+            operaciones.update {
+                it.copy(recogiendo = false, errorOperacion = resultado.exceptionOrNull()?.let(::mensajeDe))
+            }
+        }
+    }
 
     /** Vuelve a cargar el club después de un error. */
     fun reintentar() {

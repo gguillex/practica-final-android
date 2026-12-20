@@ -47,6 +47,7 @@ class ClubViewModelTest {
      */
     private fun TestScope.abrirPantalla(segundosDesdeRecogida: Long = 0L) {
         val reloj = RelojFalso(testScheduler)
+        repositorio.reloj = reloj
         repositorio.club.value = repositorio.club.value.copy(
             ultimaRecogidaMillis = RelojFalso.INICIO - segundosDesdeRecogida * 1_000,
         )
@@ -166,6 +167,96 @@ class ClubViewModelTest {
 
         assertEquals(0L, estado.pendiente)
         assertFalse(estado.sePuedeRecoger)
+    }
+
+    // --- HU-05: recoger la caja ---
+
+    @Test
+    fun `recoger suma lo pendiente al dinero y vacia la caja`() = runTest {
+        // Dada una caja con una hora de ingresos
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+
+        // Cuando pulso Recoger
+        viewModel.recogerCaja()
+        runCurrent()
+
+        // Entonces el dinero sube lo pendiente y la caja vuelve a 0
+        assertEquals(100L + 39_600L, estado.dinero)
+        assertEquals(0L, estado.pendiente)
+        assertFalse(estado.recogiendo)
+    }
+
+    @Test
+    fun `tras recoger la caja vuelve a llenarse`() = runTest {
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+        viewModel.recogerCaja()
+        runCurrent()
+
+        pasanSegundos(10)
+
+        assertEquals(110L, estado.pendiente)
+    }
+
+    @Test
+    fun `dos pulsaciones rapidas solo recogen una vez`() = runTest {
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+
+        viewModel.recogerCaja()
+        viewModel.recogerCaja()
+        runCurrent()
+
+        assertEquals(1, repositorio.llamadasARecoger)
+        assertEquals(100L + 39_600L, estado.dinero)
+    }
+
+    @Test
+    fun `mientras recoge el boton queda desactivado`() = runTest {
+        // Dado un servidor que tarda medio segundo en responder
+        repositorio.demoraAlRecoger = 500L
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+
+        // Cuando pulso Recoger
+        viewModel.recogerCaja()
+        runCurrent()
+
+        // Entonces, mientras espera, no se puede volver a recoger
+        assertTrue(estado.recogiendo)
+        assertFalse(estado.sePuedeRecoger)
+
+        // Y al responder el servidor, se vuelve a poder
+        advanceTimeBy(500L)
+        runCurrent()
+        assertFalse(estado.recogiendo)
+        assertEquals(100L + 39_600L, estado.dinero)
+    }
+
+    @Test
+    fun `con la caja vacia no se llama al repositorio`() = runTest {
+        abrirPantalla(segundosDesdeRecogida = 0L)
+
+        viewModel.recogerCaja()
+        runCurrent()
+
+        assertFalse(estado.sePuedeRecoger)
+        assertEquals(0, repositorio.llamadasARecoger)
+    }
+
+    @Test
+    fun `si recoger falla se avisa y el dinero no cambia`() = runTest {
+        repositorio.errorAlRecoger = ErrorClub.SinConexion()
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+
+        viewModel.recogerCaja()
+        runCurrent()
+
+        assertEquals(R.string.error_sin_conexion, estado.errorOperacion)
+        assertEquals(100L, estado.dinero)
+        assertFalse(estado.recogiendo)
+
+        // Cuando la pantalla ya lo ha enseñado, se limpia
+        viewModel.errorMostrado()
+        runCurrent()
+        assertNull(estado.errorOperacion)
     }
 
     @Test
