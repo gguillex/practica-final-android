@@ -50,6 +50,10 @@ class FakeAuthRepository @Inject constructor() : AuthRepository {
         return Result.success(Unit)
     }
 
+    override fun cerrarSesion() {
+        usuarioActual = null
+    }
+
     override suspend fun eliminarCuentaActual(): Result<Unit> {
         usuarioActual = null
         return Result.success(Unit)

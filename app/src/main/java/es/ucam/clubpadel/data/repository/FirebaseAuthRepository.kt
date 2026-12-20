@@ -36,6 +36,10 @@ class FirebaseAuthRepository @Inject constructor(
             auth.signInWithEmailAndPassword(email, contrasena).await()
         }
 
+    override fun cerrarSesion() {
+        auth.signOut()
+    }
+
     override suspend fun eliminarCuentaActual(): Result<Unit> =
         conErroresDeAuth {
             auth.currentUser?.delete()?.await()

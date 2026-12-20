@@ -21,6 +21,12 @@ interface AuthRepository {
     suspend fun iniciarSesion(email: String, contrasena: String): Result<Unit>
 
     /**
+     * Cierra la sesión y Firebase la olvida: al reabrir la app se empieza en Login.
+     * No puede fallar (no hace ninguna petición), así que no devuelve `Result`.
+     */
+    fun cerrarSesion()
+
+    /**
      * Borra la cuenta con la sesión iniciada. Se usa para deshacer un registro cuando la cuenta
      * se ha creado pero el club no, y así no queda una cuenta sin club.
      */

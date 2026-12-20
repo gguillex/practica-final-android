@@ -42,6 +42,10 @@ class FakeAuthRepository : AuthRepository {
         return Result.success(Unit)
     }
 
+    override fun cerrarSesion() {
+        usuarioActual = null
+    }
+
     override suspend fun eliminarCuentaActual(): Result<Unit> {
         cuentasEliminadas++
         cuentas.keys.firstOrNull { uidDe(it) == usuarioActual }?.let { cuentas.remove(it) }
