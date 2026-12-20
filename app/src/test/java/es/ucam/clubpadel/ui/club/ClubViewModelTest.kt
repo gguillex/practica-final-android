@@ -2,6 +2,7 @@ package es.ucam.clubpadel.ui.club
 
 import es.ucam.clubpadel.R
 import es.ucam.clubpadel.data.model.ReglasJuego
+import es.ucam.clubpadel.data.model.ReglasJuego.CAFETERIA
 import es.ucam.clubpadel.data.model.ReglasJuego.PISTAS
 import es.ucam.clubpadel.data.model.ReglasJuego.RECEPCION
 import es.ucam.clubpadel.data.repository.ErrorClub
@@ -257,6 +258,118 @@ class ClubViewModelTest {
         viewModel.errorMostrado()
         runCurrent()
         assertNull(estado.errorOperacion)
+    }
+
+    // --- HU-06: mejorar una zona ---
+
+    @Test
+    fun `con saldo suficiente mejorar sube el nivel y descuenta el coste`() = runTest {
+        // Dado un club con 100 monedas y la caja vacía; la cafetería cuesta 80 · 1,15 = 92
+        abrirPantalla()
+        assertEquals(92L, estado.zona(CAFETERIA)?.costeMejora)
+        assertTrue(estado.zona(CAFETERIA)?.sePuedeMejorar == true)
+
+        // Cuando mejoro la cafetería
+        viewModel.mejorarZona(CAFETERIA)
+        runCurrent()
+
+        // Entonces sube a nivel 2, se descuenta el coste y ganan más ingresos
+        assertEquals(2, estado.zona(CAFETERIA)?.nivel)
+        assertEquals(8L, estado.dinero)
+        assertEquals(4L, estado.zona(CAFETERIA)?.ingresosPorSegundo)
+        assertEquals(13L, estado.ingresosPorSegundo)
+        assertNull(estado.zonaMejorando)
+    }
+
+    @Test
+    fun `sin saldo el boton esta desactivado y no se llama al repositorio`() = runTest {
+        // Dado que las pistas cuestan 230 y solo hay 100
+        abrirPantalla()
+        assertFalse(estado.zona(PISTAS)?.sePuedeMejorar == true)
+
+        // Cuando se intenta mejorar igualmente
+        viewModel.mejorarZona(PISTAS)
+        runCurrent()
+
+        // Entonces no se hace nada
+        assertEquals(0, repositorio.llamadasAMejorar)
+        assertEquals(1, estado.zona(PISTAS)?.nivel)
+        assertEquals(100L, estado.dinero)
+    }
+
+    @Test
+    fun `con el saldo justo se puede mejorar y el saldo queda a cero`() = runTest {
+        repositorio.club.value = repositorio.club.value.copy(dinero = 92L)
+        abrirPantalla()
+
+        viewModel.mejorarZona(CAFETERIA)
+        runCurrent()
+
+        assertEquals(0L, estado.dinero)
+        assertEquals(2, estado.zona(CAFETERIA)?.nivel)
+    }
+
+    @Test
+    fun `si el servidor dice que no hay saldo se avisa y el saldo no queda negativo`() = runTest {
+        // Dado que entretanto se gastó el dinero desde otro móvil
+        repositorio.errorAlMejorar = ErrorClub.SaldoInsuficiente()
+        abrirPantalla()
+
+        viewModel.mejorarZona(CAFETERIA)
+        runCurrent()
+
+        assertEquals(R.string.error_saldo_insuficiente, estado.errorOperacion)
+        assertEquals(100L, estado.dinero)
+        assertTrue(estado.dinero >= 0)
+    }
+
+    @Test
+    fun `mejorar recoge antes la caja para que el nivel nuevo cuente desde ahora`() = runTest {
+        // Dados 10 segundos en la caja (110 monedas)
+        abrirPantalla(segundosDesdeRecogida = 10L)
+        assertEquals(110L, estado.pendiente)
+
+        viewModel.mejorarZona(CAFETERIA)
+        runCurrent()
+
+        // Entonces el dinero es 100 − 92 + 110 y la caja empieza de cero
+        assertEquals(118L, estado.dinero)
+        assertEquals(0L, estado.pendiente)
+    }
+
+    @Test
+    fun `dos pulsaciones rapidas en mejorar solo mejoran una vez`() = runTest {
+        repositorio.club.value = repositorio.club.value.copy(dinero = 1_000L)
+        abrirPantalla()
+
+        viewModel.mejorarZona(CAFETERIA)
+        viewModel.mejorarZona(CAFETERIA)
+        runCurrent()
+
+        assertEquals(1, repositorio.llamadasAMejorar)
+        assertEquals(2, estado.zona(CAFETERIA)?.nivel)
+    }
+
+    @Test
+    fun `mejorar recepcion sube el tope de la caja`() = runTest {
+        repositorio.club.value = repositorio.club.value.copy(dinero = 1_000L)
+        abrirPantalla()
+        assertEquals(7_200L * 11L, estado.topeCaja)
+
+        viewModel.mejorarZona(RECEPCION)
+        runCurrent()
+
+        assertEquals(2 * 7_200L * 11L, estado.topeCaja)
+    }
+
+    @Test
+    fun `una zona que no existe no hace nada`() = runTest {
+        abrirPantalla()
+
+        viewModel.mejorarZona("piscina")
+        runCurrent()
+
+        assertEquals(0, repositorio.llamadasAMejorar)
     }
 
     @Test
