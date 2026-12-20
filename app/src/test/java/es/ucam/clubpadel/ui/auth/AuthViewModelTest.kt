@@ -163,6 +163,89 @@ class AuthViewModelTest {
         assertFalse(estado.sesionIniciada)
     }
 
+    // --- HU-02: inicio de sesión ---
+
+    @Test
+    fun `con una cuenta existente iniciar sesion entra en el juego`() = runTest {
+        // Dado que tengo cuenta
+        authRepository.cuentas["ana@club.es"] = "secreta"
+
+        // Cuando inicio sesión
+        viewModel.iniciarSesion(" ana@club.es ", "secreta")
+        advanceUntilIdle()
+
+        // Entonces entro en Inicio y la sesión queda guardada
+        assertTrue(estado.sesionIniciada)
+        assertNull(estado.error)
+        assertTrue(viewModel.haySesionIniciada)
+    }
+
+    @Test
+    fun `con la contrasena erronea se muestra un error`() = runTest {
+        authRepository.cuentas["ana@club.es"] = "secreta"
+
+        viewModel.iniciarSesion("ana@club.es", "otra")
+        advanceUntilIdle()
+
+        assertEquals(R.string.error_credenciales, estado.error)
+        assertFalse(estado.sesionIniciada)
+        assertFalse(estado.enCurso)
+        assertFalse(viewModel.haySesionIniciada)
+    }
+
+    @Test
+    fun `iniciar sesion sin rellenar los campos no llama a Firebase`() = runTest {
+        viewModel.iniciarSesion("", "")
+        advanceUntilIdle()
+
+        assertEquals(R.string.error_campos_vacios, estado.error)
+        assertEquals(0, authRepository.llamadasAIniciarSesion)
+    }
+
+    @Test
+    fun `iniciar sesion con un email mal escrito no llama a Firebase`() = runTest {
+        viewModel.iniciarSesion("ana@club", "secreta")
+        advanceUntilIdle()
+
+        assertEquals(R.string.error_email_no_valido, estado.error)
+        assertEquals(0, authRepository.llamadasAIniciarSesion)
+    }
+
+    @Test
+    fun `demasiados intentos fallidos se explican al jugador`() = runTest {
+        authRepository.errorAlIniciarSesion = ErrorAuth.DemasiadosIntentos()
+
+        viewModel.iniciarSesion("ana@club.es", "secreta")
+        advanceUntilIdle()
+
+        assertEquals(R.string.error_demasiados_intentos, estado.error)
+    }
+
+    @Test
+    fun `dos pulsaciones rapidas en entrar solo inician sesion una vez`() = runTest {
+        authRepository.cuentas["ana@club.es"] = "secreta"
+
+        viewModel.iniciarSesion("ana@club.es", "secreta")
+        viewModel.iniciarSesion("ana@club.es", "secreta")
+        advanceUntilIdle()
+
+        assertEquals(1, authRepository.llamadasAIniciarSesion)
+    }
+
+    @Test
+    fun `si Firebase recuerda la sesion la app sabe que hay sesion iniciada`() {
+        // Dado que la última vez no se cerró sesión
+        authRepository.usuarioActual = "uid-ana"
+
+        // Entonces el ViewModel lo sabe sin hacer ninguna petición
+        assertTrue(viewModel.haySesionIniciada)
+    }
+
+    @Test
+    fun `sin sesion guardada la app empieza sin sesion`() {
+        assertFalse(viewModel.haySesionIniciada)
+    }
+
     @Test
     fun `un nuevo intento borra el error anterior`() = runTest {
         viewModel.registrar("", "", "")

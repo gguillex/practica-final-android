@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel de la cuenta: registro (HU-01).
+ * ViewModel de la cuenta: registro (HU-01) e inicio de sesión (HU-02).
  *
  * Solo conoce las interfaces de los repositorios, no Firebase. Valida los campos antes de
  * llamar a Firebase, para dar un mensaje claro sin gastar una petición, y traduce los errores
@@ -70,6 +70,40 @@ class AuthViewModel @Inject constructor(
                         if (error is ErrorClub.SinConexion) R.string.error_sin_conexion else R.string.error_crear_club,
                     )
                 },
+            )
+        }
+    }
+
+    /**
+     * Si hay una sesión guardada de la última vez (HU-02). Se consulta al montar la app para
+     * decidir si empieza en Login o directamente en Inicio.
+     *
+     * Es un `get()`: se lee de Firebase cada vez, así que después de rotar la pantalla o de
+     * cerrar sesión devuelve el valor actual y no el del momento en que se creó el ViewModel.
+     */
+    val haySesionIniciada: Boolean
+        get() = authRepository.usuarioActual != null
+
+    /** Inicia sesión con una cuenta existente (HU-02). */
+    fun iniciarSesion(email: String, contrasena: String) {
+        if (_uiState.value.enCurso) return
+        val emailLimpio = email.trim()
+
+        val errorDeValidacion = when {
+            emailLimpio.isEmpty() || contrasena.isEmpty() -> R.string.error_campos_vacios
+            !esEmailValido(emailLimpio) -> R.string.error_email_no_valido
+            else -> null
+        }
+        if (errorDeValidacion != null) {
+            _uiState.update { it.copy(error = errorDeValidacion) }
+            return
+        }
+
+        _uiState.update { it.copy(enCurso = true, error = null) }
+        viewModelScope.launch {
+            authRepository.iniciarSesion(emailLimpio, contrasena).fold(
+                onSuccess = { _uiState.update { it.copy(enCurso = false, sesionIniciada = true) } },
+                onFailure = { error -> terminarConError(mensajeDe(error)) },
             )
         }
     }
