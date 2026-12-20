@@ -26,7 +26,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -40,6 +39,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.ui.components.ContenidoSegunEstado
+import es.ucam.clubpadel.ui.components.EfectoErrorEnSnackbar
 import es.ucam.clubpadel.ui.components.comoMonedas
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 
@@ -57,56 +58,65 @@ fun DetalleRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val mensajeError = uiState.errorOperacion?.let { stringResource(it) }
-    LaunchedEffect(mensajeError) {
-        if (mensajeError != null) {
-            snackbarHostState.showSnackbar(mensajeError)
-            viewModel.errorMostrado()
-        }
-    }
+    // Si mejorar falla, se avisa con un Snackbar (HU-09).
+    EfectoErrorEnSnackbar(
+        error = uiState.errorOperacion,
+        snackbarHostState = snackbarHostState,
+        onErrorMostrado = viewModel::errorMostrado,
+    )
 
     DetalleScreen(
         uiState = uiState,
         zonaId = zonaId,
         snackbarHostState = snackbarHostState,
         onMejorarClick = { viewModel.mejorarZona(zonaId) },
+        onReintentarClick = viewModel::reintentar,
         onVolverClick = onVolver,
         modifier = modifier,
     )
 }
 
-/** Detalle sin estado: busca la zona [zonaId] en [uiState] y la pinta. */
+/**
+ * Detalle sin estado: busca la zona [zonaId] en [uiState] y la pinta. Mientras carga muestra
+ * una rueda y, si falla, el error con Reintentar (HU-09).
+ */
 @Composable
 fun DetalleScreen(
     uiState: ClubUiState,
     zonaId: String,
     snackbarHostState: SnackbarHostState,
     onMejorarClick: () -> Unit,
+    onReintentarClick: () -> Unit,
     onVolverClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val zona = uiState.zona(zonaId)
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             BarraSuperior(
                 titulo = stringResource(nombreDeZona(zonaId)),
                 onVolverClick = onVolverClick,
             )
-            when {
-                uiState.cargando -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+            ContenidoSegunEstado(
+                cargando = uiState.cargando,
+                error = uiState.error,
+                onReintentar = onReintentarClick,
+            ) {
+                val zona = uiState.zona(zonaId)
+                if (zona == null) {
+                    // Un zonaId que no existe no se arregla reintentando: solo se explica.
+                    Text(
+                        text = stringResource(R.string.error_zona_no_encontrada),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(24.dp),
+                    )
+                } else {
+                    ContenidoDetalle(
+                        zona = zona,
+                        dinero = uiState.dinero,
+                        mejorando = uiState.zonaMejorando == zonaId,
+                        onMejorarClick = onMejorarClick,
+                    )
                 }
-                uiState.error != null || zona == null -> Text(
-                    text = stringResource(uiState.error ?: R.string.error_zona_no_encontrada),
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(24.dp),
-                )
-                else -> ContenidoDetalle(
-                    zona = zona,
-                    dinero = uiState.dinero,
-                    mejorando = uiState.zonaMejorando == zonaId,
-                    onMejorarClick = onMejorarClick,
-                )
             }
         }
         SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
@@ -258,6 +268,7 @@ private fun DetalleScreenPreview() {
             zonaId = "pistas",
             snackbarHostState = remember { SnackbarHostState() },
             onMejorarClick = {},
+            onReintentarClick = {},
             onVolverClick = {},
         )
     }
@@ -276,6 +287,7 @@ private fun DetalleScreenSinSaldoPreview() {
             zonaId = "academia",
             snackbarHostState = remember { SnackbarHostState() },
             onMejorarClick = {},
+            onReintentarClick = {},
             onVolverClick = {},
         )
     }
