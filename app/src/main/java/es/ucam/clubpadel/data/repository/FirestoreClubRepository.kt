@@ -2,11 +2,16 @@ package es.ucam.clubpadel.data.repository
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import es.ucam.clubpadel.data.model.Club
 import es.ucam.clubpadel.data.model.ReglasJuego
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
@@ -20,6 +25,26 @@ class FirestoreClubRepository @Inject constructor(
     private val auth: FirebaseAuth,
     private val firestore: FirebaseFirestore,
 ) : ClubRepository {
+
+    /**
+     * `callbackFlow` convierte el *listener* de Firestore (un callback) en un `Flow`:
+     * cada snapshot nuevo se envía con `trySend`, y `awaitClose` quita el listener cuando
+     * nadie recoge el `Flow` (por ejemplo, al salir del juego), para no dejar escuchas abiertas.
+     */
+    override fun observarClub(): Flow<Club> = callbackFlow {
+        val registro = documentoDelUsuario().addSnapshotListener { documento, error ->
+            when {
+                error != null -> close(error.comoErrorClub())
+                documento == null -> close(ErrorClub.Desconocido())
+                documento.exists() -> trySend(documento.aClub())
+                // Sin conexión y sin caché, Firestore responde "no existe" desde la caché local:
+                // no es que falte el club, es que todavía no se ha podido leer.
+                documento.metadata.isFromCache -> close(ErrorClub.SinConexion())
+                else -> close(ErrorClub.ClubNoEncontrado())
+            }
+        }
+        awaitClose { registro.remove() }
+    }
 
     override suspend fun crearClub(nombreClub: String): Result<Unit> = conErroresDeClub {
         val usuario = documentoDelUsuario()
@@ -62,10 +87,35 @@ class FirestoreClubRepository @Inject constructor(
         }
 }
 
-/** Traduce una excepción de Firestore a un [ErrorClub]. */
-internal fun Exception.comoErrorClub(): ErrorClub = when {
-    this is ErrorClub -> this
-    this is FirebaseFirestoreException && code == FirebaseFirestoreException.Code.UNAVAILABLE ->
-        ErrorClub.SinConexion(this)
-    else -> ErrorClub.Desconocido(this)
+/** Convierte el documento `users/{uid}` en un [Club]. */
+private fun DocumentSnapshot.aClub(): Club = Club(
+    nombreClub = getString(EsquemaFirestore.NOMBRE_CLUB).orEmpty(),
+    dinero = getLong(EsquemaFirestore.DINERO) ?: 0L,
+    // Justo después de escribir serverTimestamp(), el valor local aún no ha vuelto del servidor:
+    // ESTIMATE da la hora estimada en lugar de null mientras tanto.
+    ultimaRecogidaMillis = getTimestamp(
+        EsquemaFirestore.ULTIMA_RECOGIDA,
+        DocumentSnapshot.ServerTimestampBehavior.ESTIMATE,
+    )?.toDate()?.time,
+    notificacionesActivas = getBoolean(EsquemaFirestore.NOTIFICACIONES_ACTIVAS) ?: false,
+)
+
+/**
+ * Traduce una excepción de Firestore a un [ErrorClub].
+ *
+ * Si se lanza un [ErrorClub] dentro de una transacción, Firestore puede devolverlo envuelto
+ * en otra excepción: por eso se mira también la causa.
+ */
+internal fun Exception.comoErrorClub(): ErrorClub {
+    val causa = cause
+    return when {
+        this is ErrorClub -> this
+        causa is ErrorClub -> causa
+        this is FirebaseFirestoreException && code == FirebaseFirestoreException.Code.UNAVAILABLE ->
+            ErrorClub.SinConexion(this)
+        // Las reglas niegan el acceso cuando no hay sesión o el uid no es el del club.
+        this is FirebaseFirestoreException && code == FirebaseFirestoreException.Code.PERMISSION_DENIED ->
+            ErrorClub.SinSesion()
+        else -> ErrorClub.Desconocido(this)
+    }
 }

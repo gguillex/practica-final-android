@@ -1,13 +1,24 @@
 package es.ucam.clubpadel.data.repository
 
+import es.ucam.clubpadel.data.model.Club
+import kotlinx.coroutines.flow.Flow
+
 /**
  * Datos del club del jugador en Firestore.
  *
  * Igual que [AuthRepository], es una interfaz para poder usar un repositorio falso en los tests.
- * Las operaciones devuelven `Result` y, si fallan, la excepción es un [ErrorClub].
- * El `uid` no se pasa como parámetro: la implementación lo saca de la sesión iniciada.
+ * Para observar datos devuelve `Flow`; para las operaciones, `Result`. Si algo falla, la
+ * excepción es un [ErrorClub]. El `uid` no se pasa como parámetro: la implementación lo saca
+ * de la sesión iniciada.
  */
 interface ClubRepository {
+
+    /**
+     * El club del jugador, en tiempo real (TT-12): emite un valor nuevo cada vez que cambia
+     * el documento, también si el cambio se hace desde la consola de Firebase.
+     * Si falla, el `Flow` termina con un [ErrorClub].
+     */
+    fun observarClub(): Flow<Club>
 
     /**
      * Crea el club de un jugador recién registrado: 100 monedas, las 5 zonas en nivel 1
@@ -20,6 +31,9 @@ interface ClubRepository {
 sealed class ErrorClub(causa: Throwable? = null) : Exception(causa) {
     /** No hay sesión iniciada, así que no se sabe de quién es el club. */
     class SinSesion : ErrorClub()
+
+    /** La cuenta existe pero su club no (por ejemplo, si la app se cerró a mitad del registro). */
+    class ClubNoEncontrado : ErrorClub()
     class SinConexion(causa: Throwable? = null) : ErrorClub(causa)
     class Desconocido(causa: Throwable? = null) : ErrorClub(causa)
 }

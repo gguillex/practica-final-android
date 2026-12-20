@@ -4,10 +4,14 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
+import es.ucam.clubpadel.data.model.Club
+import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.data.repository.AuthRepository
 import es.ucam.clubpadel.data.repository.ClubRepository
 import es.ucam.clubpadel.data.repository.ErrorAuth
 import es.ucam.clubpadel.di.RepositoryModule
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -64,7 +68,12 @@ class FakeAuthRepository @Inject constructor() : AuthRepository {
 @Singleton
 class FakeClubRepository @Inject constructor() : ClubRepository {
 
+    val club = MutableStateFlow(
+        Club(nombreClub = "Club de prueba", dinero = 100L, ultimaRecogidaMillis = System.currentTimeMillis()),
+    )
     val clubesCreados = mutableListOf<String>()
+
+    override fun observarClub(): Flow<Club> = club
 
     override suspend fun crearClub(nombreClub: String): Result<Unit> {
         clubesCreados += nombreClub
