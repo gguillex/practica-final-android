@@ -1,6 +1,7 @@
 package es.ucam.clubpadel.data.repository
 
 import es.ucam.clubpadel.data.model.Club
+import es.ucam.clubpadel.data.model.Zona
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -19,6 +20,9 @@ interface ClubRepository {
      * Si falla, el `Flow` termina con un [ErrorClub].
      */
     fun observarClub(): Flow<Club>
+
+    /** Las 5 zonas del club en tiempo real, en el orden de `ReglasJuego.ZONAS`. */
+    fun observarZonas(): Flow<List<Zona>>
 
     /**
      * Crea el club de un jugador recién registrado: 100 monedas, las 5 zonas en nivel 1

@@ -6,6 +6,7 @@ import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
 import es.ucam.clubpadel.data.model.Club
 import es.ucam.clubpadel.data.model.ReglasJuego
+import es.ucam.clubpadel.data.model.Zona
 import es.ucam.clubpadel.data.repository.AuthRepository
 import es.ucam.clubpadel.data.repository.ClubRepository
 import es.ucam.clubpadel.data.repository.ErrorAuth
@@ -71,9 +72,12 @@ class FakeClubRepository @Inject constructor() : ClubRepository {
     val club = MutableStateFlow(
         Club(nombreClub = "Club de prueba", dinero = 100L, ultimaRecogidaMillis = System.currentTimeMillis()),
     )
+    val zonas = MutableStateFlow(ReglasJuego.zonasIniciales())
     val clubesCreados = mutableListOf<String>()
 
     override fun observarClub(): Flow<Club> = club
+
+    override fun observarZonas(): Flow<List<Zona>> = zonas
 
     override suspend fun crearClub(nombreClub: String): Result<Unit> {
         clubesCreados += nombreClub

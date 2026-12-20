@@ -8,6 +8,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import es.ucam.clubpadel.data.model.Club
 import es.ucam.clubpadel.data.model.ReglasJuego
+import es.ucam.clubpadel.data.model.Zona
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -43,6 +44,20 @@ class FirestoreClubRepository @Inject constructor(
                 else -> close(ErrorClub.ClubNoEncontrado())
             }
         }
+        awaitClose { registro.remove() }
+    }
+
+    override fun observarZonas(): Flow<List<Zona>> = callbackFlow {
+        val registro = documentoDelUsuario().collection(EsquemaFirestore.ZONAS)
+            .addSnapshotListener { consulta, error ->
+                when {
+                    error != null -> close(error.comoErrorClub())
+                    consulta == null -> close(ErrorClub.Desconocido())
+                    !consulta.isEmpty -> trySend(consulta.documents.aZonas())
+                    consulta.metadata.isFromCache -> close(ErrorClub.SinConexion())
+                    else -> close(ErrorClub.ClubNoEncontrado())
+                }
+            }
         awaitClose { registro.remove() }
     }
 
@@ -99,6 +114,15 @@ private fun DocumentSnapshot.aClub(): Club = Club(
     )?.toDate()?.time,
     notificacionesActivas = getBoolean(EsquemaFirestore.NOTIFICACIONES_ACTIVAS) ?: false,
 )
+
+/** Convierte los documentos de `zonas` en la lista de [Zona] en el orden de `ReglasJuego.ZONAS`. */
+private fun List<DocumentSnapshot>.aZonas(): List<Zona> =
+    mapNotNull { documento ->
+        val nivel = documento.getLong(EsquemaFirestore.NIVEL) ?: return@mapNotNull null
+        Zona(id = documento.id, nivel = nivel.toInt())
+    }
+        .filter { it.id in ReglasJuego.ZONAS }
+        .sortedBy { ReglasJuego.ZONAS.indexOf(it.id) }
 
 /**
  * Traduce una excepción de Firestore a un [ErrorClub].
