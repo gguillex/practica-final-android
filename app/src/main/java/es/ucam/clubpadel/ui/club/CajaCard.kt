@@ -4,8 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,8 +25,12 @@ import es.ucam.clubpadel.ui.components.comoMonedas
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 
 /**
- * Tarjeta de la caja (HU-04): lo que se ha acumulado desde la última recogida, el tope
- * y una barra que se llena. El número lo recalcula el ViewModel una vez por segundo.
+ * Tarjeta de la caja: lo que se ha acumulado desde la última recogida, el tope y una barra
+ * que se llena (HU-04), y el botón Recoger (HU-05). El número lo recalcula el ViewModel una
+ * vez por segundo.
+ *
+ * @param sePuedeRecoger hay algo en la caja y no hay otra recogida en marcha.
+ * @param recogiendo la transacción está en marcha: el botón muestra una rueda.
  */
 @Composable
 fun CajaCard(
@@ -30,6 +38,9 @@ fun CajaCard(
     topeCaja: Long,
     progreso: Float,
     cajaLlena: Boolean,
+    sePuedeRecoger: Boolean,
+    recogiendo: Boolean,
+    onRecogerClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -73,6 +84,25 @@ fun CajaCard(
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )
+            Button(
+                onClick = onRecogerClick,
+                enabled = sePuedeRecoger,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                if (recogiendo) {
+                    val descripcion = stringResource(R.string.cargando)
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .semantics { contentDescription = descripcion },
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    Text(stringResource(R.string.caja_recoger))
+                }
+            }
         }
     }
 }
@@ -81,7 +111,10 @@ fun CajaCard(
 @Composable
 private fun CajaCardPreview() {
     ClubPadelTheme {
-        CajaCard(pendiente = 39_600L, topeCaja = 79_200L, progreso = 0.5f, cajaLlena = false)
+        CajaCard(
+            pendiente = 39_600L, topeCaja = 79_200L, progreso = 0.5f, cajaLlena = false,
+            sePuedeRecoger = true, recogiendo = false, onRecogerClick = {},
+        )
     }
 }
 
@@ -89,6 +122,9 @@ private fun CajaCardPreview() {
 @Composable
 private fun CajaCardLlenaPreview() {
     ClubPadelTheme(oscuro = true) {
-        CajaCard(pendiente = 79_200L, topeCaja = 79_200L, progreso = 1f, cajaLlena = true)
+        CajaCard(
+            pendiente = 79_200L, topeCaja = 79_200L, progreso = 1f, cajaLlena = true,
+            sePuedeRecoger = false, recogiendo = true, onRecogerClick = {},
+        )
     }
 }
