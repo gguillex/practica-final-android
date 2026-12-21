@@ -236,7 +236,7 @@ class NavegacionTest {
         assertTrue(estaEn<Rutas.Club>())
         composeRule.onNodeWithText(texto(R.string.nav_estadisticas)).assertDoesNotExist()
 
-        pulsar(R.string.provisional_volver_a_inicio)
+        pulsar(R.string.club_volver_inicio)
         assertTrue(estaEn<Rutas.Inicio>())
     }
 

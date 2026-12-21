@@ -3,14 +3,13 @@ package es.ucam.clubpadel.ui.club
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -20,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,7 +33,7 @@ import es.ucam.clubpadel.ui.theme.ClubPadelTheme
  * Inicio: recoge el estado del [ClubViewModel] compartido y se lo pasa a [InicioScreen].
  *
  * El ViewModel llega por parámetro desde el `NavHost`, que lo pide a la entrada del grafo del
- * juego: así Inicio, Detalle y Perfil ven el mismo club sin leer Firestore tres veces.
+ * juego: así Inicio, Club, Detalle y Perfil ven el mismo club sin leer Firestore varias veces.
  */
 @Composable
 fun InicioRoute(
@@ -89,80 +90,94 @@ fun InicioScreen(
 }
 
 /**
- * Contenido de Inicio con el club cargado (HU-07): dinero, caja, jugadores y visitantes,
- * la fila de zonas y el botón para entrar en la escena del club.
+ * Contenido de Inicio con el club cargado (HU-07, boceto 03): la cabecera marino, la caja que
+ * se solapa con ella, la vista previa del club (HU-15) y la fila de zonas.
+ *
+ * @param cabeceraOscura `false` en tablet, donde la cabecera es clara (boceto 08).
+ * @param zonaSeleccionada en tablet, la zona cuyo detalle se ve a la derecha (HU-18).
  */
 @Composable
-private fun ContenidoInicio(
+fun ContenidoInicio(
     uiState: ClubUiState,
     onRecogerClick: () -> Unit,
     onEntrarAlClub: () -> Unit,
     onZonaClick: (zonaId: String) -> Unit,
     modifier: Modifier = Modifier,
+    cabeceraOscura: Boolean = true,
+    zonaSeleccionada: String? = null,
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(bottom = 16.dp),
     ) {
-        val margen = Modifier.padding(horizontal = 16.dp)
-        ResumenClub(
+        CabeceraInicio(
             nombreClub = uiState.nombreClub,
+            jugadoresEnPista = uiState.jugadoresEnPista,
             dinero = uiState.dinero,
             ingresosPorSegundo = uiState.ingresosPorSegundo,
-            modifier = margen,
+            oscura = cabeceraOscura,
         )
         CajaCard(
-            pendiente = uiState.pendiente,
-            topeCaja = uiState.topeCaja,
-            progreso = uiState.progresoCaja,
-            cajaLlena = uiState.cajaLlena,
-            sePuedeRecoger = uiState.sePuedeRecoger,
-            recogiendo = uiState.recogiendo,
+            uiState = uiState,
             onRecogerClick = onRecogerClick,
-            modifier = margen,
+            botonAlLado = !cabeceraOscura,
+            modifier = Modifier
+                .padding(horizontal = 20.dp)
+                .then(if (cabeceraOscura) Modifier.solaparArriba(36.dp) else Modifier.padding(top = 12.dp)),
         )
-        DatosDelClub(
-            jugadoresEnPista = uiState.jugadoresEnPista,
+        VistaPreviaClub(
+            zonas = uiState.zonas,
             visitantes = uiState.visitantes,
-            modifier = margen,
+            onEntrarAlClub = onEntrarAlClub,
+            zonaSeleccionada = zonaSeleccionada,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp),
         )
-        Text(
-            text = stringResource(R.string.inicio_tus_zonas),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = margen,
-        )
-        // La fila ocupa todo el ancho para que las tarjetas lleguen al borde al desplazarla.
-        FilaDeZonas(zonas = uiState.zonas, onZonaClick = onZonaClick)
-        OutlinedButton(
-            onClick = onEntrarAlClub,
-            modifier = margen
+        Row(
+            modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom,
         ) {
-            Text(stringResource(R.string.inicio_entrar_al_club))
+            Text(
+                text = stringResource(R.string.inicio_tus_zonas),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                text = stringResource(R.string.inicio_desliza),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        // La fila ocupa todo el ancho para que las tarjetas lleguen al borde al desplazarla.
+        FilaDeZonas(zonas = uiState.zonas, onZonaClick = onZonaClick, zonaSeleccionada = zonaSeleccionada)
     }
 }
 
-@Preview(showBackground = true)
+/** Estado del boceto para las vistas previas: Club Los Pinos con la caja al 75 %. */
+internal val estadoDeEjemplo = ClubUiState(
+    cargando = false,
+    nombreClub = "Club Los Pinos",
+    dinero = 2_480L,
+    zonas = zonasDeEjemplo,
+    ingresosPorSegundo = 26L,
+    pendiente = 140_400L,
+    topeCaja = 187_200L,
+    horasTope = 2L,
+    segundosHastaLlenar = 1_800L,
+    jugadoresEnPista = 12,
+    visitantes = 14,
+)
+
+@Preview(showBackground = true, backgroundColor = 0xFFF3F6F9, widthDp = 390, heightDp = 844)
 @Composable
 private fun InicioScreenPreview() {
-    ClubPadelTheme {
+    ClubPadelTheme(oscuro = false) {
         InicioScreen(
-            uiState = ClubUiState(
-                cargando = false,
-                nombreClub = "Club Ana",
-                dinero = 12_345L,
-                zonas = zonasDeEjemplo,
-                ingresosPorSegundo = 21L,
-                pendiente = 39_600L,
-                topeCaja = 79_200L,
-                jugadoresEnPista = 12,
-                visitantes = 16,
-            ),
+            uiState = estadoDeEjemplo,
             snackbarHostState = remember { SnackbarHostState() },
             onRecogerClick = {},
             onReintentarClick = {},

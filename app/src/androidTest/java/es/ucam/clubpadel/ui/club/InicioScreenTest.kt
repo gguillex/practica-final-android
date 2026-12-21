@@ -40,11 +40,14 @@ class InicioScreenTest {
         ingresosPorSegundo = 21L,
         pendiente = 39_600L,
         topeCaja = 79_200L,
+        horasTope = 2L,
+        segundosHastaLlenar = 3_600L,
         jugadoresEnPista = 12,
         visitantes = 16,
     )
 
     private var recogidas = 0
+    private var entradasAlClub = 0
     private var reintentos = 0
     private val zonasPulsadas = mutableListOf<String>()
 
@@ -56,7 +59,7 @@ class InicioScreenTest {
                     snackbarHostState = SnackbarHostState(),
                     onRecogerClick = { recogidas++ },
                     onReintentarClick = { reintentos++ },
-                    onEntrarAlClub = {},
+                    onEntrarAlClub = { entradasAlClub++ },
                     onZonaClick = { zonasPulsadas += it },
                 )
             }
@@ -68,9 +71,10 @@ class InicioScreenTest {
         mostrar(estadoDeEjemplo)
 
         composeRule.onNodeWithText("Club Ana").assertIsDisplayed()
-        composeRule.onNodeWithText(texto(R.string.inicio_dinero, 12_345L.comoMonedas())).assertIsDisplayed()
-        composeRule.onNodeWithText(texto(R.string.caja_cantidad, 39_600L.comoMonedas())).assertIsDisplayed()
-        composeRule.onNodeWithText(texto(R.string.inicio_jugadores, 12)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(12_345L.comoMonedas()).assertIsDisplayed()
+        composeRule.onNodeWithText(39_600L.comoMonedas()).assertIsDisplayed()
+        composeRule.onNodeWithText(texto(R.string.caja_se_llena_en, texto(R.string.tiempo_horas, 1))).assertIsDisplayed()
+        composeRule.onNodeWithText(contexto.resources.getQuantityString(R.plurals.jugadores_en_pista, 12, 12)).assertIsDisplayed()
         composeRule.onNodeWithText(texto(R.string.zona_pistas)).performScrollTo().assertIsDisplayed()
     }
 
@@ -78,7 +82,7 @@ class InicioScreenTest {
     fun recoger_avisa_al_pulsarlo() {
         mostrar(estadoDeEjemplo)
 
-        composeRule.onNodeWithText(texto(R.string.caja_recoger)).assertIsEnabled().performClick()
+        composeRule.onNodeWithText(texto(R.string.caja_recoger_cantidad, 39_600L.comoMonedas())).assertIsEnabled().performClick()
 
         assertEquals(1, recogidas)
     }
@@ -87,14 +91,14 @@ class InicioScreenTest {
     fun con_la_caja_vacia_recoger_esta_desactivado() {
         mostrar(estadoDeEjemplo.copy(pendiente = 0L))
 
-        composeRule.onNodeWithText(texto(R.string.caja_recoger)).assertIsNotEnabled()
+        composeRule.onNodeWithText(texto(R.string.caja_recoger_cantidad, 0L.comoMonedas())).assertIsNotEnabled()
     }
 
     @Test
     fun con_la_caja_llena_se_avisa() {
         mostrar(estadoDeEjemplo.copy(pendiente = 79_200L))
 
-        composeRule.onNodeWithText(texto(R.string.caja_llena)).assertIsDisplayed()
+        composeRule.onNodeWithText(texto(R.string.caja_llena_corto)).assertIsDisplayed()
     }
 
     @Test
@@ -107,11 +111,23 @@ class InicioScreenTest {
     }
 
     @Test
+    fun la_vista_previa_del_club_no_deja_tocar_las_zonas_y_entra_al_club() {
+        mostrar(estadoDeEjemplo)
+
+        // Las etiquetas de la escena no son botones: en la vista previa no se puede tocar una zona (HU-15)
+        composeRule.onNodeWithText(texto(R.string.escena_etiqueta_zona, texto(R.string.zona_pistas), 3)).assertDoesNotExist()
+        composeRule.onNodeWithText(texto(R.string.inicio_entrar_al_club)).performScrollTo().performClick()
+
+        assertEquals(1, entradasAlClub)
+        assertTrue(zonasPulsadas.isEmpty())
+    }
+
+    @Test
     fun mientras_carga_se_ve_la_rueda_de_carga() {
         mostrar(ClubUiState(cargando = true))
 
         composeRule.onNodeWithContentDescription(texto(R.string.cargando)).assertIsDisplayed()
-        composeRule.onNodeWithText(texto(R.string.caja_recoger)).assertDoesNotExist()
+        composeRule.onNodeWithText(texto(R.string.caja_pendiente)).assertDoesNotExist()
     }
 
     @Test

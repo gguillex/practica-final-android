@@ -1,19 +1,27 @@
 package es.ucam.clubpadel.ui.club
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Face
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,165 +29,346 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.data.model.ReglasJuego
+import es.ucam.clubpadel.ui.club.escena.EscenaClub
+import es.ucam.clubpadel.ui.components.IconoMoneda
 import es.ucam.clubpadel.ui.components.comoMonedas
+import es.ucam.clubpadel.ui.theme.AzulHielo
+import es.ucam.clubpadel.ui.theme.BordeVistaPrevia
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
+import es.ucam.clubpadel.ui.theme.Lima
+import es.ucam.clubpadel.ui.theme.Marino
+import es.ucam.clubpadel.ui.theme.TextoNocheSuave
 
-/** Cabecera de Inicio: nombre del club, dinero e ingresos por segundo (HU-07). */
+/**
+ * Sube este elemento [cantidad] por encima del anterior y le resta esa altura, para que lo que
+ * va detrás no deje un hueco. Es lo que hace la tarjeta de la caja al solaparse con la cabecera.
+ */
+fun Modifier.solaparArriba(cantidad: Dp): Modifier = layout { medible, restricciones ->
+    val colocable = medible.measure(restricciones)
+    val desplazamiento = cantidad.roundToPx()
+    layout(colocable.width, (colocable.height - desplazamiento).coerceAtLeast(0)) {
+        colocable.place(0, -desplazamiento)
+    }
+}
+
+/**
+ * Cabecera de Inicio (HU-07): nombre del club, jugadores en pista, monedas e ingresos.
+ *
+ * @param oscura marino con esquinas inferiores redondeadas (móvil, boceto 03) o clara con
+ * tarjetas blancas (tablet, boceto 08).
+ */
 @Composable
-fun ResumenClub(
+fun CabeceraInicio(
     nombreClub: String,
+    jugadoresEnPista: Int,
     dinero: Long,
     ingresosPorSegundo: Long,
     modifier: Modifier = Modifier,
+    oscura: Boolean = true,
 ) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = nombreClub,
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = stringResource(R.string.inicio_dinero, dinero.comoMonedas()),
-            style = MaterialTheme.typography.displaySmall,
-        )
-        Text(
-            text = stringResource(R.string.inicio_ingresos, ingresosPorSegundo.comoMonedas()),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val fondo = if (oscura) {
+        Modifier.background(Marino, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+    } else {
+        Modifier
     }
-}
-
-/** Jugadores en pista y visitantes: números de ambientación que salen de los niveles. */
-@Composable
-fun DatosDelClub(
-    jugadoresEnPista: Int,
-    visitantes: Int,
-    modifier: Modifier = Modifier,
-) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        DatoChip(icono = Icons.Filled.Person, texto = stringResource(R.string.inicio_jugadores, jugadoresEnPista))
-        DatoChip(icono = Icons.Filled.Face, texto = stringResource(R.string.inicio_visitantes, visitantes))
-    }
-}
-
-/** Una etiqueta informativa con icono. No se puede pulsar, así que no es un `Chip` de Material. */
-@Composable
-private fun DatoChip(
-    icono: ImageVector,
-    texto: String,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(fondo)
+            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = if (oscura) 48.dp else 0.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.weight(1f)) {
+                if (oscura) {
+                    Text(stringResource(R.string.inicio_tu_club), style = MaterialTheme.typography.bodySmall, color = TextoNocheSuave)
+                }
+                Text(
+                    text = nombreClub,
+                    style = if (oscura) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
+                    color = if (oscura) Color.White else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            ChipJugadores(jugadoresEnPista)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TarjetaCifra(
+                titulo = stringResource(R.string.inicio_monedas),
+                cifra = dinero.comoMonedas(),
+                descripcion = stringResource(R.string.caja_cantidad, dinero.comoMonedas()),
+                oscura = oscura,
+                modifier = Modifier.weight(1f),
+            ) { IconoMoneda() }
+            TarjetaCifra(
+                titulo = stringResource(R.string.inicio_ingresos_titulo),
+                cifra = stringResource(R.string.ingresos_por_segundo, ingresosPorSegundo.comoMonedas()),
+                descripcion = stringResource(R.string.ingresos_descripcion, ingresosPorSegundo.comoMonedas()),
+                oscura = oscura,
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_ingresos),
+                    contentDescription = null,
+                    tint = if (oscura) Lima else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+/** "● 12 jugadores en pista" en una píldora lima. */
+@Composable
+private fun ChipJugadores(jugadores: Int, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .background(Lima, CircleShape)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(modifier = Modifier.size(8.dp).background(Marino, CircleShape))
+        Text(
+            text = pluralStringResource(R.plurals.jugadores_en_pista, jugadores, jugadores),
+            style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp),
+            color = Marino,
+            maxLines = 1,
+        )
+    }
+}
+
+/** Tarjeta "Monedas 2.480" o "Ingresos 26 /s" de la cabecera. TalkBack la lee entera. */
+@Composable
+private fun TarjetaCifra(
+    titulo: String,
+    cifra: String,
+    descripcion: String,
+    oscura: Boolean,
+    modifier: Modifier = Modifier,
+    icono: @Composable () -> Unit,
+) {
+    val forma = RoundedCornerShape(if (oscura) 14.dp else 20.dp)
+    val estilo = if (oscura) {
+        Modifier.background(Color.White.copy(alpha = 0.08f), forma)
+    } else {
+        Modifier
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest, forma)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, forma)
+    }
+    Column(
+        modifier = modifier
+            .then(estilo)
+            .semantics(mergeDescendants = true) { contentDescription = descripcion }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(
+            titulo,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (oscura) TextoNocheSuave else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(top = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(icono, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(text = texto, style = MaterialTheme.typography.labelLarge)
+            icono()
+            Text(
+                cifra,
+                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp),
+                color = if (oscura) Color.White else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
         }
     }
 }
 
 /**
+ * Vista previa del club en Inicio (HU-15): la misma escena, recortada a la franja de las pistas,
+ * la cafetería y la tienda, **sin** poder tocar las zonas. Toda la tarjeta es un único botón
+ * "Entrar al club" que abre la escena a pantalla completa.
+ */
+@Composable
+fun VistaPreviaClub(
+    zonas: List<ZonaUi>,
+    visitantes: Int,
+    onEntrarAlClub: () -> Unit,
+    modifier: Modifier = Modifier,
+    zonaSeleccionada: String? = null,
+) {
+    val forma = RoundedCornerShape(24.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(200.dp)
+            .clip(forma)
+            .border(1.dp, BordeVistaPrevia, forma)
+            .clickable(role = Role.Button, onClick = onEntrarAlClub)
+            .semantics(mergeDescendants = true) { },
+    ) {
+        EscenaClub(
+            zonas = zonas,
+            desdeY = DESDE_Y_VISTA_PREVIA,
+            hastaY = HASTA_Y_VISTA_PREVIA,
+            recortar = true,
+            zonaSeleccionada = zonaSeleccionada,
+            modifier = Modifier.matchParentSize(),
+        )
+        ChipVisitantes(
+            visitantes = visitantes,
+            alto = 32.dp,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(10.dp),
+        )
+        Surface(
+            color = Lima,
+            contentColor = Marino,
+            shape = RoundedCornerShape(22.dp),
+            shadowElevation = 3.dp,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(10.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .heightIn(min = 44.dp)
+                    .padding(start = 18.dp, end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(stringResource(R.string.inicio_entrar_al_club), style = MaterialTheme.typography.labelLarge)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            }
+        }
+    }
+}
+
+/**
+ * Franja del mundo que enseña la vista previa: pistas, cafetería y tienda. El boceto usa de
+ * y = 124 a y = 347; se empieza un poco antes para que las etiquetas de las zonas se lean enteras.
+ */
+private const val DESDE_Y_VISTA_PREVIA = 114f / 844f
+private const val HASTA_Y_VISTA_PREVIA = 337f / 844f
+
+/**
  * Las 5 zonas en una fila con scroll horizontal (`LazyRow`, requisito del enunciado).
  * `key = { it.id }` ayuda a Compose a saber qué tarjeta es cuál si la lista cambia.
+ *
+ * @param zonaSeleccionada en tablet, la zona cuyo detalle se ve a la derecha (HU-18).
  */
 @Composable
 fun FilaDeZonas(
     zonas: List<ZonaUi>,
     onZonaClick: (zonaId: String) -> Unit,
     modifier: Modifier = Modifier,
+    zonaSeleccionada: String? = null,
+    relleno: PaddingValues = PaddingValues(horizontal = 20.dp),
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = relleno,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(zonas, key = { it.id }) { zona ->
-            ZonaCard(zona = zona, onClick = { onZonaClick(zona.id) })
+            ZonaCard(zona = zona, seleccionada = zona.id == zonaSeleccionada, onClick = { onZonaClick(zona.id) })
         }
     }
 }
 
-/** Tarjeta de una zona: icono, nombre, nivel e ingresos. Al tocarla se abre su detalle. */
+/** Tarjeta de una zona: icono en un círculo, nombre y "Nv 3 · +15 /s". Al tocarla se abre su detalle. */
 @Composable
 fun ZonaCard(
     zona: ZonaUi,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    seleccionada: Boolean = false,
 ) {
     val nombre = stringResource(nombreDeZona(zona.id))
     val descripcion = stringResource(R.string.zona_descripcion_accesible, nombre, zona.nivel)
+    val resumen = if (zona.id == ReglasJuego.RECEPCION) {
+        stringResource(R.string.zona_resumen_recepcion, zona.nivel, zona.horasDeCaja)
+    } else {
+        stringResource(R.string.zona_resumen, zona.nivel, zona.ingresosPorSegundo.comoMonedas())
+    }
     Card(
         onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(
+            if (seleccionada) 2.dp else 1.dp,
+            if (seleccionada) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        ),
         // TalkBack lee "Pistas, nivel 3" en lugar de los textos sueltos.
-        modifier = modifier
-            .width(136.dp)
-            .semantics { contentDescription = descripcion },
+        modifier = modifier.semantics { contentDescription = descripcion },
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+        Row(
+            modifier = Modifier
+                .heightIn(min = 56.dp)
+                .padding(start = 10.dp, end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(
-                painter = painterResource(iconoDeZona(zona.id)),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp),
-            )
-            Text(text = nombre, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            Text(
-                text = stringResource(R.string.zona_nivel, zona.nivel),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                text = stringResource(R.string.zona_ingresos, zona.ingresosPorSegundo.comoMonedas()),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .background(AzulHielo, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(iconoDeZona(zona.id)),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Column {
+                Text(text = nombre, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text(
+                    text = resumen,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, backgroundColor = 0xFFF3F6F9)
 @Composable
 private fun ComponentesInicioPreview() {
-    ClubPadelTheme {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 16.dp)) {
-            ResumenClub(
-                nombreClub = "Club Ana",
-                dinero = 12_345L,
-                ingresosPorSegundo = 11L,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-            DatosDelClub(jugadoresEnPista = 4, visitantes = 6, modifier = Modifier.padding(horizontal = 16.dp))
+    ClubPadelTheme(oscuro = false) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            CabeceraInicio(nombreClub = "Club Los Pinos", jugadoresEnPista = 12, dinero = 2_480L, ingresosPorSegundo = 26L)
+            VistaPreviaClub(zonas = zonasDeEjemplo, visitantes = 14, onEntrarAlClub = {}, modifier = Modifier.padding(horizontal = 20.dp))
             FilaDeZonas(zonas = zonasDeEjemplo, onZonaClick = {})
         }
     }
 }
 
-/** Zonas para las vistas previas. */
+/** Zonas para las vistas previas: las del boceto (pistas 3, cafetería 2, tienda 1, academia 2, recepción 1). */
 internal val zonasDeEjemplo = listOf(
-    ZonaUi("pistas", 3, 15L, 20L, 304L, true),
-    ZonaUi("cafeteria", 1, 2L, 4L, 92L, true),
-    ZonaUi("tienda", 1, 1L, 2L, 57L, true),
-    ZonaUi("academia", 1, 3L, 6L, 172L, false),
-    ZonaUi("recepcion", 2, 0L, 0L, 132L, false),
+    ZonaUi("pistas", 3, 15L, 20L, 304L, true, pistasConstruidas = 3, pistasSiguienteNivel = 4, porcentajeIngresos = 58, ingresosTotales = 26L, dineroTrasMejorar = 2_176L),
+    ZonaUi("cafeteria", 2, 4L, 6L, 105L, true, porcentajeIngresos = 15, ingresosTotales = 26L, dineroTrasMejorar = 2_375L),
+    ZonaUi("tienda", 1, 1L, 2L, 57L, true, porcentajeIngresos = 4, ingresosTotales = 26L, dineroTrasMejorar = 2_423L),
+    ZonaUi("academia", 2, 6L, 9L, 198L, true, porcentajeIngresos = 23, ingresosTotales = 26L, dineroTrasMejorar = 2_282L),
+    ZonaUi("recepcion", 1, 0L, 0L, 115L, true, horasDeCaja = 2L, horasDeCajaSiguienteNivel = 4L, ingresosTotales = 26L, dineroTrasMejorar = 2_365L),
 )

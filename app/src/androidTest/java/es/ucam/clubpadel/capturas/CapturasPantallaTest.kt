@@ -101,6 +101,11 @@ class CapturasPantallaTest {
         }
         capturar("inicio")
 
+        composeRule.onNodeWithText(texto(R.string.inicio_entrar_al_club)).performClick()
+        capturar("club")
+        composeRule.onNodeWithText(texto(R.string.zona_pistas) + " · Nv 3").assertDoesNotExist()
+        composeRule.onNodeWithText(texto(R.string.club_volver_inicio)).performClick()
+
         composeRule.onNodeWithText(texto(R.string.nav_estadisticas)).performClick()
         capturar("estadisticas")
 
