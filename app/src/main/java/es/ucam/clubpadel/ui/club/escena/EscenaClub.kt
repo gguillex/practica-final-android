@@ -52,6 +52,9 @@ data class Hueco(val x: Float, val y: Float, val ancho: Float, val alto: Float)
  * El mundo del club: proporción 9 : 19,5 y los huecos fijos de cada zona, sacados de
  * `docs/bocetos/especificacion-club.md`. El boceto mide 390 × 844, así que un alto de 216 px
  * es `216 / 844` del alto del mundo.
+ *
+ * La x, la y y el ancho de cada hueco son los del boceto. El alto sale de la proporción de su
+ * imagen ([ImagenesClub.PROPORCIONES]), para que la imagen llene el hueco sin deformarse.
  */
 object MundoClub {
     const val ANCHO_BOCETO = 390f
@@ -60,16 +63,35 @@ object MundoClub {
     /** Alto del mundo dividido entre su ancho (19,5 / 9). */
     const val PROPORCION = 19.5f / 9f
 
-    val HUECOS: Map<String, Hueco> = mapOf(
-        ReglasJuego.PISTAS to Hueco(0.026f, 0.154f, 0.482f, 216f / ALTO_BOCETO),
-        ReglasJuego.CAFETERIA to Hueco(0.544f, 0.154f, 0.431f, 84f / ALTO_BOCETO),
-        ReglasJuego.TIENDA to Hueco(0.544f, 0.268f, 0.431f, 84f / ALTO_BOCETO),
-        ReglasJuego.ACADEMIA to Hueco(0.026f, 0.429f, 0.482f, 138f / ALTO_BOCETO),
-        ReglasJuego.RECEPCION to Hueco(0.544f, 0.429f, 0.431f, 138f / ALTO_BOCETO),
-    )
-
     /** Columnas y filas de solares de las pistas: 3 × 2 = `ReglasJuego.PISTAS_MAXIMAS`. */
     const val COLUMNAS_PISTAS = 3
+
+    // Rejilla de las pistas, en unidades del boceto: cada solar mide 50 de ancho y, de alto, lo
+    // que pida la imagen de una pista (50 / 0,545 ≈ 92). Margen de 10 a los lados, 12 arriba y abajo.
+    const val PISTA_ANCHO = 50f
+    const val PISTA_MARGEN_X = 10f
+    const val PISTA_PASO_X = 60f
+    const val PISTA_MARGEN_Y = 12f
+    const val PISTA_SEPARACION_Y = 8f
+    val PISTA_ALTO: Float = PISTA_ANCHO / ImagenesClub.PROPORCIONES.getValue(ReglasJuego.PISTAS)
+    val PISTA_PASO_Y: Float = PISTA_ALTO + PISTA_SEPARACION_Y
+
+    val HUECOS: Map<String, Hueco> = mapOf(
+        ReglasJuego.PISTAS to Hueco(0.026f, 0.154f, 0.482f, (2 * PISTA_MARGEN_Y + PISTA_ALTO + PISTA_PASO_Y) / ALTO_BOCETO),
+        ReglasJuego.CAFETERIA to huecoConSuImagen(ReglasJuego.CAFETERIA, 0.544f, 0.154f, 0.431f),
+        ReglasJuego.TIENDA to huecoConSuImagen(ReglasJuego.TIENDA, 0.544f, 0.268f, 0.431f),
+        ReglasJuego.ACADEMIA to huecoConSuImagen(ReglasJuego.ACADEMIA, 0.026f, 0.429f, 0.482f),
+        ReglasJuego.RECEPCION to huecoConSuImagen(ReglasJuego.RECEPCION, 0.544f, 0.429f, 0.431f),
+    )
+
+    /**
+     * Hueco con el alto justo para la imagen de la zona. El ancho en unidades del boceto es
+     * `ancho * 390`; dividido entre la proporción de la imagen da el alto, y entre 844 la fracción.
+     */
+    private fun huecoConSuImagen(zonaId: String, x: Float, y: Float, ancho: Float): Hueco {
+        val alto = ancho * ANCHO_BOCETO / ImagenesClub.PROPORCIONES.getValue(zonaId)
+        return Hueco(x, y, ancho, alto / ALTO_BOCETO)
+    }
 }
 
 /**
@@ -135,15 +157,18 @@ fun EscenaClub(
     }
 }
 
-/** El fondo: la imagen `fondo_club` si ya existe y, si no, el dibujo provisional. */
+/**
+ * El fondo `fondo_club` (800 × 1728). Su proporción (2,16) es casi la del mundo (2,167), así que
+ * estirarlo al mundo (`FillBounds`) no se nota y los caminos quedan siempre en el mismo sitio.
+ */
 @Composable
 private fun FondoClub(modifier: Modifier = Modifier) {
-    val imagen = rememberImagenClub(ImagenesClub.FONDO)
-    if (imagen != 0) {
-        Image(painterResource(imagen), contentDescription = null, modifier = modifier, contentScale = ContentScale.FillBounds)
-    } else {
-        Canvas(modifier = modifier) { dibujarFondo() }
-    }
+    Image(
+        painter = painterResource(ImagenesClub.recurso(ImagenesClub.FONDO)),
+        contentDescription = null,
+        modifier = modifier,
+        contentScale = ContentScale.FillBounds,
+    )
 }
 
 /**
@@ -228,21 +253,22 @@ private fun ZonaPistas(zona: ZonaUi, unidad: Dp) {
             .fillMaxSize()
             .background(SueloGris, RoundedCornerShape(unidad * 14)),
     ) {
-        val imagenPista = rememberImagenClub(ImagenesClub.nombreDeZona(zona.id, zona.aspecto))
+        val imagenPista = ImagenesClub.imagenDeZona(zona.id, zona.aspecto)
         repeat(ReglasJuego.PISTAS_MAXIMAS) { indice ->
             val columna = indice % MundoClub.COLUMNAS_PISTAS
             val fila = indice / MundoClub.COLUMNAS_PISTAS
             Box(
                 modifier = Modifier
-                    .offset(unidad * (10 + 60 * columna), unidad * (12 + 100 * fila))
-                    .size(unidad * 50, unidad * 92),
+                    .offset(
+                        unidad * (MundoClub.PISTA_MARGEN_X + MundoClub.PISTA_PASO_X * columna),
+                        unidad * (MundoClub.PISTA_MARGEN_Y + MundoClub.PISTA_PASO_Y * fila),
+                    )
+                    .size(unidad * MundoClub.PISTA_ANCHO, unidad * MundoClub.PISTA_ALTO),
             ) {
-                when {
-                    indice < zona.pistasConstruidas && imagenPista != 0 ->
-                        Image(painterResource(imagenPista), contentDescription = null, modifier = Modifier.fillMaxSize())
-                    indice < zona.pistasConstruidas ->
-                        Canvas(Modifier.fillMaxSize()) { dibujarPista(zona.aspecto) }
-                    else -> Solar(nivelQueLoAbre = zona.nivel + 1, mostrarNivel = indice == zona.pistasConstruidas)
+                if (indice < zona.pistasConstruidas) {
+                    Image(painterResource(imagenPista), contentDescription = null, modifier = Modifier.fillMaxSize())
+                } else {
+                    Solar(nivelQueLoAbre = zona.nivel + 1, mostrarNivel = indice == zona.pistasConstruidas)
                 }
             }
         }
@@ -268,7 +294,10 @@ private fun Solar(nivelQueLoAbre: Int, mostrarNivel: Boolean) {
     }
 }
 
-/** El resto de zonas: suelo, y encima la imagen `zona_N` o el dibujo provisional. */
+/**
+ * El resto de zonas: el suelo claro del boceto y encima la imagen `zona_N`, que llena el hueco
+ * (tiene su misma proporción). Las partes transparentes dejan ver el suelo.
+ */
 @Composable
 private fun ZonaEdificio(zona: ZonaUi, unidad: Dp) {
     val (suelo, radio) = when (zona.id) {
@@ -281,12 +310,11 @@ private fun ZonaEdificio(zona: ZonaUi, unidad: Dp) {
             .fillMaxSize()
             .background(suelo, RoundedCornerShape(unidad * radio)),
     ) {
-        val imagen = rememberImagenClub(ImagenesClub.nombreDeZona(zona.id, zona.aspecto))
-        if (imagen != 0) {
-            Image(painterResource(imagen), contentDescription = null, modifier = Modifier.fillMaxSize())
-        } else {
-            Canvas(Modifier.fillMaxSize()) { dibujarEdificio(zona.id, zona.aspecto) }
-        }
+        Image(
+            painter = painterResource(ImagenesClub.imagenDeZona(zona.id, zona.aspecto)),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 

@@ -50,7 +50,7 @@ Para enseñar el aviso de caja llena sin esperar dos horas, pon `MODO_DEMO = tru
 
 ### Imágenes de la escena
 
-Mientras no estén las imágenes finales, la escena se dibuja con formas en Compose. Para sustituirlas, copia los WebP con estos nombres en `app/src/main/res/drawable-nodpi/`: `fondo_club`, `pistas_1` a `pistas_3`, `cafeteria_1` a `cafeteria_3`, `tienda_1` a `tienda_3`, `academia_1` a `academia_3` y `recepcion_1` a `recepcion_3`. Se cargan por nombre desde [`ImagenesClub.kt`](app/src/main/java/es/ucam/clubpadel/ui/club/escena/ImagenesClub.kt), sin tocar más código.
+Son 16 WebP en `app/src/main/res/drawable-nodpi/`: `fondo_club` y tres aspectos de cada zona (`pistas_1` a `pistas_3`, `cafeteria_1` a `cafeteria_3`, etc.), que cambian en los niveles 5 y 10. Se cargan por nombre desde [`ImagenesClub.kt`](app/src/main/java/es/ucam/clubpadel/ui/club/escena/ImagenesClub.kt), y el alto de cada hueco de la escena sale de la proporción de su imagen. Para cambiar una imagen basta con sustituir su WebP manteniendo el nombre y la proporción.
 
 ## Arquitectura
 
@@ -76,7 +76,7 @@ app/src/main/java/es/ucam/clubpadel/
     ├── ClubPadelApp.kt  Barra inferior o rail según el ancho, aviso sin conexión y NavHost
     ├── navigation/      Rutas type-safe, NavHost, AnchoVentana
     ├── auth/  club/  estadisticas/  perfil/   Una carpeta por funcionalidad
-    ├── club/escena/     Escena 2D: huecos, imágenes por nombre y dibujos provisionales
+    ├── club/escena/     Escena 2D: huecos, imágenes por nombre y solares
     ├── components/      Tarjetas, botones, estados de carga y error, animación de recogida
     └── theme/           Material 3 con la paleta y la tipografía Barlow de los bocetos
 ```
