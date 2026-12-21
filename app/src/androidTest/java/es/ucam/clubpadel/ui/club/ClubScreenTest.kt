@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -17,7 +18,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import es.ucam.clubpadel.R
 import es.ucam.clubpadel.ui.components.comoMonedas
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -129,5 +133,28 @@ class ClubScreenTest {
         composeRule.onNodeWithContentDescription(texto(R.string.club_volver_descripcion)).performClick()
 
         assertEquals(1, volver)
+    }
+
+    // --- Accesibilidad: zonas táctiles de al menos 48 dp ---
+
+    @Test
+    fun los_botones_pequenos_tienen_una_zona_tactil_de_48_dp() {
+        mostrar()
+
+        // Las píldoras miden 44 dp como en el boceto, pero Material amplía la zona táctil a 48 dp.
+        composeRule.onNodeWithContentDescription(texto(R.string.club_volver_descripcion))
+            .assertTouchHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText(texto(R.string.caja_recoger_cantidad, estadoDeEjemplo.pendiente.comoMonedas()))
+            .assertTouchHeightIsAtLeast(48.dp)
+
+        tocarZona(R.string.zona_pistas, 3)
+        composeRule.onNodeWithContentDescription(texto(R.string.panel_cerrar)).assertTouchHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText(texto(R.string.panel_ver_detalle)).assertTouchHeightIsAtLeast(48.dp)
+    }
+
+    private fun SemanticsNodeInteraction.assertTouchHeightIsAtLeast(minimo: Dp): SemanticsNodeInteraction {
+        val alto = with(composeRule.density) { fetchSemanticsNode().touchBoundsInRoot.height.toDp() }
+        assertTrue("Zona táctil de $alto, menor que $minimo", alto >= minimo)
+        return this
     }
 }
