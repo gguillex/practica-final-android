@@ -78,6 +78,8 @@ fun PanelMejora(
         sheetState = estadoPanel,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        // Velo suave: el boceto deja ver la escena detrás del panel; un poco de oscuro indica que es modal.
+        scrimColor = Marino.copy(alpha = 0.15f),
         dragHandle = {
             Box(
                 modifier = Modifier
