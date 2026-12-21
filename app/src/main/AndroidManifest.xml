@@ -3,6 +3,8 @@
 
     <!-- Firebase necesita acceso a internet para Auth y Firestore. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Saber si hay red para avisar del modo sin conexión (HU-19). No se pide al usuario. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Aviso de caja llena (HU-13). Desde Android 13 hay que pedirlo al usuario (HU-14). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

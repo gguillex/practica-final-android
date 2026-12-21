@@ -4,8 +4,10 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import es.ucam.clubpadel.data.repository.AndroidConexionRepository
 import es.ucam.clubpadel.data.repository.AuthRepository
 import es.ucam.clubpadel.data.repository.ClubRepository
+import es.ucam.clubpadel.data.repository.ConexionRepository
 import es.ucam.clubpadel.data.repository.FirebaseAuthRepository
 import es.ucam.clubpadel.data.repository.FirestoreClubRepository
 import es.ucam.clubpadel.data.repository.Reloj
@@ -31,6 +33,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun enlazarClubRepository(impl: FirestoreClubRepository): ClubRepository
+
+    @Binds
+    @Singleton
+    abstract fun enlazarConexionRepository(impl: AndroidConexionRepository): ConexionRepository
 
     @Binds
     @Singleton

@@ -7,7 +7,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import es.ucam.clubpadel.data.model.Club
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.data.model.Zona
+import es.ucam.clubpadel.R
 import es.ucam.clubpadel.data.repository.ClubRepository
+import es.ucam.clubpadel.data.repository.ConexionRepository
 import es.ucam.clubpadel.data.repository.Reloj
 import es.ucam.clubpadel.notifications.ProgramadorAvisos
 import es.ucam.clubpadel.ui.components.mensajeDeErrorClub
@@ -47,7 +49,15 @@ class ClubViewModel @Inject constructor(
     private val clubRepository: ClubRepository,
     private val reloj: Reloj,
     private val programadorAvisos: ProgramadorAvisos,
+    conexionRepository: ConexionRepository,
 ) : ViewModel() {
+
+    /**
+     * Si hay red (HU-19). Recoger y mejorar son transacciones, que necesitan el servidor: sin red,
+     * Firestore tardaría en rendirse, así que se avisa al momento sin intentarlo.
+     */
+    private val conectado: StateFlow<Boolean> = conexionRepository.observarConexion()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     /** Cada vez que cambia, se vuelve a empezar a observar Firestore (botón Reintentar). */
     private val intentos = MutableStateFlow(0)
@@ -82,6 +92,7 @@ class ClubViewModel @Inject constructor(
      */
     fun recogerCaja() {
         if (operaciones.value.recogiendo || uiState.value.pendiente <= 0L) return
+        if (!avisarSiNoHayConexion()) return
         operaciones.update { it.copy(recogiendo = true, errorOperacion = null) }
         viewModelScope.launch {
             val resultado = clubRepository.recogerCaja()
@@ -102,6 +113,7 @@ class ClubViewModel @Inject constructor(
     fun mejorarZona(zonaId: String) {
         val zona = uiState.value.zona(zonaId) ?: return
         if (operaciones.value.zonaMejorando != null || !zona.sePuedeMejorar) return
+        if (!avisarSiNoHayConexion()) return
         operaciones.update { it.copy(zonaMejorando = zonaId, errorOperacion = null) }
         viewModelScope.launch {
             val resultado = clubRepository.mejorarZona(zonaId)
@@ -146,6 +158,14 @@ class ClubViewModel @Inject constructor(
                 operaciones.update { it.copy(errorOperacion = mensajeDe(error)) }
             }
         }
+    }
+
+    /** Devuelve `true` si hay red; si no, deja el error "sin conexión" para el Snackbar. */
+    private fun avisarSiNoHayConexion(): Boolean {
+        if (!conectado.value) {
+            operaciones.update { it.copy(errorOperacion = R.string.error_sin_conexion) }
+        }
+        return conectado.value
     }
 
     /** Vuelve a cargar el club después de un error. */

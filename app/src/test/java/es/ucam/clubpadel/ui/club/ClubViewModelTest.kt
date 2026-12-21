@@ -6,6 +6,7 @@ import es.ucam.clubpadel.data.model.ReglasJuego.CAFETERIA
 import es.ucam.clubpadel.data.model.ReglasJuego.PISTAS
 import es.ucam.clubpadel.data.model.ReglasJuego.RECEPCION
 import es.ucam.clubpadel.data.repository.ErrorClub
+import es.ucam.clubpadel.fakes.ConexionFalsa
 import es.ucam.clubpadel.fakes.FakeClubRepository
 import es.ucam.clubpadel.fakes.MainDispatcherRule
 import es.ucam.clubpadel.fakes.ProgramadorAvisosFalso
@@ -41,6 +42,8 @@ class ClubViewModelTest {
 
     private val avisos = ProgramadorAvisosFalso()
 
+    private val conexion = ConexionFalsa()
+
     private lateinit var viewModel: ClubViewModel
 
     private val estado get() = viewModel.uiState.value
@@ -55,7 +58,7 @@ class ClubViewModelTest {
         repositorio.club.value = repositorio.club.value.copy(
             ultimaRecogidaMillis = RelojFalso.INICIO - segundosDesdeRecogida * 1_000,
         )
-        viewModel = ClubViewModel(repositorio, reloj, avisos)
+        viewModel = ClubViewModel(repositorio, reloj, avisos, conexion)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         runCurrent()
     }
@@ -69,7 +72,7 @@ class ClubViewModelTest {
 
     @Test
     fun `antes de suscribirse el estado es cargando`() {
-        viewModel = ClubViewModel(repositorio, RelojFalso(mainDispatcherRule.dispatcher.scheduler), avisos)
+        viewModel = ClubViewModel(repositorio, RelojFalso(mainDispatcherRule.dispatcher.scheduler), avisos, conexion)
         assertTrue(estado.cargando)
     }
 
@@ -544,5 +547,50 @@ class ClubViewModelTest {
 
         assertEquals(R.string.error_sin_conexion, estado.errorOperacion)
         assertNull(avisos.avisoPendiente)
+    }
+
+    // --- HU-19: sin conexión ---
+
+    @Test
+    fun `sin conexion recoger avisa al momento y no llama al repositorio`() = runTest {
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+        conexion.conectado.value = false
+        runCurrent()
+
+        viewModel.recogerCaja()
+        runCurrent()
+
+        assertEquals(R.string.error_sin_conexion, estado.errorOperacion)
+        assertEquals(0, repositorio.llamadasARecoger)
+        // El club se sigue viendo con lo que había: la caja sigue llena
+        assertEquals(39_600L, estado.pendiente)
+    }
+
+    @Test
+    fun `sin conexion mejorar avisa y no llama al repositorio`() = runTest {
+        abrirPantalla()
+        conexion.conectado.value = false
+        runCurrent()
+
+        viewModel.mejorarZona(CAFETERIA)
+        runCurrent()
+
+        assertEquals(R.string.error_sin_conexion, estado.errorOperacion)
+        assertEquals(0, repositorio.llamadasAMejorar)
+    }
+
+    @Test
+    fun `al volver la conexion se puede recoger otra vez`() = runTest {
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+        conexion.conectado.value = false
+        runCurrent()
+        conexion.conectado.value = true
+        runCurrent()
+
+        viewModel.recogerCaja()
+        runCurrent()
+
+        assertEquals(1, repositorio.llamadasARecoger)
+        assertEquals(0L, estado.pendiente)
     }
 }

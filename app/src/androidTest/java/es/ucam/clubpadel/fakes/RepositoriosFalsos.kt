@@ -10,6 +10,7 @@ import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.data.model.Zona
 import es.ucam.clubpadel.data.repository.AuthRepository
 import es.ucam.clubpadel.data.repository.ClubRepository
+import es.ucam.clubpadel.data.repository.ConexionRepository
 import es.ucam.clubpadel.data.repository.ErrorAuth
 import es.ucam.clubpadel.data.repository.ErrorClub
 import es.ucam.clubpadel.data.repository.Reloj
@@ -38,6 +39,9 @@ abstract class RepositoriosFalsosModule {
 
     @Binds
     abstract fun enlazarClubRepository(impl: FakeClubRepository): ClubRepository
+
+    @Binds
+    abstract fun enlazarConexionRepository(impl: ConexionFalsa): ConexionRepository
 
     // En el emulador vale la hora real del móvil.
     @Binds
@@ -129,4 +133,12 @@ class FakeClubRepository @Inject constructor() : ClubRepository {
         club.value = club.value.copy(notificacionesActivas = activas)
         return Result.success(Unit)
     }
+}
+
+/** [ConexionRepository] que los tests ponen con o sin conexión cambiando [conectado]. */
+@Singleton
+class ConexionFalsa @Inject constructor() : ConexionRepository {
+    val conectado = MutableStateFlow(true)
+
+    override fun observarConexion(): Flow<Boolean> = conectado
 }
