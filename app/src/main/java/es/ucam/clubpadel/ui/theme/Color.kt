@@ -11,6 +11,15 @@ val Oro = Color(0xFFF2B134)
 val Crema = Color(0xFFF1EEE3)
 val Hierba = Color(0xFFD6E8C8)
 
+// Colores de los bocetos (docs/bocetos): fondo de pantalla, texto secundario y bordes de las tarjetas.
+val FondoBoceto = Color(0xFFF3F6F9)
+val GrisTexto = Color(0xFF5B6B7B)
+val BordeTarjeta = Color(0xFFDCE4EC)
+val OroBorde = Color(0xFFB9780B)
+val AzulHielo = Color(0xFFE6EEF8)
+val AzulBarraSuave = Color(0xFFBFD3EA)
+val TextoNocheSuave = Color(0xFF9FB6D0)
+
 // Roles de Material 3 derivados de la paleta (TT-10).
 // Regla: un color "on" (texto o icono) siempre contrasta con el color sobre el que va.
 // Lima y Oro son claros, así que en modo claro se usan como contenedores con texto oscuro
@@ -23,10 +32,7 @@ val LimaOscuro = Color(0xFF526100)
 val LimaNoche = Color(0xFF181E00)
 val OroOscuro = Color(0xFF7A5900)
 val OroNoche = Color(0xFF261A00)
-val TextoClaro = Color(0xFF1B1C17)
-val TextoSecundarioClaro = Color(0xFF44483D)
 val BordeClaro = Color(0xFF75796C)
-val BordeSuaveClaro = Color(0xFFC5C8B9)
 val SuperficieBlanca = Color(0xFFFFFFFF)
 val SuperficieClaraBaja = Color(0xFFF7F4EB)
 val SuperficieClaraAlta = Color(0xFFEAE7DC)

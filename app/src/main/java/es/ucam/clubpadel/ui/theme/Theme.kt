@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Esquema de colores del modo claro: fondo crema, azul de pista como color principal,
- * lima y oro como acentos.
+ * Esquema de colores del modo claro, con los colores de los bocetos: fondo gris azulado,
+ * tarjetas blancas con borde, texto marino, azul como color principal y lima y oro como acentos.
  *
  * Se rellenan también los roles `surfaceContainer…`: si no, Material 3 usa sus grises
  * violáceos por defecto en la barra de navegación, las tarjetas y los diálogos.
@@ -29,22 +29,22 @@ internal val EsquemaClaro: ColorScheme = lightColorScheme(
     onTertiary = Color.White,
     tertiaryContainer = Oro,
     onTertiaryContainer = OroNoche,
-    background = Crema,
-    onBackground = TextoClaro,
-    surface = Crema,
-    onSurface = TextoClaro,
-    surfaceVariant = Hierba,
-    onSurfaceVariant = TextoSecundarioClaro,
+    background = FondoBoceto,
+    onBackground = Marino,
+    surface = FondoBoceto,
+    onSurface = Marino,
+    surfaceVariant = AzulHielo,
+    onSurfaceVariant = GrisTexto,
     surfaceTint = Azul,
     inverseSurface = Marino,
     inverseOnSurface = Crema,
     outline = BordeClaro,
-    outlineVariant = BordeSuaveClaro,
+    outlineVariant = BordeTarjeta,
     surfaceBright = SuperficieBlanca,
     surfaceDim = SuperficieClaraMaxima,
     surfaceContainerLowest = SuperficieBlanca,
     surfaceContainerLow = SuperficieClaraBaja,
-    surfaceContainer = Crema,
+    surfaceContainer = SuperficieBlanca,
     surfaceContainerHigh = SuperficieClaraAlta,
     surfaceContainerHighest = SuperficieClaraMaxima,
     error = RojoError,
