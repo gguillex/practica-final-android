@@ -280,4 +280,15 @@ class AuthViewModelTest {
         viewModel.registrar("ana@club.es", "secreta", "Club Ana")
         assertNull(estado.error)
     }
+
+    // --- HU-14: email de la cuenta en la cabecera del Perfil ---
+
+    @Test
+    fun `el perfil muestra el email de la cuenta con sesion y vacio sin sesion`() {
+        assertEquals("", viewModel.emailActual)
+
+        authRepository.usuarioActual = authRepository.uidDe("ana@club.es")
+
+        assertEquals("ana@club.es", viewModel.emailActual)
+    }
 }
