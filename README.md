@@ -12,6 +12,8 @@ En tablet (ancho Expanded) la navegación pasa a un rail lateral y Inicio enseñ
 
 ![Inicio en tablet](docs/capturas/inicio-tablet.png)
 
+Las capturas salen del emulador en español de España con [`CapturasPantallaTest`](app/src/androidTest/java/es/ucam/clubpadel/capturas/CapturasPantallaTest.kt), que monta la app con datos de ejemplo y repositorios falsos (sin Firebase).
+
 ## Qué hace
 
 - **Cuenta:** registro con nombre del club, inicio de sesión recordado y cierre de sesión (Firebase Auth).

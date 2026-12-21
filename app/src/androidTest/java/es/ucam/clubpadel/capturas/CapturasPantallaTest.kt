@@ -1,6 +1,7 @@
 package es.ucam.clubpadel.capturas
 
 import android.graphics.Bitmap
+import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -27,8 +28,10 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 /**
- * Hace capturas de las pantallas con los datos de los bocetos (Club Los Pinos, 2.480 monedas,
- * 26 /s y la caja al 75 %), para compararlas con `docs/bocetos` y para el README.
+ * Hace capturas de las pantallas para el README (`docs/capturas`) con un club de ejemplo:
+ * Club Los Pinos, 48.750 monedas, zonas en niveles variados (se ven los tres aspectos de las
+ * imágenes) y la caja al 70 %. Para que los números salgan con punto, el emulador tiene que
+ * estar en español de España (`adb shell cmd locale set-device-locale es-ES`).
  *
  * Sin un proyecto de Firebase real no se puede iniciar sesión, así que la app se monta con los
  * repositorios falsos. Las imágenes se guardan en la carpeta privada de la app; se sacan con:
@@ -64,13 +67,14 @@ class CapturasPantallaTest {
         val ahora = System.currentTimeMillis()
         clubRepository.club.value = clubRepository.club.value.copy(
             nombreClub = "Club Los Pinos",
-            dinero = 2_480L,
-            // 5.400 s = 75 % del tope de 2 h: con 26 /s son 140.400 monedas en la caja.
-            ultimaRecogidaMillis = ahora - 5_400_000L,
+            dinero = 48_750L,
+            // Recepción en el nivel 4: tope de 8 h. 5 h 36 min sin recoger = 70 % de la caja.
+            ultimaRecogidaMillis = ahora - 20_160_000L,
             notificacionesActivas = true,
         )
+        // Niveles variados: pistas y tienda con el aspecto 2, cafetería con el 3, el resto con el 1.
         clubRepository.zonas.value = listOf(
-            Zona("pistas", 3), Zona("cafeteria", 2), Zona("tienda", 1), Zona("academia", 2), Zona("recepcion", 1),
+            Zona("pistas", NIVEL_PISTAS), Zona("cafeteria", 10), Zona("tienda", 6), Zona("academia", 3), Zona("recepcion", 4),
         )
         val hoy = LocalDate.now()
         val totales = listOf(60L, 70L, 85L, 44L, 105L, 120L, 160L)
@@ -101,13 +105,16 @@ class CapturasPantallaTest {
 
     @Test
     fun capturar_las_pantallas_del_juego() {
+        // Como MainActivity: con enableEdgeToEdge los iconos de la barra de estado son oscuros
+        // sobre el tema claro. HiltTestActivity no lo llama y saldrían blancos, casi invisibles.
+        composeRule.runOnUiThread { composeRule.activity.enableEdgeToEdge() }
         composeRule.setContent {
             ClubPadelTheme(oscuro = false) { ClubPadelApp() }
         }
         capturar("inicio")
 
         composeRule.onNodeWithText(texto(R.string.inicio_entrar_al_club)).performClick()
-        composeRule.onNodeWithContentDescription(contexto.getString(R.string.zona_descripcion_accesible, texto(R.string.zona_pistas), 3)).performClick()
+        composeRule.onNodeWithContentDescription(contexto.getString(R.string.zona_descripcion_accesible, texto(R.string.zona_pistas), NIVEL_PISTAS)).performClick()
         capturar("club")
         composeRule.onNodeWithContentDescription(texto(R.string.panel_cerrar)).performClick()
         composeRule.onNodeWithText(texto(R.string.club_volver_inicio)).performClick()
@@ -129,5 +136,6 @@ class CapturasPantallaTest {
 
     private companion object {
         const val PAUSA_ANIMACIONES = 1_200L
+        const val NIVEL_PISTAS = 5
     }
 }
