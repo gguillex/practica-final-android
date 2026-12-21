@@ -132,6 +132,9 @@
         <item>dic</item>
     </string-array>
 
+    <!-- Sin conexión (HU-19) -->
+    <string name="sin_conexion_aviso">Sin conexión. Ves tu club guardado, pero para recoger y mejorar hace falta internet.</string>
+
     <!-- Aviso de caja llena (HU-13) -->
     <string name="notificacion_canal_nombre">Caja llena</string>
     <string name="notificacion_canal_descripcion">Avisa cuando la caja del club llega al tope y deja de sumar.</string>

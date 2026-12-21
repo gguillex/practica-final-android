@@ -13,6 +13,7 @@ import es.ucam.clubpadel.HiltTestActivity
 import es.ucam.clubpadel.R
 import es.ucam.clubpadel.data.model.RegistroDia
 import es.ucam.clubpadel.data.model.Zona
+import es.ucam.clubpadel.fakes.ConexionFalsa
 import es.ucam.clubpadel.fakes.FakeAuthRepository
 import es.ucam.clubpadel.fakes.FakeClubRepository
 import es.ucam.clubpadel.ui.ClubPadelApp
@@ -47,6 +48,9 @@ class CapturasPantallaTest {
 
     @Inject
     lateinit var clubRepository: FakeClubRepository
+
+    @Inject
+    lateinit var conexion: ConexionFalsa
 
     private val instrumentacion = InstrumentationRegistry.getInstrumentation()
     private val contexto = instrumentacion.targetContext
@@ -113,6 +117,14 @@ class CapturasPantallaTest {
 
         composeRule.onNodeWithText(texto(R.string.nav_perfil)).performClick()
         capturar("perfil")
+
+        // HU-19: sin red sale el aviso y recoger explica que hace falta conexión.
+        composeRule.onNodeWithText(texto(R.string.nav_inicio)).performClick()
+        conexion.conectado.value = false
+        composeRule.onNodeWithText(texto(R.string.sin_conexion_aviso)).assertExists()
+        composeRule.onNodeWithText(texto(R.string.caja_recoger), substring = true).performClick()
+        capturar("sin_conexion")
+        composeRule.onNodeWithText(texto(R.string.error_sin_conexion)).assertExists()
     }
 
     private companion object {

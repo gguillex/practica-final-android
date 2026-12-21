@@ -2,11 +2,13 @@ package es.ucam.clubpadel.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -31,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -38,6 +41,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import es.ucam.clubpadel.ui.auth.AuthViewModel
+import es.ucam.clubpadel.ui.components.AvisoSinConexion
 import es.ucam.clubpadel.ui.navigation.AnchoVentana
 import es.ucam.clubpadel.ui.navigation.ClubPadelNavHost
 import es.ucam.clubpadel.ui.navigation.DestinoPrincipal
@@ -56,6 +60,7 @@ import es.ucam.clubpadel.ui.theme.Marino
  * actividad se recrea, `BoxWithConstraints` mide el ancho nuevo y se elige otra vez.
  *
  * La barra o el rail solo salen en los destinos principales (Inicio, Estadísticas y Perfil).
+ * Sin red, una franja de aviso sale arriba en todas las pantallas (HU-19).
  *
  * Si Firebase recuerda la sesión de la última vez (HU-02), la app empieza en el grafo del
  * juego y no se ve el login. Se decide una sola vez, al montar la app: cambiar el destino
@@ -69,7 +74,9 @@ fun ClubPadelApp(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     authViewModel: AuthViewModel = hiltViewModel(),
+    conexionViewModel: ConexionViewModel = hiltViewModel(),
 ) {
+    val conectado by conexionViewModel.conectado.collectAsStateWithLifecycle()
     val destinoInicial: Any = remember {
         if (authViewModel.haySesionIniciada) Rutas.GrafoJuego else Rutas.GrafoAuth
     }
@@ -96,12 +103,19 @@ fun ClubPadelApp(
                     }
                 },
             ) { innerPadding ->
-                ClubPadelNavHost(
-                    navController = navController,
-                    destinoInicial = destinoInicial,
-                    anchoVentana = anchoVentana,
-                    modifier = Modifier.padding(innerPadding),
-                )
+                Column(modifier = Modifier.padding(innerPadding)) {
+                    // HU-19: aviso fijo arriba en todas las pantallas mientras no haya red.
+                    AvisoSinConexion(
+                        visible = !conectado,
+                        modifier = if (esClub) Modifier.statusBarsPadding() else Modifier,
+                    )
+                    ClubPadelNavHost(
+                        navController = navController,
+                        destinoInicial = destinoInicial,
+                        anchoVentana = anchoVentana,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }
