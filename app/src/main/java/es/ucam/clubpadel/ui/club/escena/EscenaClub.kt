@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import es.ucam.clubpadel.R
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.ui.club.ZonaUi
+import es.ucam.clubpadel.ui.club.efectos.CambioConFundido
 import es.ucam.clubpadel.ui.club.efectos.DestelloMejora
 import es.ucam.clubpadel.ui.club.efectos.FlechaMejorable
 import es.ucam.clubpadel.ui.club.efectos.TAMANO_FLECHA
@@ -291,10 +292,15 @@ private fun ZonaPistas(zona: ZonaUi, unidad: Dp) {
                     )
                     .size(unidad * MundoClub.PISTA_ANCHO, unidad * MundoClub.PISTA_ALTO),
             ) {
-                if (indice < zona.pistasConstruidas) {
-                    Image(painterResource(imagenPista), contentDescription = null, modifier = Modifier.fillMaxSize())
-                } else {
-                    Solar(nivelQueLoAbre = zona.nivel + 1, mostrarNivel = indice == zona.pistasConstruidas)
+                // Bloque 6: fundido cuando el solar pasa a tener pista o la pista cambia de aspecto.
+                // null es el solar; si no, la imagen de la pista.
+                val pista = imagenPista.takeIf { indice < zona.pistasConstruidas }
+                CambioConFundido(estado = pista, modifier = Modifier.fillMaxSize()) { imagen ->
+                    if (imagen != null) {
+                        Image(painterResource(imagen), contentDescription = null, modifier = Modifier.fillMaxSize())
+                    } else {
+                        Solar(nivelQueLoAbre = zona.nivel + 1, mostrarNivel = indice == zona.pistasConstruidas)
+                    }
                 }
             }
         }
@@ -336,11 +342,10 @@ private fun ZonaEdificio(zona: ZonaUi, unidad: Dp) {
             .fillMaxSize()
             .background(suelo, RoundedCornerShape(unidad * radio)),
     ) {
-        Image(
-            painter = painterResource(ImagenesClub.imagenDeZona(zona.id, zona.aspecto)),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-        )
+        // Bloque 6: fundido de una imagen a otra cuando la zona cambia de aspecto (niveles 5 y 10).
+        CambioConFundido(estado = ImagenesClub.imagenDeZona(zona.id, zona.aspecto), modifier = Modifier.fillMaxSize()) { imagen ->
+            Image(painter = painterResource(imagen), contentDescription = null, modifier = Modifier.fillMaxSize())
+        }
     }
 }
 

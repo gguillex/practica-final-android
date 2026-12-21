@@ -148,6 +148,37 @@ class CapturasEfectosTest {
         composeRule.mainClock.autoAdvance = true
     }
 
+    /**
+     * Con la escala de animaciones del sistema a 0 no hay efectos: la academia pasa al nivel 5
+     * sin rebote, destello, "Nv 5" ni fundido. El ajuste se cambia con una orden de shell (la
+     * que daría `adb shell`) y se deja como estaba al terminar.
+     */
+    @Test
+    fun sin_animaciones_del_sistema_no_hay_efectos() {
+        val anterior = shell("settings get global animator_duration_scale").trim()
+        shell("settings put global animator_duration_scale 0")
+        try {
+            abrirClub()
+            tocarZona(R.string.zona_academia, 4)
+            composeRule.mainClock.autoAdvance = false
+            composeRule.onNodeWithText(contexto.getString(R.string.panel_mejorar_por, ""), substring = true).performClick()
+            dejarLlegarElEstado()
+            capturarEn("efecto_sin_animaciones_120", 120)
+            composeRule.mainClock.autoAdvance = true
+        } finally {
+            if (anterior == "null" || anterior.isEmpty()) {
+                shell("settings delete global animator_duration_scale")
+            } else {
+                shell("settings put global animator_duration_scale $anterior")
+            }
+        }
+    }
+
+    private fun shell(orden: String): String =
+        instrumentacion.uiAutomation.executeShellCommand(orden).use { descriptor ->
+            java.io.FileInputStream(descriptor.fileDescriptor).bufferedReader().readText()
+        }
+
     private companion object {
         const val FOTOGRAMAS_PARA_EL_ESTADO = 4
         const val UN_FOTOGRAMA_REAL = 100L
