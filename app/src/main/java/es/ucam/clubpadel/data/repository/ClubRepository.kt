@@ -51,6 +51,9 @@ interface ClubRepository {
      * Sin saldo suficiente falla con [ErrorClub.SaldoInsuficiente] y no cambia nada.
      */
     suspend fun mejorarZona(zonaId: String): Result<Unit>
+
+    /** Guarda si el jugador quiere el aviso de caja llena (HU-14), en `notificacionesActivas`. */
+    suspend fun cambiarNotificaciones(activas: Boolean): Result<Unit>
 }
 
 /** Errores al leer o escribir el club que la interfaz sabe explicar al jugador. */

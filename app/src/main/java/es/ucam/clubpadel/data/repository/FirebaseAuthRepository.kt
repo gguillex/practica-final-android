@@ -25,6 +25,9 @@ class FirebaseAuthRepository @Inject constructor(
     override val usuarioActual: String?
         get() = auth.currentUser?.uid
 
+    override val emailActual: String?
+        get() = auth.currentUser?.email
+
     override suspend fun registrar(email: String, contrasena: String): Result<String> =
         conErroresDeAuth {
             val resultado = auth.createUserWithEmailAndPassword(email, contrasena).await()

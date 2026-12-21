@@ -84,6 +84,10 @@ class AuthViewModel @Inject constructor(
     val haySesionIniciada: Boolean
         get() = authRepository.usuarioActual != null
 
+    /** Email de la cuenta, para la cabecera del Perfil. */
+    val emailActual: String
+        get() = authRepository.emailActual.orEmpty()
+
     /** Inicia sesión con una cuenta existente (HU-02). */
     fun iniciarSesion(email: String, contrasena: String) {
         if (_uiState.value.enCurso) return

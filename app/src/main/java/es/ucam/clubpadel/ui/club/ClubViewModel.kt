@@ -126,6 +126,28 @@ class ClubViewModel @Inject constructor(
         programadorAvisos.programarCajaLlena(ReglasJuego.segundosHastaLlenar(0L, nivelRecepcion))
     }
 
+    /**
+     * Activa o desactiva el aviso de caja llena (HU-14). El permiso de Android ya lo ha pedido
+     * la pantalla: aquí solo se guarda la preferencia y se programa o cancela el aviso.
+     *
+     * El aviso se programa antes de guardar: si no hay red, Firestore guarda el cambio en local
+     * y lo sube al volver la conexión, y el aviso no debe esperar a eso.
+     */
+    fun cambiarNotificaciones(activas: Boolean) {
+        val segundosHastaLlenar = uiState.value.segundosHastaLlenar
+        if (activas && segundosHastaLlenar > 0) {
+            programadorAvisos.programarCajaLlena(segundosHastaLlenar)
+        } else if (!activas) {
+            programadorAvisos.cancelarCajaLlena()
+        }
+        viewModelScope.launch {
+            clubRepository.cambiarNotificaciones(activas).onFailure { error ->
+                if (activas) programadorAvisos.cancelarCajaLlena()
+                operaciones.update { it.copy(errorOperacion = mensajeDe(error)) }
+            }
+        }
+    }
+
     /** Vuelve a cargar el club después de un error. */
     fun reintentar() {
         intentos.update { it + 1 }

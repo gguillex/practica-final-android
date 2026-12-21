@@ -53,6 +53,9 @@ class FakeAuthRepository @Inject constructor() : AuthRepository {
 
     override var usuarioActual: String? = null
 
+    override val emailActual: String?
+        get() = usuarioActual?.removePrefix("uid-")
+
     override suspend fun registrar(email: String, contrasena: String): Result<String> {
         if (email in cuentas) return Result.failure(ErrorAuth.EmailYaRegistrado())
         cuentas[email] = contrasena
@@ -119,6 +122,11 @@ class FakeClubRepository @Inject constructor() : ClubRepository {
         }
         club.value = actual.copy(dinero = actual.dinero - ReglasJuego.costeMejora(zonaId, nivel))
         zonas.value = zonas.value.map { if (it.id == zonaId) it.copy(nivel = nivel + 1) else it }
+        return Result.success(Unit)
+    }
+
+    override suspend fun cambiarNotificaciones(activas: Boolean): Result<Unit> {
+        club.value = club.value.copy(notificacionesActivas = activas)
         return Result.success(Unit)
     }
 }

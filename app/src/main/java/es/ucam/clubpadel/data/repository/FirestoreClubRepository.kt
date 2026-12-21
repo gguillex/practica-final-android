@@ -194,6 +194,14 @@ class FirestoreClubRepository @Inject constructor(
         }.await()
     }
 
+    /**
+     * Cambia `notificacionesActivas` (HU-14). Es un solo campo de un solo documento, así que no
+     * hace falta transacción: `update` cambia ese campo y deja los demás como están.
+     */
+    override suspend fun cambiarNotificaciones(activas: Boolean): Result<Unit> = conErroresDeClub {
+        documentoDelUsuario().update(EsquemaFirestore.NOTIFICACIONES_ACTIVAS, activas).await()
+    }
+
     /** El club tal y como se ha leído dentro de una transacción. */
     private data class ClubLeido(
         val dinero: Long,

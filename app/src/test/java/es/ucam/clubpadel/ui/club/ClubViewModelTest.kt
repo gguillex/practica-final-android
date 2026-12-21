@@ -505,4 +505,44 @@ class ClubViewModelTest {
 
         assertEquals(1_800L, estado.segundosHastaLlenar)
     }
+
+    // --- HU-14: interruptor de notificaciones ---
+
+    @Test
+    fun `activar las notificaciones las guarda y programa el aviso con lo que falta`() = runTest {
+        abrirPantalla(segundosDesdeRecogida = 5_400L)
+
+        viewModel.cambiarNotificaciones(true)
+        runCurrent()
+
+        assertTrue(repositorio.club.value.notificacionesActivas)
+        assertTrue(estado.notificacionesActivas)
+        assertEquals(1_800L, avisos.avisoPendiente)
+    }
+
+    @Test
+    fun `desactivar las notificaciones cancela el aviso`() = runTest {
+        activarNotificaciones()
+        abrirPantalla()
+        viewModel.cambiarNotificaciones(true)
+        runCurrent()
+
+        viewModel.cambiarNotificaciones(false)
+        runCurrent()
+
+        assertFalse(repositorio.club.value.notificacionesActivas)
+        assertNull(avisos.avisoPendiente)
+    }
+
+    @Test
+    fun `si no se puede guardar se avisa y no queda ningun aviso programado`() = runTest {
+        repositorio.errorAlCambiarNotificaciones = ErrorClub.SinConexion()
+        abrirPantalla()
+
+        viewModel.cambiarNotificaciones(true)
+        runCurrent()
+
+        assertEquals(R.string.error_sin_conexion, estado.errorOperacion)
+        assertNull(avisos.avisoPendiente)
+    }
 }

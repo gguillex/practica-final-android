@@ -109,6 +109,14 @@ class FakeClubRepository : ClubRepository {
         return Result.success(Unit)
     }
 
+    var errorAlCambiarNotificaciones: ErrorClub? = null
+
+    override suspend fun cambiarNotificaciones(activas: Boolean): Result<Unit> {
+        errorAlCambiarNotificaciones?.let { return Result.failure(it) }
+        club.value = club.value.copy(notificacionesActivas = activas)
+        return Result.success(Unit)
+    }
+
     /** Igual que `sumarAlHistorial` de la transacción: suma en el día de hoy, en total y por zona. */
     private fun sumarAlHistorial(porZona: Map<String, Long>) {
         val conIngresos = porZona.filterValues { it > 0 }

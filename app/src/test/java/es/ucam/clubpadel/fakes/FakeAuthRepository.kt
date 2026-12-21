@@ -16,6 +16,9 @@ class FakeAuthRepository : AuthRepository {
 
     override var usuarioActual: String? = null
 
+    override val emailActual: String?
+        get() = usuarioActual?.removePrefix("uid-")
+
     var errorAlRegistrar: ErrorAuth? = null
     var llamadasARegistrar = 0
         private set

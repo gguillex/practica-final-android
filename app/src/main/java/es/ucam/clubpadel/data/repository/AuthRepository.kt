@@ -14,6 +14,9 @@ interface AuthRepository {
     /** `uid` del usuario con sesión iniciada, o `null` si no hay sesión. Firebase la recuerda al reabrir la app. */
     val usuarioActual: String?
 
+    /** Email de la cuenta con sesión iniciada, para el Perfil. `null` si no hay sesión. */
+    val emailActual: String?
+
     /** Crea la cuenta con email y contraseña y deja la sesión iniciada. Devuelve el `uid` nuevo. */
     suspend fun registrar(email: String, contrasena: String): Result<String>
 
