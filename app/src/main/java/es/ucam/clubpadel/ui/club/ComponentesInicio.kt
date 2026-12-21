@@ -48,6 +48,7 @@ import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.ui.club.escena.EscenaClub
 import es.ucam.clubpadel.ui.components.IconoMoneda
 import es.ucam.clubpadel.ui.components.comoMonedas
+import es.ucam.clubpadel.ui.components.conMiles
 import es.ucam.clubpadel.ui.theme.AzulHielo
 import es.ucam.clubpadel.ui.theme.BordeVistaPrevia
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
@@ -147,7 +148,7 @@ private fun ChipJugadores(jugadores: Int, modifier: Modifier = Modifier) {
     ) {
         Box(modifier = Modifier.size(8.dp).background(Marino, CircleShape))
         Text(
-            text = pluralStringResource(R.plurals.jugadores_en_pista, jugadores, jugadores),
+            text = pluralStringResource(R.plurals.jugadores_en_pista, jugadores, jugadores.conMiles()),
             style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp),
             color = Marino,
             maxLines = 1,
@@ -320,7 +321,7 @@ fun ZonaCard(
     val nombre = stringResource(nombreDeZona(zona.id))
     val descripcion = stringResource(R.string.zona_descripcion_accesible, nombre, zona.nivel)
     val resumen = if (zona.id == ReglasJuego.RECEPCION) {
-        stringResource(R.string.zona_resumen_recepcion, zona.nivel, zona.horasDeCaja)
+        stringResource(R.string.zona_resumen_recepcion, zona.nivel, zona.horasDeCaja.comoMonedas())
     } else {
         stringResource(R.string.zona_resumen, zona.nivel, zona.ingresosPorSegundo.comoMonedas())
     }

@@ -148,7 +148,7 @@ private fun TarjetaDatosMejora(zona: ZonaUi, dinero: Long) {
     val esRecepcion = zona.id == ReglasJuego.RECEPCION
     TarjetaClub(relleno = PaddingValues(0.dp)) {
         if (esRecepcion) {
-            FilaDetalle(R.string.detalle_tope_caja, stringResource(R.string.tiempo_horas, zona.horasDeCaja.toInt()))
+            FilaDetalle(R.string.detalle_tope_caja, stringResource(R.string.tiempo_horas, zona.horasDeCaja.comoMonedas()))
         } else {
             FilaDetalle(R.string.detalle_ingresos_actuales, stringResource(R.string.monedas_por_segundo, zona.ingresosPorSegundo.comoMonedas()))
         }
@@ -157,7 +157,7 @@ private fun TarjetaDatosMejora(zona: ZonaUi, dinero: Long) {
             etiqueta = R.string.detalle_con_mejora,
             argumentoEtiqueta = zona.nivel + 1,
             valor = if (esRecepcion) {
-                stringResource(R.string.tiempo_horas, zona.horasDeCajaSiguienteNivel.toInt())
+                stringResource(R.string.tiempo_horas, zona.horasDeCajaSiguienteNivel.comoMonedas())
             } else {
                 stringResource(R.string.monedas_por_segundo, zona.ingresosSiguienteNivel.comoMonedas())
             },

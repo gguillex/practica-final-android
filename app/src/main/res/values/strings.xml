@@ -151,14 +151,14 @@
     <string name="inicio_ingresos_titulo">Ingresos</string>
     <string name="inicio_desliza">Desliza para ver más</string>
     <string name="zona_resumen">Nv %1$d · +%2$s /s</string>
-    <string name="zona_resumen_recepcion">Nv %1$d · tope %2$d h</string>
+    <string name="zona_resumen_recepcion">Nv %1$d · tope %2$s h</string>
     <string name="caja_pendiente">Caja pendiente</string>
     <string name="caja_llena_corto">¡Caja llena!</string>
     <string name="caja_se_llena_en">Se llena en %1$s</string>
-    <string name="caja_porcentaje_tope">%1$d %% del tope de %2$d h</string>
+    <string name="caja_porcentaje_tope">%1$d %% del tope de %2$s h</string>
     <string name="tiempo_minutos">%1$d min</string>
-    <string name="tiempo_horas">%1$d h</string>
-    <string name="tiempo_horas_minutos">%1$d h %2$d min</string>
+    <string name="tiempo_horas">%1$s h</string>
+    <string name="tiempo_horas_minutos">%1$s h %2$d min</string>
 
     <!-- Panel de mejora (HU-16) -->
     <string name="panel_subtitulo">Nivel %1$d → nivel %2$d</string>
@@ -182,14 +182,14 @@
     <string name="ingresos_descripcion">Ingresos: %1$s monedas por segundo</string>
     <string name="caja_recoger_cantidad">Recoger %1$s</string>
     <plurals name="visitantes">
-        <item quantity="one">%1$d visitante</item>
-        <item quantity="many">%1$d visitantes</item>
-        <item quantity="other">%1$d visitantes</item>
+        <item quantity="one">%1$s visitante</item>
+        <item quantity="many">%1$s visitantes</item>
+        <item quantity="other">%1$s visitantes</item>
     </plurals>
     <plurals name="jugadores_en_pista">
-        <item quantity="one">%1$d jugador en pista</item>
-        <item quantity="many">%1$d jugadores en pista</item>
-        <item quantity="other">%1$d jugadores en pista</item>
+        <item quantity="one">%1$s jugador en pista</item>
+        <item quantity="many">%1$s jugadores en pista</item>
+        <item quantity="other">%1$s jugadores en pista</item>
     </plurals>
 
 </resources>

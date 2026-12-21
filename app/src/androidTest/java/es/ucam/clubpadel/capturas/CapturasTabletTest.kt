@@ -95,6 +95,24 @@ class CapturasTabletTest {
         capturar("club")
     }
 
+    /**
+     * Club con cifras de más de mil en todo (monedas, ingresos, visitantes y Recoger), para ver el
+     * separador de miles del idioma del dispositivo. La recepción en el nivel 600 da 1.224 visitantes.
+     */
+    @Test
+    fun capturar_cifras_grandes() {
+        clubRepository.club.value = clubRepository.club.value.copy(dinero = 12_345_678L)
+        clubRepository.zonas.value = listOf(
+            Zona("pistas", 300), Zona("cafeteria", 300), Zona("tienda", 300), Zona("academia", 300), Zona("recepcion", 600),
+        )
+        composeRule.setContent {
+            ClubPadelTheme(oscuro = false) { ClubPadelApp() }
+        }
+        capturar("cifras-grandes-inicio")
+        composeRule.onNodeWithText(contexto.getString(R.string.inicio_entrar_al_club)).performScrollTo().performClick()
+        capturar("cifras-grandes-club")
+    }
+
     private companion object {
         const val PAUSA = 1_500L
     }

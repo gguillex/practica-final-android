@@ -209,8 +209,8 @@ private fun TablaCambios(zona: ZonaUi, modifier: Modifier = Modifier) {
         if (zona.id == ReglasJuego.RECEPCION) {
             add(
                 stringResource(R.string.panel_tope_caja) to cambio(
-                    stringResource(R.string.tiempo_horas, zona.horasDeCaja.toInt()),
-                    stringResource(R.string.tiempo_horas, zona.horasDeCajaSiguienteNivel.toInt()),
+                    stringResource(R.string.tiempo_horas, zona.horasDeCaja.comoMonedas()),
+                    stringResource(R.string.tiempo_horas, zona.horasDeCajaSiguienteNivel.comoMonedas()),
                 ),
             )
         }

@@ -105,7 +105,7 @@ fun CajaCard(
                 .semantics { contentDescription = descripcionBarra },
         )
         Text(
-            text = stringResource(R.string.caja_porcentaje_tope, (uiState.progresoCaja * 100).toInt(), uiState.horasTope),
+            text = stringResource(R.string.caja_porcentaje_tope, (uiState.progresoCaja * 100).toInt(), uiState.horasTope.comoMonedas()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp),

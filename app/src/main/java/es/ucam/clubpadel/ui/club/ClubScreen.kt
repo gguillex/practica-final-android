@@ -59,6 +59,7 @@ import es.ucam.clubpadel.ui.components.EfectoErrorEnSnackbar
 import es.ucam.clubpadel.ui.components.IconoMoneda
 import es.ucam.clubpadel.ui.components.PildoraMarino
 import es.ucam.clubpadel.ui.components.comoMonedas
+import es.ucam.clubpadel.ui.components.conMiles
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 import es.ucam.clubpadel.ui.theme.Hierba
 import es.ucam.clubpadel.ui.theme.Lima
@@ -254,7 +255,7 @@ fun ChipVisitantes(visitantes: Int, modifier: Modifier = Modifier, alto: android
     PildoraMarino(modifier = modifier, alto = alto, relleno = PaddingValues(horizontal = 12.dp)) {
         Icon(painterResource(R.drawable.ic_visitantes), contentDescription = null, modifier = Modifier.size(18.dp))
         Text(
-            pluralStringResource(R.plurals.visitantes, visitantes, visitantes),
+            pluralStringResource(R.plurals.visitantes, visitantes, visitantes.conMiles()),
             style = MaterialTheme.typography.titleSmall,
             maxLines = 1,
         )
