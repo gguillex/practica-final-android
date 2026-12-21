@@ -2,6 +2,10 @@ package es.ucam.clubpadel.ui.club
 
 import androidx.annotation.StringRes
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -75,6 +79,7 @@ class InicioScreenTest {
         composeRule.onNodeWithText(39_600L.comoMonedas()).assertIsDisplayed()
         composeRule.onNodeWithText(texto(R.string.caja_se_llena_en, texto(R.string.tiempo_horas, 1))).assertIsDisplayed()
         composeRule.onNodeWithText(contexto.resources.getQuantityString(R.plurals.jugadores_en_pista, 12, 12)).assertIsDisplayed()
+        composeRule.onNodeWithText(texto(R.string.inicio_tus_zonas)).performScrollTo()
         composeRule.onNodeWithText(texto(R.string.zona_pistas)).performScrollTo().assertIsDisplayed()
     }
 
@@ -105,6 +110,7 @@ class InicioScreenTest {
     fun tocar_una_zona_abre_su_detalle() {
         mostrar(estadoDeEjemplo)
 
+        composeRule.onNodeWithText(texto(R.string.inicio_tus_zonas)).performScrollTo()
         composeRule.onNodeWithText(texto(R.string.zona_cafeteria)).performScrollTo().performClick()
 
         assertEquals(listOf("cafeteria"), zonasPulsadas)
@@ -139,5 +145,36 @@ class InicioScreenTest {
 
         assertEquals(1, reintentos)
         assertTrue(zonasPulsadas.isEmpty())
+    }
+
+    // --- HU-18: lista y detalle a la vez en Expanded ---
+
+    @Test
+    fun en_expanded_tocar_una_zona_muestra_su_detalle_a_la_derecha_sin_navegar() {
+        val mejoras = mutableListOf<String>()
+        composeRule.setContent {
+            var seleccionada by remember { mutableStateOf("pistas") }
+            ClubPadelTheme {
+                InicioScreen(
+                    uiState = estadoDeEjemplo,
+                    snackbarHostState = SnackbarHostState(),
+                    onRecogerClick = {},
+                    onReintentarClick = {},
+                    onEntrarAlClub = {},
+                    onZonaClick = { seleccionada = it },
+                    listaYDetalle = true,
+                    zonaSeleccionada = seleccionada,
+                    onMejorarClick = { mejoras += it },
+                )
+            }
+        }
+        composeRule.onNodeWithText(texto(R.string.detalle_nombre_nivel, texto(R.string.zona_pistas), 3)).assertIsDisplayed()
+
+        composeRule.onNodeWithText(texto(R.string.inicio_tus_zonas)).performScrollTo()
+        composeRule.onNodeWithText(texto(R.string.zona_cafeteria)).performScrollTo().performClick()
+
+        composeRule.onNodeWithText(texto(R.string.detalle_nombre_nivel, texto(R.string.zona_cafeteria), 2)).assertIsDisplayed()
+        composeRule.onNodeWithText(texto(R.string.panel_mejorar_por, 105L.comoMonedas())).performClick()
+        assertEquals(listOf("cafeteria"), mejoras)
     }
 }

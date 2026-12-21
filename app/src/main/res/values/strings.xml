@@ -11,8 +11,6 @@
     <!-- Títulos de las pantallas -->
     <string name="titulo_login">Iniciar sesión</string>
     <string name="titulo_registro">Crear cuenta</string>
-    <string name="titulo_inicio">Inicio</string>
-    <string name="titulo_club">Tu club</string>
     <string name="titulo_estadisticas">Estadísticas</string>
 
     <!-- Formularios de cuenta (HU-01, HU-02) -->
@@ -62,18 +60,11 @@
     <string name="error_zona_no_encontrada">Esta zona no existe en tu club.</string>
 
     <!-- Caja (HU-04, HU-05) -->
-    <string name="caja_titulo">Caja</string>
     <string name="caja_cantidad">%1$s monedas</string>
-    <string name="caja_tope">Tope de la caja: %1$s monedas. Sube la recepción para guardar más.</string>
-    <string name="caja_llena">¡Caja llena! Recógela para que vuelva a sumar.</string>
     <string name="caja_recoger">Recoger</string>
     <string name="caja_descripcion_barra">Caja: %1$s de %2$s monedas</string>
 
     <!-- Inicio (HU-07) -->
-    <string name="inicio_dinero">%1$s monedas</string>
-    <string name="inicio_ingresos">+%1$s monedas por segundo</string>
-    <string name="inicio_jugadores">Jugadores en pista: %1$d</string>
-    <string name="inicio_visitantes">Visitantes: %1$d</string>
     <string name="inicio_tus_zonas">Tus zonas</string>
     <string name="inicio_entrar_al_club">Entrar al club</string>
 
@@ -84,27 +75,26 @@
     <string name="zona_academia">Academia</string>
     <string name="zona_recepcion">Recepción</string>
     <string name="zona_desconocida">Zona desconocida</string>
-    <string name="zona_pistas_descripcion">Alquiler de pistas por horas. Cada nivel construye una pista más, hasta 6.</string>
-    <string name="zona_cafeteria_descripcion">Consumiciones de jugadores y visitantes.</string>
-    <string name="zona_tienda_descripcion">Venta de palas, pelotas y ropa.</string>
-    <string name="zona_academia_descripcion">Clases con entrenador.</string>
-    <string name="zona_recepcion_descripcion">No genera dinero: cada nivel amplía el tope de la caja en 2 horas.</string>
+    <string name="zona_pistas_descripcion">Alquiler por hora</string>
+    <string name="zona_cafeteria_descripcion">Bebidas y tapas</string>
+    <string name="zona_tienda_descripcion">Palas, pelotas y ropa</string>
+    <string name="zona_academia_descripcion">Clases con entrenador</string>
+    <string name="zona_recepcion_descripcion">Cada nivel guarda 2 h más de caja</string>
     <string name="zona_nivel">Nivel %1$d</string>
-    <string name="zona_ingresos">+%1$s monedas/s</string>
     <string name="zona_descripcion_accesible">%1$s, nivel %2$d</string>
 
     <!-- Detalle de una zona (HU-08) -->
     <string name="detalle_volver">Volver</string>
-    <string name="detalle_ingresos_ahora">Ingresos ahora</string>
-    <string name="detalle_ingresos_mejorada">Tras mejorar</string>
-    <string name="detalle_tope_ahora">Caja ahora</string>
-    <string name="detalle_tope_mejorada">Caja tras mejorar</string>
-    <string name="detalle_horas">%1$d h de ingresos</string>
+    <string name="detalle_ingresos_actuales">Ingresos actuales</string>
+    <string name="detalle_con_mejora">Con la mejora (nivel %1$d)</string>
+    <string name="detalle_tope_caja">Tope de la caja</string>
     <string name="detalle_coste">Coste de la mejora</string>
-    <string name="detalle_tu_dinero">Tu dinero</string>
-    <string name="detalle_mejorar">Mejorar a nivel %1$d</string>
-    <string name="detalle_aviso_caja">Al mejorar también se recoge la caja.</string>
-    <string name="detalle_faltan">Te faltan %1$s monedas para esta mejora.</string>
+    <string name="detalle_tu_saldo">Tu saldo</string>
+    <string name="monedas_por_segundo">+%1$s monedas/s</string>
+    <string name="detalle_aporta">Aporta el %1$d %% de tus ingresos</string>
+    <string name="detalle_aporta_valor">%1$s de %2$s /s</string>
+    <string name="detalle_nombre_nivel">%1$s · Nivel %2$d</string>
+    <string name="inicio_zona_seleccionada">Zona seleccionada</string>
 
     <!-- Estadísticas (HU-12) -->
     <string name="estadisticas_grafico_titulo">Ingresos de los últimos 7 días</string>

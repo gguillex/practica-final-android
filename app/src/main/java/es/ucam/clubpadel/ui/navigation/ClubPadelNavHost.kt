@@ -43,7 +43,7 @@ fun ClubPadelNavHost(
         modifier = modifier,
     ) {
         grafoAuth(navController)
-        grafoJuego(navController)
+        grafoJuego(navController, listaYDetalle = anchoVentana == AnchoVentana.EXPANDED)
     }
 }
 
@@ -64,13 +64,14 @@ private fun NavGraphBuilder.grafoAuth(navController: NavHostController) {
     }
 }
 
-private fun NavGraphBuilder.grafoJuego(navController: NavHostController) {
+private fun NavGraphBuilder.grafoJuego(navController: NavHostController, listaYDetalle: Boolean) {
     navigation<Rutas.GrafoJuego>(startDestination = Rutas.Inicio) {
         composable<Rutas.Inicio> { entrada ->
             InicioRoute(
                 viewModel = entrada.viewModelDelGrafoJuego<ClubViewModel>(navController),
                 onEntrarAlClub = { navController.navigate(Rutas.Club) },
                 onZonaClick = { zonaId -> navController.navigate(Rutas.Detalle(zonaId)) },
+                listaYDetalle = listaYDetalle,
             )
         }
         composable<Rutas.Club> { entrada ->

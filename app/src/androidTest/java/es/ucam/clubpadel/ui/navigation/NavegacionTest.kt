@@ -22,6 +22,7 @@ import es.ucam.clubpadel.R
 import es.ucam.clubpadel.fakes.FakeAuthRepository
 import es.ucam.clubpadel.fakes.FakeClubRepository
 import es.ucam.clubpadel.ui.ClubPadelApp
+import es.ucam.clubpadel.ui.components.comoMonedas
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -191,17 +192,40 @@ class NavegacionTest {
         composeRule.onNodeWithText(texto(R.string.error_email_repetido)).assertIsDisplayed()
     }
 
+    /**
+     * En Expanded (tablet en horizontal) tocar una zona no navega: su detalle sale a la derecha
+     * (HU-18). Los tests que solo tienen sentido en un ancho terminan sin hacer nada en el otro
+     * (con `Assume` la actividad de Hilt no llega a cerrarse bien y el test falla).
+     */
+    private val esExpanded: Boolean
+        get() = contexto.resources.configuration.screenWidthDp >= 840
+
     @Test
-    fun el_detalle_recibe_el_identificador_de_la_zona() {
+    fun en_expanded_tocar_una_zona_muestra_su_detalle_sin_navegar() {
+        if (!esExpanded) return
         montarLaApp()
         iniciarSesion()
 
+        composeRule.onNodeWithText(texto(R.string.zona_cafeteria)).performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(estaEn<Rutas.Inicio>())
+        composeRule.onNodeWithText(contexto.getString(R.string.detalle_nombre_nivel, texto(R.string.zona_cafeteria), 1)).assertIsDisplayed()
+    }
+
+    @Test
+    fun el_detalle_recibe_el_identificador_de_la_zona() {
+        if (esExpanded) return
+        montarLaApp()
+        iniciarSesion()
+
+        composeRule.onNodeWithText(texto(R.string.inicio_tus_zonas)).performScrollTo()
         pulsar(R.string.zona_pistas)
 
         assertTrue(estaEn<Rutas.Detalle>())
         val detalle: Rutas.Detalle = navController.currentBackStackEntry!!.toRoute()
         assertEquals("pistas", detalle.zonaId)
-        composeRule.onNodeWithText(contexto.getString(R.string.detalle_mejorar, 2)).assertIsDisplayed()
+        composeRule.onNodeWithText(contexto.getString(R.string.panel_mejorar_por, 230L.comoMonedas())).assertIsDisplayed()
 
         // El botón de volver regresa a Inicio
         composeRule.onNodeWithContentDescription(texto(R.string.detalle_volver)).performClick()
@@ -211,19 +235,21 @@ class NavegacionTest {
 
     @Test
     fun mejorar_desde_el_detalle_sube_el_nivel_y_descuenta_el_coste() {
+        if (esExpanded) return
         montarLaApp()
         iniciarSesion()
 
         // La cafetería cuesta 92 y el club de prueba tiene 100 monedas
+        composeRule.onNodeWithText(texto(R.string.inicio_tus_zonas)).performScrollTo()
         composeRule.onNodeWithText(texto(R.string.zona_cafeteria)).performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(contexto.getString(R.string.detalle_mejorar, 2)).performClick()
+        composeRule.onNodeWithText(contexto.getString(R.string.panel_mejorar_por, 92L.comoMonedas())).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(contexto.getString(R.string.zona_nivel, 2)).assertIsDisplayed()
         assertEquals(8L, clubRepository.club.value.dinero)
         // Sin saldo para el siguiente nivel, el botón queda desactivado
-        composeRule.onNodeWithText(contexto.getString(R.string.detalle_mejorar, 3)).assertIsNotEnabled()
+        composeRule.onNodeWithText(contexto.getString(R.string.panel_mejorar_por, 105L.comoMonedas())).assertIsNotEnabled()
     }
 
     @Test

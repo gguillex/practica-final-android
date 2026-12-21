@@ -1,9 +1,11 @@
 package es.ucam.clubpadel.ui.club
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,6 +17,9 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.ui.components.ContenidoSegunEstado
 import es.ucam.clubpadel.ui.components.EfectoErrorEnSnackbar
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
@@ -34,6 +40,10 @@ import es.ucam.clubpadel.ui.theme.ClubPadelTheme
  *
  * El ViewModel llega por parámetro desde el `NavHost`, que lo pide a la entrada del grafo del
  * juego: así Inicio, Club, Detalle y Perfil ven el mismo club sin leer Firestore varias veces.
+ *
+ * @param listaYDetalle ancho Expanded (HU-18): tocar una zona la enseña a la derecha en lugar
+ * de navegar al Detalle. La zona elegida es estado de la interfaz y se guarda con
+ * `rememberSaveable`, así sobrevive a la rotación.
  */
 @Composable
 fun InicioRoute(
@@ -41,8 +51,10 @@ fun InicioRoute(
     onEntrarAlClub: () -> Unit,
     onZonaClick: (zonaId: String) -> Unit,
     modifier: Modifier = Modifier,
+    listaYDetalle: Boolean = false,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var zonaSeleccionada by rememberSaveable { mutableStateOf(ReglasJuego.PISTAS) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Si recoger falla, se avisa con un Snackbar (HU-09).
@@ -58,8 +70,11 @@ fun InicioRoute(
         onRecogerClick = viewModel::recogerCaja,
         onReintentarClick = viewModel::reintentar,
         onEntrarAlClub = onEntrarAlClub,
-        onZonaClick = onZonaClick,
+        onZonaClick = { zonaId -> if (listaYDetalle) zonaSeleccionada = zonaId else onZonaClick(zonaId) },
         modifier = modifier,
+        listaYDetalle = listaYDetalle,
+        zonaSeleccionada = zonaSeleccionada,
+        onMejorarClick = viewModel::mejorarZona,
     )
 }
 
@@ -76,6 +91,9 @@ fun InicioScreen(
     onEntrarAlClub: () -> Unit,
     onZonaClick: (zonaId: String) -> Unit,
     modifier: Modifier = Modifier,
+    listaYDetalle: Boolean = false,
+    zonaSeleccionada: String = ReglasJuego.PISTAS,
+    onMejorarClick: (zonaId: String) -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         ContenidoSegunEstado(
@@ -83,7 +101,28 @@ fun InicioScreen(
             error = uiState.error,
             onReintentar = onReintentarClick,
         ) {
-            ContenidoInicio(uiState, onRecogerClick, onEntrarAlClub, onZonaClick)
+            if (listaYDetalle) {
+                // HU-18: lista a la izquierda y detalle de la zona elegida a la derecha, sin navegar.
+                Row(modifier = Modifier.fillMaxSize()) {
+                    ContenidoInicio(
+                        uiState = uiState,
+                        onRecogerClick = onRecogerClick,
+                        onEntrarAlClub = onEntrarAlClub,
+                        onZonaClick = onZonaClick,
+                        cabeceraOscura = false,
+                        zonaSeleccionada = zonaSeleccionada,
+                        modifier = Modifier.weight(1.1f),
+                    )
+                    PanelZonaSeleccionada(
+                        uiState = uiState,
+                        zonaId = zonaSeleccionada,
+                        onMejorarClick = { onMejorarClick(zonaSeleccionada) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            } else {
+                ContenidoInicio(uiState, onRecogerClick, onEntrarAlClub, onZonaClick)
+            }
         }
         SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
@@ -157,6 +196,38 @@ fun ContenidoInicio(
     }
 }
 
+/** Columna derecha de la tablet (boceto 08): "Zona seleccionada" y su detalle. */
+@Composable
+private fun PanelZonaSeleccionada(
+    uiState: ClubUiState,
+    zonaId: String,
+    onMejorarClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val zona = uiState.zona(zonaId) ?: return
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .padding(start = 32.dp, end = 32.dp, top = 24.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.inicio_zona_seleccionada),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 16.dp),
+        )
+        DetalleZona(
+            zona = zona,
+            dinero = uiState.dinero,
+            mejorando = uiState.zonaMejorando == zonaId,
+            onMejorarClick = onMejorarClick,
+            conNombre = true,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
 /** Estado del boceto para las vistas previas: Club Los Pinos con la caja al 75 %. */
 internal val estadoDeEjemplo = ClubUiState(
     cargando = false,
@@ -183,6 +254,22 @@ private fun InicioScreenPreview() {
             onReintentarClick = {},
             onEntrarAlClub = {},
             onZonaClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFF3F6F9, widthDp = 1180, heightDp = 780)
+@Composable
+private fun InicioTabletPreview() {
+    ClubPadelTheme(oscuro = false) {
+        InicioScreen(
+            uiState = estadoDeEjemplo,
+            snackbarHostState = remember { SnackbarHostState() },
+            onRecogerClick = {},
+            onReintentarClick = {},
+            onEntrarAlClub = {},
+            onZonaClick = {},
+            listaYDetalle = true,
         )
     }
 }
