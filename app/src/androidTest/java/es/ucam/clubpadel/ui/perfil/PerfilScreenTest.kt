@@ -2,6 +2,9 @@ package es.ucam.clubpadel.ui.perfil
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,15 +26,25 @@ class PerfilScreenTest {
     private fun texto(@StringRes id: Int): String = contexto.getString(id)
 
     private var cierres = 0
+    private val cambios = mutableListOf<Boolean>()
+    private var ajustesAbiertos = 0
 
-    private fun mostrar(@StringRes error: Int? = null) {
+    private fun mostrar(
+        @StringRes error: Int? = null,
+        notificacionesActivas: Boolean = false,
+        permisoDenegado: Boolean = false,
+    ) {
         composeRule.setContent {
             ClubPadelTheme {
                 PerfilScreen(
                     cargando = false,
                     error = error,
                     nombreClub = "Club Ana",
-                    dinero = 500L,
+                    email = "ana@club.es",
+                    notificacionesActivas = notificacionesActivas,
+                    permisoDenegado = permisoDenegado,
+                    onNotificacionesChange = { cambios += it },
+                    onAbrirAjustesClick = { ajustesAbiertos++ },
                     onReintentarClick = {},
                     onCerrarSesionClick = { cierres++ },
                 )
@@ -57,5 +70,29 @@ class PerfilScreenTest {
         composeRule.onNodeWithText(texto(R.string.perfil_cerrar_sesion)).performClick()
 
         assertEquals(1, cierres)
+    }
+
+    // --- HU-14: interruptor de notificaciones ---
+
+    @Test
+    fun pulsar_el_interruptor_pide_activar_las_notificaciones() {
+        mostrar(notificacionesActivas = false)
+
+        composeRule.onNodeWithText(texto(R.string.perfil_notificaciones)).performClick()
+
+        assertEquals(listOf(true), cambios)
+        composeRule.onNodeWithText(texto(R.string.perfil_permiso_explicacion)).assertIsDisplayed()
+    }
+
+    @Test
+    fun con_el_permiso_denegado_el_interruptor_queda_desactivado_y_se_explica() {
+        mostrar(permisoDenegado = true)
+
+        composeRule.onNode(isToggleable()).assertIsNotEnabled().assertIsOff()
+        composeRule.onNodeWithText(texto(R.string.perfil_permiso_denegado)).assertIsDisplayed()
+        composeRule.onNodeWithText(texto(R.string.perfil_abrir_ajustes)).performClick()
+
+        assertEquals(1, ajustesAbiertos)
+        assertEquals(emptyList<Boolean>(), cambios)
     }
 }

@@ -1,47 +1,83 @@
 package es.ucam.clubpadel.ui.perfil
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.notifications.Notificaciones
 import es.ucam.clubpadel.ui.auth.AuthViewModel
 import es.ucam.clubpadel.ui.club.ClubViewModel
 import es.ucam.clubpadel.ui.components.ContenidoSegunEstado
-import es.ucam.clubpadel.ui.components.comoMonedas
+import es.ucam.clubpadel.ui.components.EfectoErrorEnSnackbar
+import es.ucam.clubpadel.ui.components.TarjetaClub
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
+import es.ucam.clubpadel.ui.theme.Lima
+import es.ucam.clubpadel.ui.theme.Marino
+import es.ucam.clubpadel.ui.theme.TextoCabeceraSuave
 
 /**
- * Perfil (HU-10): el nombre del club y el botón de cerrar sesión (HU-03).
+ * Perfil (HU-10) con el interruptor de notificaciones (HU-14).
  *
- * Usa dos ViewModels, cada uno para lo suyo: el [ClubViewModel] compartido del grafo del juego
- * para los datos del club (no vuelve a leer Firestore) y un [AuthViewModel] para la sesión.
- * El interruptor de notificaciones llegará con HU-14.
+ * Usa dos ViewModels, cada uno para lo suyo: el [ClubViewModel] compartido para el club y la
+ * preferencia de notificaciones, y un [AuthViewModel] para el email y cerrar sesión (HU-03).
+ *
+ * El permiso `POST_NOTIFICATIONS` se pide aquí y no en el ViewModel: pedir un permiso necesita
+ * la `Activity` (lo hace `rememberLauncherForActivityResult`), y el ViewModel no puede conocerla.
  */
 @Composable
 fun PerfilRoute(
@@ -52,6 +88,22 @@ fun PerfilRoute(
 ) {
     val clubUiState by clubViewModel.uiState.collectAsStateWithLifecycle()
     val authUiState by authViewModel.uiState.collectAsStateWithLifecycle()
+    val contexto = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Si el usuario da o quita el permiso en Ajustes y vuelve, se vuelve a mirar al volver a la pantalla.
+    var tienePermiso by remember { mutableStateOf(Notificaciones.tienePermiso(contexto)) }
+    // rememberSaveable: si se deniega, el interruptor sigue desactivado aunque se gire el móvil.
+    var permisoDenegado by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        tienePermiso = Notificaciones.tienePermiso(contexto)
+        if (tienePermiso) permisoDenegado = false
+        onPauseOrDispose { }
+    }
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        tienePermiso = concedido
+        if (concedido) clubViewModel.cambiarNotificaciones(true) else permisoDenegado = true
+    }
 
     LaunchedEffect(authUiState.sesionCerrada) {
         if (authUiState.sesionCerrada) {
@@ -59,12 +111,34 @@ fun PerfilRoute(
             onSesionCerrada()
         }
     }
+    EfectoErrorEnSnackbar(
+        error = clubUiState.errorOperacion,
+        snackbarHostState = snackbarHostState,
+        onErrorMostrado = clubViewModel::errorMostrado,
+    )
 
     PerfilScreen(
         cargando = clubUiState.cargando,
         error = clubUiState.error,
         nombreClub = clubUiState.nombreClub,
-        dinero = clubUiState.dinero,
+        email = authViewModel.emailActual,
+        notificacionesActivas = clubUiState.notificacionesActivas && tienePermiso,
+        permisoDenegado = permisoDenegado,
+        snackbarHostState = snackbarHostState,
+        onNotificacionesChange = { activar ->
+            when {
+                !activar -> clubViewModel.cambiarNotificaciones(false)
+                tienePermiso -> clubViewModel.cambiarNotificaciones(true)
+                // Solo desde Android 13 hay que pedirlo; antes, tienePermiso ya es true.
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                    pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        },
+        onAbrirAjustesClick = {
+            val ajustes = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, contexto.packageName)
+            contexto.startActivity(ajustes)
+        },
         onReintentarClick = clubViewModel::reintentar,
         onCerrarSesionClick = authViewModel::cerrarSesion,
         modifier = modifier,
@@ -74,107 +148,219 @@ fun PerfilRoute(
 /**
  * Perfil sin estado. El botón de cerrar sesión está fuera del estado de carga: si el club no
  * se puede cargar, el jugador tiene que poder salir igualmente.
+ *
+ * @param permisoDenegado el usuario ha denegado el permiso: el interruptor queda desactivado
+ * y un texto explica cómo activarlo desde los ajustes (HU-14).
  */
 @Composable
 fun PerfilScreen(
     cargando: Boolean,
     @StringRes error: Int?,
     nombreClub: String,
-    dinero: Long,
+    email: String,
+    notificacionesActivas: Boolean,
+    permisoDenegado: Boolean,
+    onNotificacionesChange: (Boolean) -> Unit,
+    onAbrirAjustesClick: () -> Unit,
     onReintentarClick: () -> Unit,
     onCerrarSesionClick: () -> Unit,
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(R.string.titulo_perfil),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
-            ContenidoSegunEstado(cargando = cargando, error = error, onReintentar = onReintentarClick) {
-                TarjetaClub(nombreClub = nombreClub, dinero = dinero)
-            }
-        }
-        BotonCerrarSesion(onClick = onCerrarSesionClick)
-    }
-}
-
-@Composable
-private fun TarjetaClub(
-    nombreClub: String,
-    dinero: Long,
-    modifier: Modifier = Modifier,
-) {
-    Card(
-        modifier = modifier
-            .widthIn(max = 480.dp)
-            .fillMaxWidth(),
-    ) {
+    Box(modifier = modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = stringResource(R.string.perfil_tu_club),
-                style = MaterialTheme.typography.labelLarge,
+                text = stringResource(R.string.perfil_titulo),
+                style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { heading() },
+            )
+            val ancho = Modifier
+                .widthIn(max = 600.dp)
+                .fillMaxWidth()
+            ContenidoSegunEstado(
+                cargando = cargando,
+                error = error,
+                onReintentar = onReintentarClick,
+                modifier = Modifier.heightIn(max = 320.dp),
+            ) {
+                Column(modifier = ancho, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    CabeceraClub(nombreClub = nombreClub, email = email)
+                    TarjetaNotificaciones(
+                        activas = notificacionesActivas,
+                        permisoDenegado = permisoDenegado,
+                        onCambio = onNotificacionesChange,
+                        onAbrirAjustesClick = onAbrirAjustesClick,
+                    )
+                }
+            }
+            BotonCerrarSesion(onClick = onCerrarSesionClick, modifier = ancho)
+        }
+        SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/**
+ * Tarjeta marino con las iniciales del club en un círculo lima, el nombre y el email.
+ * Es marino en los dos modos, como en el boceto, así que sus textos son siempre claros.
+ */
+@Composable
+private fun CabeceraClub(nombreClub: String, email: String, modifier: Modifier = Modifier) {
+    Surface(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Marino) {
+        Row(
+            modifier = Modifier.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .background(Lima, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                // Las iniciales repiten el nombre, que se lee justo al lado: para TalkBack son decorativas.
+                Text(
+                    text = inicialesDelClub(nombreClub),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = Marino,
+                    modifier = Modifier.clearAndSetSemantics { },
+                )
+            }
+            Column {
+                Text(
+                    text = nombreClub,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color.White,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (email.isNotEmpty()) {
+                    Text(
+                        text = email,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = TextoCabeceraSuave,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Interruptor del aviso de caja llena (HU-14). Toda la fila se puede pulsar (`toggleable` con
+ * `Role.Switch`): es una zona táctil grande y TalkBack lee "Notificaciones, interruptor, activado".
+ */
+@Composable
+private fun TarjetaNotificaciones(
+    activas: Boolean,
+    permisoDenegado: Boolean,
+    onCambio: (Boolean) -> Unit,
+    onAbrirAjustesClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TarjetaClub(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .toggleable(
+                    value = activas,
+                    enabled = !permisoDenegado,
+                    role = Role.Switch,
+                    onValueChange = onCambio,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.perfil_notificaciones), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(R.string.perfil_notificaciones_descripcion),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            // onCheckedChange = null: el cambio lo gestiona la fila entera.
+            Switch(checked = activas, onCheckedChange = null, enabled = !permisoDenegado)
+        }
+        if (permisoDenegado) {
+            Text(
+                text = stringResource(R.string.perfil_permiso_denegado),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            TextButton(onClick = onAbrirAjustesClick, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.perfil_abrir_ajustes))
+            }
+        } else {
+            Text(
+                text = stringResource(R.string.perfil_permiso_explicacion),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = nombreClub,
-                style = MaterialTheme.typography.headlineSmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = stringResource(R.string.caja_cantidad, dinero.comoMonedas()),
-                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(top = 12.dp),
             )
         }
     }
 }
 
 @Composable
-private fun BotonCerrarSesion(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun BotonCerrarSesion(onClick: () -> Unit, modifier: Modifier = Modifier) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier
-            .widthIn(max = 480.dp)
-            .fillMaxWidth()
-            .heightIn(min = 48.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        modifier = modifier.heightIn(min = 54.dp),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            contentColor = MaterialTheme.colorScheme.error,
+        ),
     ) {
         // El texto del botón ya dice lo que hace: el icono es decorativo.
-        Icon(
-            Icons.AutoMirrored.Filled.ExitToApp,
-            contentDescription = null,
-            modifier = Modifier.size(ButtonDefaults.IconSize),
-        )
+        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Text(
             text = stringResource(R.string.perfil_cerrar_sesion),
+            style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
         )
     }
 }
 
+/**
+ * Iniciales para el círculo del Perfil: la primera letra de las dos primeras palabras que no
+ * sean "Club", "de" o "del". "Club Los Pinos" → "LP"; "Pádel Norte" → "PN".
+ */
+fun inicialesDelClub(nombre: String): String {
+    val palabras = nombre.split(" ").filter { it.isNotBlank() }
+    val importantes = palabras.filterNot { it.lowercase() in PALABRAS_VACIAS }.ifEmpty { palabras }
+    return importantes.take(2).joinToString("") { it.first().uppercase() }
+}
+
+private val PALABRAS_VACIAS = setOf("club", "de", "del")
+
 @Preview(showBackground = true)
 @Composable
 private fun PerfilScreenPreview() {
-    ClubPadelTheme {
+    ClubPadelTheme(oscuro = false) {
         PerfilScreen(
             cargando = false,
             error = null,
-            nombreClub = "Club Ana",
-            dinero = 12_345L,
+            nombreClub = "Club Los Pinos",
+            email = "jugador@ejemplo.com",
+            notificacionesActivas = true,
+            permisoDenegado = false,
+            onNotificacionesChange = {},
+            onAbrirAjustesClick = {},
             onReintentarClick = {},
             onCerrarSesionClick = {},
         )
@@ -183,13 +369,17 @@ private fun PerfilScreenPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun PerfilScreenErrorPreview() {
+private fun PerfilPermisoDenegadoPreview() {
     ClubPadelTheme(oscuro = true) {
         PerfilScreen(
             cargando = false,
-            error = R.string.error_club_no_encontrado,
-            nombreClub = "",
-            dinero = 0L,
+            error = null,
+            nombreClub = "Club Los Pinos",
+            email = "jugador@ejemplo.com",
+            notificacionesActivas = false,
+            permisoDenegado = true,
+            onNotificacionesChange = {},
+            onAbrirAjustesClick = {},
             onReintentarClick = {},
             onCerrarSesionClick = {},
         )

@@ -55,7 +55,7 @@ class CapturasPantallaTest {
     @Before
     fun prepararClubDeLosBocetos() {
         hiltRule.inject()
-        authRepository.usuarioActual = "uid-capturas"
+        authRepository.usuarioActual = "uid-jugador@ejemplo.com"
         val ahora = System.currentTimeMillis()
         clubRepository.club.value = clubRepository.club.value.copy(
             nombreClub = "Club Los Pinos",

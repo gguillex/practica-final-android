@@ -19,6 +19,7 @@ val OroBorde = Color(0xFFB9780B)
 val AzulHielo = Color(0xFFE6EEF8)
 val AzulBarraSuave = Color(0xFFBFD3EA)
 val TextoNocheSuave = Color(0xFF9FB6D0)
+val TextoCabeceraSuave = Color(0xFFC9D8EA)
 
 // Roles de Material 3 derivados de la paleta (TT-10).
 // Regla: un color "on" (texto o icono) siempre contrasta con el color sobre el que va.
