@@ -3,6 +3,7 @@ package es.ucam.clubpadel.ui.estadisticas
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,8 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +42,8 @@ import es.ucam.clubpadel.ui.club.nombreDeZona
 import es.ucam.clubpadel.ui.components.BarraProgreso
 import es.ucam.clubpadel.ui.components.ContenidoSegunEstado
 import es.ucam.clubpadel.ui.components.TarjetaClub
+import es.ucam.clubpadel.ui.components.TrozoDeTarjeta
+import es.ucam.clubpadel.ui.components.TrozoTarjeta
 import es.ucam.clubpadel.ui.components.comoMonedas
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 import java.time.LocalDate
@@ -55,7 +58,15 @@ fun EstadisticasRoute(
     EstadisticasScreen(uiState = uiState, onReintentarClick = viewModel::reintentar, modifier = modifier)
 }
 
-/** Estadísticas sin estado: gráfico de barras, reparto por zona y lista diaria. */
+/**
+ * Estadísticas sin estado: gráfico de barras, reparto por zona y lista diaria.
+ *
+ * Es una `LazyColumn`: solo compone los elementos que caben en pantalla. Los elementos son el
+ * gráfico, el reparto por zona, la cabecera de "Lo ganado cada día" y **un elemento por día**
+ * (`items` con `key`). La clave es la fecha (`toEpochDay()`, un `Long`): si mañana entra un día
+ * nuevo arriba, Compose sabe que el resto son los mismos días y no los rehace. Las filas de los
+ * días se dibujan con [TrozoDeTarjeta] para que juntas sigan pareciendo una sola tarjeta.
+ */
 @Composable
 fun EstadisticasScreen(
     uiState: EstadisticasUiState,
@@ -71,19 +82,26 @@ fun EstadisticasScreen(
                 .semantics { heading() },
         )
         ContenidoSegunEstado(cargando = uiState.cargando, error = uiState.error, onReintentar = onReintentarClick) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+            val dias = uiState.diasConIngresos
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // En tablet las tarjetas no se estiran más de 600 dp.
-                val ancho = Modifier.widthIn(max = 600.dp)
-                TarjetaGrafico(dias = uiState.dias, maximo = uiState.maximo, modifier = ancho)
-                TarjetaPorZona(reparto = uiState.repartoPorZona, modifier = ancho)
-                TarjetaCadaDia(dias = uiState.diasConIngresos, modifier = ancho)
+                // Sin verticalArrangement.spacedBy: separaría también los días de la misma tarjeta.
+                // Los 12 dp van solo debajo de las dos primeras tarjetas.
+                item(key = CLAVE_GRAFICO) {
+                    TarjetaGrafico(dias = uiState.dias, maximo = uiState.maximo, modifier = ANCHO_TARJETA.padding(bottom = 12.dp))
+                }
+                item(key = CLAVE_POR_ZONA) {
+                    TarjetaPorZona(reparto = uiState.repartoPorZona, modifier = ANCHO_TARJETA.padding(bottom = 12.dp))
+                }
+                item(key = CLAVE_CADA_DIA) {
+                    CabeceraCadaDia(hayDias = dias.isNotEmpty(), modifier = ANCHO_TARJETA)
+                }
+                itemsIndexed(dias, key = { _, dia -> dia.fecha.toEpochDay() }, contentType = { _, _ -> TIPO_DIA }) { indice, dia ->
+                    FilaDia(dia = dia, primera = indice == 0, ultima = indice == dias.lastIndex, modifier = ANCHO_TARJETA)
+                }
             }
         }
     }
@@ -202,32 +220,56 @@ private fun TarjetaPorZona(reparto: List<PorcentajeZona>, modifier: Modifier = M
     }
 }
 
+/**
+ * Cabecera de "Lo ganado cada día": la parte de arriba de la tarjeta. Si no hay días con
+ * ingresos, es la tarjeta entera con el texto "sin ingresos".
+ */
 @Composable
-private fun TarjetaCadaDia(dias: List<DiaUi>, modifier: Modifier = Modifier) {
-    TarjetaClub(modifier = modifier) {
+private fun CabeceraCadaDia(hayDias: Boolean, modifier: Modifier = Modifier) {
+    TrozoDeTarjeta(
+        trozo = if (hayDias) TrozoTarjeta.ARRIBA else TrozoTarjeta.ENTERA,
+        relleno = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (hayDias) 0.dp else 16.dp),
+        modifier = modifier,
+    ) {
         TituloTarjeta(stringResource(R.string.estadisticas_cada_dia))
-        if (dias.isEmpty()) {
+        if (!hayDias) {
             TextoSinIngresos()
-        }
-        dias.forEachIndexed { indice, dia ->
-            if (indice > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 44.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(text = etiquetaLarga(dia), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    text = stringResource(R.string.estadisticas_ganado, dia.total.comoMonedas()),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (dia.esHoy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                )
-            }
         }
     }
 }
+
+/** Un día de "Lo ganado cada día": un trozo del medio de la tarjeta, o el de abajo si es el último. */
+@Composable
+private fun FilaDia(dia: DiaUi, primera: Boolean, ultima: Boolean, modifier: Modifier = Modifier) {
+    TrozoDeTarjeta(
+        trozo = if (ultima) TrozoTarjeta.ABAJO else TrozoTarjeta.MEDIO,
+        relleno = PaddingValues(start = 16.dp, end = 16.dp, bottom = if (ultima) 16.dp else 0.dp),
+        modifier = modifier,
+    ) {
+        if (!primera) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = etiquetaLarga(dia), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = stringResource(R.string.estadisticas_ganado, dia.total.comoMonedas()),
+                style = MaterialTheme.typography.titleMedium,
+                color = if (dia.esHoy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+// En tablet las tarjetas no se estiran más de 600 dp.
+private val ANCHO_TARJETA = Modifier.widthIn(max = 600.dp)
+private const val CLAVE_GRAFICO = "grafico"
+private const val CLAVE_POR_ZONA = "por_zona"
+private const val CLAVE_CADA_DIA = "cada_dia"
+private const val TIPO_DIA = "dia"
 
 @Composable
 private fun TextoSinIngresos() {
