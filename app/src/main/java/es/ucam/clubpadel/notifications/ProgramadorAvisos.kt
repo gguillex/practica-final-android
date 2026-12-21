@@ -46,7 +46,8 @@ class WorkManagerProgramadorAvisos @Inject constructor(
         WorkManager.getInstance(contexto).cancelUniqueWork(NOMBRE_TRABAJO)
     }
 
-    private companion object {
+    internal companion object {
+        /** Nombre único del trabajo: con él, `REPLACE` sabe qué aviso sustituir. */
         const val NOMBRE_TRABAJO = "aviso_caja_llena"
     }
 }

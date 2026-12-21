@@ -5,6 +5,9 @@ import android.app.NotificationManager
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -54,12 +57,18 @@ class AvisoCajaLlenaTest {
     }
 
     @Test
-    fun programar_otra_vez_sustituye_al_aviso_anterior() {
+    fun programar_otra_vez_deja_un_unico_aviso_pendiente() {
         programador.programarCajaLlena(segundos = 2)
         // Una recogida nueva: la caja vuelve a estar vacía y tarda mucho más en llenarse.
         programador.programarCajaLlena(segundos = 3_600)
 
-        assertFalse(esperarAviso(maximoMillis = 6_000))
+        // Se mira en WorkManager y no esperando, para que el test no dependa de lo rápido que sea el emulador.
+        val pendientes = WorkManager.getInstance(contexto)
+            .getWorkInfosForUniqueWork(WorkManagerProgramadorAvisos.NOMBRE_TRABAJO).get()
+            .filterNot { it.state.isFinished }
+        assertEquals(1, pendientes.size)
+        assertEquals(WorkInfo.State.ENQUEUED, pendientes.single().state)
+        assertEquals(3_600_000L, pendientes.single().initialDelayMillis)
         programador.cancelarCajaLlena()
     }
 }

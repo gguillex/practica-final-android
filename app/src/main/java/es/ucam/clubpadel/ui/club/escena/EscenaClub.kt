@@ -103,9 +103,11 @@ fun EscenaClub(
             minOf(anchoSiCabeAlAncho, anchoSiCabeAlAlto)
         }
         val altoMundo = anchoMundo * MundoClub.PROPORCION
-        // Centrado en los dos ejes, y desplazado hacia arriba hasta la franja [desdeY].
+        // Centrado a lo ancho. A lo alto, la franja [desdeY] empieza arriba: si sobra franja (recortar)
+        // se corta por abajo, para que las etiquetas de las zonas de arriba se lean siempre.
         val origenX = (maxWidth - anchoMundo) / 2
-        val origenY = (maxHeight - anchoMundo * altoVisible) / 2 - altoMundo * desdeY
+        val sobranArriba = if (recortar) 0.dp else (maxHeight - anchoMundo * altoVisible) / 2
+        val origenY = sobranArriba - altoMundo * desdeY
         // Dp que vale una unidad del boceto: el boceto mide 390 de ancho.
         val unidad = anchoMundo / MundoClub.ANCHO_BOCETO
 

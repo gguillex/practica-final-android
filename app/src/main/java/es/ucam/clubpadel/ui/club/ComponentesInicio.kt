@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,6 +39,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -217,7 +217,7 @@ fun VistaPreviaClub(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(200.dp)
+            .proporcionConAltoMaximo(PROPORCION_VISTA_PREVIA, ALTO_MAXIMO_VISTA_PREVIA)
             .clip(forma)
             .border(1.dp, BordeVistaPrevia, forma)
             .clickable(role = Role.Button, onClick = onEntrarAlClub)
@@ -265,6 +265,22 @@ fun VistaPreviaClub(
  * Franja del mundo que enseña la vista previa: pistas, cafetería y tienda. El boceto usa de
  * y = 124 a y = 347; se empieza un poco antes para que las etiquetas de las zonas se lean enteras.
  */
+/** Proporción del boceto (350 × 200) y un alto máximo para que en pantallas anchas no ocupe toda la altura. */
+private const val PROPORCION_VISTA_PREVIA = 1.75f
+private val ALTO_MAXIMO_VISTA_PREVIA = 320.dp
+
+/**
+ * Ocupa todo el ancho y un alto de `ancho / proporcion`, sin pasar de [altoMaximo]. `aspectRatio`
+ * no sirve aquí: al topar con el alto máximo encogería también el ancho.
+ */
+private fun Modifier.proporcionConAltoMaximo(proporcion: Float, altoMaximo: Dp): Modifier =
+    layout { medible, restricciones ->
+        val ancho = restricciones.maxWidth
+        val alto = minOf((ancho / proporcion).toInt(), altoMaximo.roundToPx())
+        val colocable = medible.measure(Constraints.fixed(ancho, alto))
+        layout(ancho, alto) { colocable.place(0, 0) }
+    }
+
 private const val DESDE_Y_VISTA_PREVIA = 114f / 844f
 private const val HASTA_Y_VISTA_PREVIA = 337f / 844f
 
