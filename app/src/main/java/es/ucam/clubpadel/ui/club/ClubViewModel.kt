@@ -4,13 +4,12 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import es.ucam.clubpadel.R
 import es.ucam.clubpadel.data.model.Club
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.data.model.Zona
 import es.ucam.clubpadel.data.repository.ClubRepository
-import es.ucam.clubpadel.data.repository.ErrorClub
 import es.ucam.clubpadel.data.repository.Reloj
+import es.ucam.clubpadel.ui.components.mensajeDeErrorClub
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -163,14 +162,7 @@ class ClubViewModel @Inject constructor(
     }
 
     @StringRes
-    private fun mensajeDe(error: Throwable): Int = when (error) {
-        is ErrorClub.SinConexion -> R.string.error_sin_conexion
-        is ErrorClub.ClubNoEncontrado -> R.string.error_club_no_encontrado
-        is ErrorClub.SinSesion -> R.string.error_sin_sesion
-        is ErrorClub.SaldoInsuficiente -> R.string.error_saldo_insuficiente
-        is ErrorClub.ZonaNoEncontrada -> R.string.error_zona_no_encontrada
-        else -> R.string.error_desconocido
-    }
+    private fun mensajeDe(error: Throwable): Int = mensajeDeErrorClub(error)
 
     /** Lo que llega de Firestore: cargando, los datos o un error. */
     private sealed interface EstadoDatos {

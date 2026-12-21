@@ -102,6 +102,42 @@
     <string name="detalle_aviso_caja">Al mejorar también se recoge la caja.</string>
     <string name="detalle_faltan">Te faltan %1$s monedas para esta mejora.</string>
 
+    <!-- Estadísticas (HU-12) -->
+    <string name="estadisticas_grafico_titulo">Ingresos de los últimos 7 días</string>
+    <string name="estadisticas_grafico_subtitulo">Monedas recogidas cada día</string>
+    <string name="estadisticas_descripcion_grafico">Gráfico de ingresos de los últimos 7 días: %1$s</string>
+    <string name="estadisticas_por_zona">Ingresos por zona</string>
+    <string name="estadisticas_porcentaje">%1$d %%</string>
+    <string name="estadisticas_cada_dia">Lo ganado cada día</string>
+    <string name="estadisticas_hoy">Hoy</string>
+    <string name="estadisticas_ayer">Ayer</string>
+    <string name="estadisticas_fecha">%1$s, %2$d %3$s</string>
+    <string name="estadisticas_ganado">+%1$s</string>
+    <string name="estadisticas_sin_ingresos">Aún no has recogido la caja esta semana.</string>
+    <string-array name="dias_semana_cortos">
+        <item>Lun</item>
+        <item>Mar</item>
+        <item>Mié</item>
+        <item>Jue</item>
+        <item>Vie</item>
+        <item>Sáb</item>
+        <item>Dom</item>
+    </string-array>
+    <string-array name="meses_cortos">
+        <item>ene</item>
+        <item>feb</item>
+        <item>mar</item>
+        <item>abr</item>
+        <item>may</item>
+        <item>jun</item>
+        <item>jul</item>
+        <item>ago</item>
+        <item>sep</item>
+        <item>oct</item>
+        <item>nov</item>
+        <item>dic</item>
+    </string-array>
+
     <!-- Pantallas provisionales (TT-07): se borran cuando cada historia ponga su pantalla real -->
     <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
     <string name="provisional_volver_a_inicio">Volver a Inicio</string>

@@ -1,0 +1,114 @@
+package es.ucam.clubpadel.capturas
+
+import android.graphics.Bitmap
+import androidx.annotation.StringRes
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.platform.app.InstrumentationRegistry
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import es.ucam.clubpadel.HiltTestActivity
+import es.ucam.clubpadel.R
+import es.ucam.clubpadel.data.model.RegistroDia
+import es.ucam.clubpadel.data.model.Zona
+import es.ucam.clubpadel.fakes.FakeAuthRepository
+import es.ucam.clubpadel.fakes.FakeClubRepository
+import es.ucam.clubpadel.ui.ClubPadelApp
+import es.ucam.clubpadel.ui.theme.ClubPadelTheme
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import java.io.File
+import java.time.LocalDate
+import javax.inject.Inject
+
+/**
+ * Hace capturas de las pantallas con los datos de los bocetos (Club Los Pinos, 2.480 monedas,
+ * 26 /s y la caja al 75 %), para compararlas con `docs/bocetos` y para el README.
+ *
+ * Sin un proyecto de Firebase real no se puede iniciar sesión, así que la app se monta con los
+ * repositorios falsos. Las imágenes se guardan en la carpeta privada de la app; se sacan con:
+ * `adb exec-out run-as es.ucam.clubpadel cat files/capturas/inicio.png > inicio.png`
+ */
+@HiltAndroidTest
+class CapturasPantallaTest {
+
+    @get:Rule(order = 0)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
+    val composeRule = createAndroidComposeRule<HiltTestActivity>()
+
+    @Inject
+    lateinit var authRepository: FakeAuthRepository
+
+    @Inject
+    lateinit var clubRepository: FakeClubRepository
+
+    private val instrumentacion = InstrumentationRegistry.getInstrumentation()
+    private val contexto = instrumentacion.targetContext
+
+    private fun texto(@StringRes id: Int): String = contexto.getString(id)
+
+    @Before
+    fun prepararClubDeLosBocetos() {
+        hiltRule.inject()
+        authRepository.usuarioActual = "uid-capturas"
+        val ahora = System.currentTimeMillis()
+        clubRepository.club.value = clubRepository.club.value.copy(
+            nombreClub = "Club Los Pinos",
+            dinero = 2_480L,
+            // 5.400 s = 75 % del tope de 2 h: con 26 /s son 140.400 monedas en la caja.
+            ultimaRecogidaMillis = ahora - 5_400_000L,
+            notificacionesActivas = true,
+        )
+        clubRepository.zonas.value = listOf(
+            Zona("pistas", 3), Zona("cafeteria", 2), Zona("tienda", 1), Zona("academia", 2), Zona("recepcion", 1),
+        )
+        val hoy = LocalDate.now()
+        val totales = listOf(60L, 70L, 85L, 44L, 105L, 120L, 160L)
+        clubRepository.historial.value = totales.mapIndexed { indice, valor ->
+            val total = valor * 880L
+            val fecha = hoy.minusDays(6L - indice)
+            fecha to RegistroDia(
+                fecha = fecha,
+                total = total,
+                porZona = mapOf(
+                    "pistas" to total * 58 / 100,
+                    "academia" to total * 23 / 100,
+                    "cafeteria" to total * 15 / 100,
+                    "tienda" to total * 4 / 100,
+                ),
+            )
+        }.toMap()
+    }
+
+    private fun capturar(nombre: String) {
+        composeRule.waitForIdle()
+        Thread.sleep(PAUSA_ANIMACIONES)
+        val imagen: Bitmap = instrumentacion.uiAutomation.takeScreenshot()
+        val carpeta = File(contexto.filesDir, "capturas").apply { mkdirs() }
+        File(carpeta, "$nombre.png").outputStream().use { imagen.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue(File(carpeta, "$nombre.png").exists())
+    }
+
+    @Test
+    fun capturar_las_pantallas_del_juego() {
+        composeRule.setContent {
+            ClubPadelTheme(oscuro = false) { ClubPadelApp() }
+        }
+        capturar("inicio")
+
+        composeRule.onNodeWithText(texto(R.string.nav_estadisticas)).performClick()
+        capturar("estadisticas")
+
+        composeRule.onNodeWithText(texto(R.string.nav_perfil)).performClick()
+        capturar("perfil")
+    }
+
+    private companion object {
+        const val PAUSA_ANIMACIONES = 1_200L
+    }
+}
