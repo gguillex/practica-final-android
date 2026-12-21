@@ -21,9 +21,7 @@ val AzulBarraSuave = Color(0xFFBFD3EA)
 val TextoNocheSuave = Color(0xFF9FB6D0)
 val TextoCabeceraSuave = Color(0xFFC9D8EA)
 
-// Escena del club (HU-15): suelos de las zonas, solares, árboles y bordes, sacados del SVG del boceto.
-val SueloGris = Color(0xFFE3EAF1)
-val SueloCafeteria = Color(0xFFFFF4DA)
+// Escena del club (HU-15): solares, árboles y bordes, sacados del SVG del boceto.
 val SolarRelleno = Color(0xFFEEF3F8)
 val SolarBorde = Color(0xFF8FA6BD)
 val ArbolRelleno = Color(0xFF9CC58A)

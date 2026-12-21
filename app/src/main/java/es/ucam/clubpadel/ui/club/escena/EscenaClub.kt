@@ -46,12 +46,9 @@ import es.ucam.clubpadel.ui.club.efectos.rememberSubidasDeNivel
 import es.ucam.clubpadel.ui.club.nombreDeZona
 import es.ucam.clubpadel.ui.club.zonasDeEjemplo
 import es.ucam.clubpadel.ui.theme.Azul
-import es.ucam.clubpadel.ui.theme.AzulHielo
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 import es.ucam.clubpadel.ui.theme.Hierba
 import es.ucam.clubpadel.ui.theme.Marino
-import es.ucam.clubpadel.ui.theme.SueloCafeteria
-import es.ucam.clubpadel.ui.theme.SueloGris
 
 /** Hueco de una zona en el mundo: posición y tamaño en fracciones del ancho (x, ancho) y del alto (y, alto). */
 data class Hueco(val x: Float, val y: Float, val ancho: Float, val alto: Float)
@@ -230,7 +227,7 @@ private fun ZonaEnEscena(
             if (zona.id == ReglasJuego.PISTAS) {
                 ZonaPistas(zona = zona, unidad = unidad)
             } else {
-                ZonaEdificio(zona = zona, unidad = unidad)
+                ZonaEdificio(zona = zona)
             }
             DestelloMejora(subidas = subidas)
         }
@@ -272,14 +269,11 @@ private fun EtiquetaZona(texto: String, modifier: Modifier = Modifier) {
  * Las pistas: 6 solares en 3 columnas y 2 filas. Los `min(nivel, 6)` primeros tienen pista
  * (imagen `pistas_N`, según el aspecto) y el resto son solares con candado. El primer solar
  * libre lleva una píldora con el nivel en el que se construye ("Nv 4").
+ * Sin panel de fondo: las pistas y los solares quedan directamente sobre el césped.
  */
 @Composable
 private fun ZonaPistas(zona: ZonaUi, unidad: Dp) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(SueloGris, RoundedCornerShape(unidad * 14)),
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         val imagenPista = ImagenesClub.imagenDeZona(zona.id, zona.aspecto)
         repeat(ReglasJuego.PISTAS_MAXIMAS) { indice ->
             val columna = indice % MundoClub.COLUMNAS_PISTAS
@@ -327,25 +321,15 @@ private fun Solar(nivelQueLoAbre: Int, mostrarNivel: Boolean) {
 }
 
 /**
- * El resto de zonas: el suelo claro del boceto y encima la imagen `zona_N`, que llena el hueco
- * (tiene su misma proporción). Las partes transparentes dejan ver el suelo.
+ * El resto de zonas: solo la imagen `zona_N`, que llena el hueco (tiene su misma proporción).
+ * Sin suelo ni esquinas: cada imagen trae su propia base y se ve directamente sobre el césped
+ * del fondo; sus partes transparentes dejan ver la hierba.
  */
 @Composable
-private fun ZonaEdificio(zona: ZonaUi, unidad: Dp) {
-    val (suelo, radio) = when (zona.id) {
-        ReglasJuego.CAFETERIA -> SueloCafeteria to 12
-        ReglasJuego.TIENDA -> AzulHielo to 12
-        else -> SueloGris to 14
-    }
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(suelo, RoundedCornerShape(unidad * radio)),
-    ) {
-        // Bloque 6: fundido de una imagen a otra cuando la zona cambia de aspecto (niveles 5 y 10).
-        CambioConFundido(estado = ImagenesClub.imagenDeZona(zona.id, zona.aspecto), modifier = Modifier.fillMaxSize()) { imagen ->
-            Image(painter = painterResource(imagen), contentDescription = null, modifier = Modifier.fillMaxSize())
-        }
+private fun ZonaEdificio(zona: ZonaUi) {
+    // Bloque 6: fundido de una imagen a otra cuando la zona cambia de aspecto (niveles 5 y 10).
+    CambioConFundido(estado = ImagenesClub.imagenDeZona(zona.id, zona.aspecto), modifier = Modifier.fillMaxSize()) { imagen ->
+        Image(painter = painterResource(imagen), contentDescription = null, modifier = Modifier.fillMaxSize())
     }
 }
 
