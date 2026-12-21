@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import es.ucam.clubpadel.R
+import kotlin.math.ceil
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.ui.club.ZonaUi
 import es.ucam.clubpadel.ui.club.efectos.CambioConFundido
@@ -68,6 +70,12 @@ object MundoClub {
     /** Alto del mundo dividido entre su ancho (19,5 / 9). */
     const val PROPORCION = 19.5f / 9f
 
+    /**
+     * Fracción del alto del mundo hasta la que hay que ver en la pantalla Club: la última zona
+     * (academia) acaba en 0,604 y por debajo solo hay árboles, que se pueden cortar.
+     */
+    const val FIN_ZONAS = 0.66f
+
     /** Columnas y filas de solares de las pistas: 3 × 2 = `ReglasJuego.PISTAS_MAXIMAS`. */
     const val COLUMNAS_PISTAS = 3
 
@@ -102,10 +110,13 @@ object MundoClub {
 /**
  * La escena 2D del club (HU-15): el fondo y las 5 zonas, cada una en su hueco.
  *
- * El mundo no se desplaza ni hace zoom: se escala para que quepa en el espacio disponible.
- * - Con [recortar] a `false` cabe entero (pantalla Club); lo que sobra se rellena de hierba.
- * - Con [recortar] a `true` llena el espacio aunque se corten los bordes (vista previa de Inicio).
- * [desdeY] y [hastaY] eligen qué franja del mundo se quiere ver, en fracciones de su alto.
+ * El mundo no se desplaza ni hace zoom: se escala según el espacio disponible. [desdeY] y
+ * [hastaY] marcan la franja del mundo que tiene que verse, en fracciones de su alto, y la franja
+ * empieza siempre arriba, para que las etiquetas de las zonas de arriba se lean.
+ * - Con [recortar] a `false` (pantalla Club) la franja cabe entera: el mundo ocupa todo el ancho
+ *   si puede y, si sobra alto, se ve más mundo por debajo. Si sobra ancho (tablet en horizontal),
+ *   los lados se rellenan con el fondo en espejo ([FondoALosLados]).
+ * - Con [recortar] a `true` (vista previa de Inicio) la franja llena el espacio aunque se corten bordes.
  *
  * @param onZonaClick `null` para una escena que no se puede tocar (vista previa de Inicio).
  */
@@ -130,14 +141,16 @@ fun EscenaClub(
             minOf(anchoSiCabeAlAncho, anchoSiCabeAlAlto)
         }
         val altoMundo = anchoMundo * MundoClub.PROPORCION
-        // Centrado a lo ancho. A lo alto, la franja [desdeY] empieza arriba: si sobra franja (recortar)
-        // se corta por abajo, para que las etiquetas de las zonas de arriba se lean siempre.
+        // Centrado a lo ancho. A lo alto, la franja [desdeY] empieza arriba; lo que no cabe por
+        // abajo se corta (clipToBounds).
         val origenX = (maxWidth - anchoMundo) / 2
-        val sobranArriba = if (recortar) 0.dp else (maxHeight - anchoMundo * altoVisible) / 2
-        val origenY = sobranArriba - altoMundo * desdeY
+        val origenY = -altoMundo * desdeY
         // Dp que vale una unidad del boceto: el boceto mide 390 de ancho.
         val unidad = anchoMundo / MundoClub.ANCHO_BOCETO
 
+        if (origenX > 0.dp) {
+            FondoALosLados(origenX = origenX, origenY = origenY, anchoMundo = anchoMundo, altoMundo = altoMundo)
+        }
         Box(
             modifier = Modifier
                 // unbounded: el mundo puede ser más grande que el hueco (recortar) sin que Compose lo encoja.
@@ -176,6 +189,28 @@ private fun FondoClub(modifier: Modifier = Modifier) {
         modifier = modifier,
         contentScale = ContentScale.FillBounds,
     )
+}
+
+/**
+ * Relleno de los lados cuando la pantalla es más ancha que el mundo (tablet en horizontal):
+ * copias del fondo a la izquierda y a la derecha, del mismo tamaño y volteadas en espejo
+ * (`scaleX = -1`). El borde de una copia en espejo es igual que el borde que toca, así que el
+ * césped, los árboles y el camino de abajo siguen sin cortes. Solo es fondo: sin zonas.
+ */
+@Composable
+private fun FondoALosLados(origenX: Dp, origenY: Dp, anchoMundo: Dp, altoMundo: Dp) {
+    val copias = ceil(origenX / anchoMundo).toInt()
+    for (i in -copias..copias) {
+        if (i == 0) continue
+        FondoClub(
+            Modifier
+                .wrapContentSize(Alignment.TopStart, unbounded = true)
+                .offset(origenX + anchoMundo * i, origenY)
+                .size(anchoMundo, altoMundo)
+                // Las copias impares van en espejo para que cada unión sea continua.
+                .graphicsLayer { if (i % 2 != 0) scaleX = -1f },
+        )
+    }
 }
 
 /**

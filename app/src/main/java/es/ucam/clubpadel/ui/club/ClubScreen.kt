@@ -51,6 +51,7 @@ import es.ucam.clubpadel.ui.club.efectos.MonedasVolando
 import es.ucam.clubpadel.ui.club.efectos.PalpitoCajaLlena
 import es.ucam.clubpadel.ui.club.efectos.VibracionCorta
 import es.ucam.clubpadel.ui.club.escena.EscenaClub
+import es.ucam.clubpadel.ui.club.escena.MundoClub
 import es.ucam.clubpadel.ui.components.AnimacionRecogida
 import es.ucam.clubpadel.ui.components.BotonLima
 import es.ucam.clubpadel.ui.components.ContenidoSegunEstado
@@ -125,6 +126,8 @@ fun ClubScreen(
         ContenidoSegunEstado(cargando = uiState.cargando, error = uiState.error, onReintentar = onReintentarClick) {
             EscenaClub(
                 zonas = uiState.zonas,
+                // Basta con que se vean las zonas: los árboles de abajo se pueden cortar.
+                hastaY = MundoClub.FIN_ZONAS,
                 zonaSeleccionada = zonaSeleccionada,
                 onZonaClick = onZonaClick,
                 modifier = Modifier
