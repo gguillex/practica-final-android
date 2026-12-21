@@ -138,6 +138,12 @@
         <item>dic</item>
     </string-array>
 
+    <!-- Aviso de caja llena (HU-13) -->
+    <string name="notificacion_canal_nombre">Caja llena</string>
+    <string name="notificacion_canal_descripcion">Avisa cuando la caja del club llega al tope y deja de sumar.</string>
+    <string name="notificacion_caja_llena_titulo">¡La caja de tu club está llena!</string>
+    <string name="notificacion_caja_llena_texto">Entra a recogerla para que vuelva a sumar.</string>
+
     <!-- Pantallas provisionales (TT-07): se borran cuando cada historia ponga su pantalla real -->
     <string name="provisional_descripcion">Pantalla provisional. La pantalla real llega con %1$s.</string>
     <string name="provisional_volver_a_inicio">Volver a Inicio</string>

@@ -4,6 +4,9 @@
     <!-- Firebase necesita acceso a internet para Auth y Firestore. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Aviso de caja llena (HU-13). Desde Android 13 hay que pedirlo al usuario (HU-14). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".ClubPadelApplication"
         android:allowBackup="false"

@@ -16,6 +16,7 @@ navigation = "2.10.2"
 composeBom = "2026.12.00"
 firebaseBom = "35.3.0"
 coroutines = "1.11.0"
+work = "2.12.0"
 
 junit = "4.13.2"
 turbine = "1.2.1"
@@ -54,6 +55,9 @@ androidx-hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifec
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-auth = { module = "com.google.firebase:firebase-auth" }
 firebase-firestore = { module = "com.google.firebase:firebase-firestore" }
+
+# WorkManager: trabajos en segundo plano que sobreviven al cierre de la app (aviso de caja llena, HU-13)
+androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 
 # Corrutinas (play-services aporta await() para las Task de Firebase)
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }

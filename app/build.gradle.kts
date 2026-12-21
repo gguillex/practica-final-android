@@ -67,6 +67,9 @@ dependencies {
     // Navegación
     implementation(libs.androidx.navigation.compose)
 
+    // Aviso de caja llena en segundo plano (HU-13)
+    implementation(libs.androidx.work.runtime)
+
     // Inyección de dependencias con Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
