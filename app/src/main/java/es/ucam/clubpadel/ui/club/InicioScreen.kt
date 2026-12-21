@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.ucam.clubpadel.R
 import es.ucam.clubpadel.data.model.ReglasJuego
+import es.ucam.clubpadel.ui.club.efectos.VibracionCorta
 import es.ucam.clubpadel.ui.components.AnimacionRecogida
 import es.ucam.clubpadel.ui.components.ContenidoSegunEstado
 import es.ucam.clubpadel.ui.components.EfectoErrorEnSnackbar
@@ -127,6 +128,8 @@ fun InicioScreen(
                 ContenidoInicio(uiState, onRecogerClick, onEntrarAlClub, onZonaClick)
             }
         }
+        // Bloque 6: vibración corta al recoger, igual que en el Club.
+        VibracionCorta(disparo = uiState.monedasRecogidas)
         // HU-20: la moneda sube desde la caja, por encima del contenido y sin bloquear los toques.
         AnimacionRecogida(
             monedas = uiState.monedasRecogidas,

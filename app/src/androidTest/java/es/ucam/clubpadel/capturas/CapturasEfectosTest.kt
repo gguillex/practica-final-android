@@ -109,6 +109,19 @@ class CapturasEfectosTest {
         composeRule.mainClock.autoAdvance = true
     }
 
+    @Test
+    fun efectos_al_recoger() {
+        abrirClub()
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onNodeWithText(contexto.getString(R.string.caja_recoger), substring = true).performClick()
+        dejarLlegarElEstado()
+        capturarEn("efecto_recoger_200", 200)
+        capturarEn("efecto_recoger_450", 450, yaAdelantado = 200)
+        capturarEn("efecto_recoger_700", 700, yaAdelantado = 450)
+        capturarEn("efecto_recoger_fin", 2_000, yaAdelantado = 700)
+        composeRule.mainClock.autoAdvance = true
+    }
+
     private companion object {
         const val FOTOGRAMAS_PARA_EL_ESTADO = 4
         const val UN_FOTOGRAMA_REAL = 100L

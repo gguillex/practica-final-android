@@ -23,7 +23,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.ui.club.efectos.rememberEfectosActivos
 import es.ucam.clubpadel.ui.theme.Lima
 import es.ucam.clubpadel.ui.theme.Marino
 
@@ -37,6 +39,9 @@ import es.ucam.clubpadel.ui.theme.Marino
  *   transparencia): solo se redibuja esta capa, no se recompone la pantalla en cada fotograma.
  * - No bloquea la interfaz: no tiene `clickable`, así que los toques pasan a lo que hay debajo.
  * - TalkBack anuncia "Has recogido 140.400 monedas" (`liveRegion`).
+ * - Sin efectos (bloque 6: constante `Efectos.ACTIVOS` o animaciones del sistema apagadas) la
+ *   píldora se queda quieta el mismo tiempo, sin subir ni desvanecerse: la cantidad se sigue
+ *   viendo y TalkBack la sigue anunciando.
  */
 @Composable
 fun AnimacionRecogida(
@@ -45,9 +50,15 @@ fun AnimacionRecogida(
     modifier: Modifier = Modifier,
 ) {
     if (monedas == null) return
+    val efectos = rememberEfectosActivos()
     val progreso = remember(monedas) { Animatable(0f) }
     LaunchedEffect(monedas) {
-        progreso.animateTo(1f, animationSpec = tween(DURACION_MS, easing = FastOutSlowInEasing))
+        if (efectos) {
+            progreso.animateTo(1f, animationSpec = tween(DURACION_MS, easing = FastOutSlowInEasing))
+        } else {
+            // Con la escala de animaciones a 0, Compose acabaría la animación al instante.
+            delay(DURACION_MS.toLong())
+        }
         onTerminada()
     }
     val subida = with(LocalDensity.current) { 90.dp.toPx() }
@@ -55,6 +66,7 @@ fun AnimacionRecogida(
     Row(
         modifier = modifier
             .graphicsLayer {
+                if (!efectos) return@graphicsLayer
                 translationY = -subida * progreso.value
                 // Se ve entera la primera mitad y luego se desvanece.
                 alpha = (2f - 2f * progreso.value).coerceIn(0f, 1f)

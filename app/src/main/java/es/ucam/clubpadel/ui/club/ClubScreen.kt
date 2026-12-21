@@ -33,6 +33,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +46,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.ui.club.efectos.CifraAnimada
+import es.ucam.clubpadel.ui.club.efectos.MonedasVolando
+import es.ucam.clubpadel.ui.club.efectos.VibracionCorta
 import es.ucam.clubpadel.ui.club.escena.EscenaClub
 import es.ucam.clubpadel.ui.components.AnimacionRecogida
 import es.ucam.clubpadel.ui.components.BotonLima
@@ -111,6 +117,9 @@ fun ClubScreen(
     modifier: Modifier = Modifier,
     onAnimacionTerminada: () -> Unit = {},
 ) {
+    // Bloque 6: dónde están el botón Recoger y el contador, para que las monedas vuelen de uno a otro.
+    var posicionRecoger by remember { mutableStateOf(Offset.Unspecified) }
+    var posicionContador by remember { mutableStateOf(Offset.Unspecified) }
     Box(modifier = modifier.fillMaxSize().background(Hierba)) {
         ContenidoSegunEstado(cargando = uiState.cargando, error = uiState.error, onReintentar = onReintentarClick) {
             EscenaClub(
@@ -126,12 +135,22 @@ fun ClubScreen(
             uiState = uiState,
             onVolverAInicio = onVolverAInicio,
             onRecogerClick = onRecogerClick,
+            onPosicionRecoger = { posicionRecoger = it },
+            onPosicionContador = { posicionContador = it },
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                 .padding(horizontal = 16.dp, vertical = 14.dp)
                 .widthIn(max = 560.dp),
         )
+        // Bloque 6: al recoger, las monedas vuelan del botón al contador y el móvil vibra.
+        MonedasVolando(
+            disparo = uiState.monedasRecogidas,
+            desde = posicionRecoger,
+            hasta = posicionContador,
+            modifier = Modifier.fillMaxSize(),
+        )
+        VibracionCorta(disparo = uiState.monedasRecogidas)
         // HU-20: la moneda sube desde el botón Recoger.
         AnimacionRecogida(
             monedas = uiState.monedasRecogidas,
@@ -170,6 +189,8 @@ private fun InterfazFlotante(
     uiState: ClubUiState,
     onVolverAInicio: () -> Unit,
     onRecogerClick: () -> Unit,
+    onPosicionRecoger: (Offset) -> Unit,
+    onPosicionContador: (Offset) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -185,8 +206,9 @@ private fun InterfazFlotante(
             }
             val monedas = stringResource(R.string.caja_cantidad, uiState.dinero.comoMonedas())
             PildoraMarino(modifier = Modifier.clearAndSetSemantics { contentDescription = monedas }) {
-                IconoMoneda()
-                Text(uiState.dinero.comoMonedas(), style = MaterialTheme.typography.headlineSmall)
+                IconoMoneda(Modifier.onGloballyPositioned { onPosicionContador(it.boundsInRoot().center) })
+                // Sube contando al recoger (bloque 6). Mientras carga no anima: el primer valor no cuenta desde 0.
+                CifraAnimada(valor = uiState.dinero, animar = !uiState.cargando, style = MaterialTheme.typography.headlineSmall)
             }
             val ingresos = stringResource(R.string.ingresos_descripcion, uiState.ingresosPorSegundo.comoMonedas())
             PildoraMarino(modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = ingresos }) {
@@ -208,7 +230,9 @@ private fun InterfazFlotante(
                 alto = 44.dp,
                 forma = RoundedCornerShape(22.dp),
                 sombra = true,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .onGloballyPositioned { onPosicionRecoger(it.boundsInRoot().center) },
             )
             ChipVisitantes(visitantes = uiState.visitantes)
         }
