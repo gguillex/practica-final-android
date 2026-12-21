@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitantes: dos personas. Trazos de los bocetos; el color lo pone el tint de Icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M9,4.5a3.5,3.5 0,1 1,0 7a3.5,3.5 0,1 1,0 -7z"
+        android:strokeColor="#FF0F2A44"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M2.5,20c0.8,-4 3.5,-6 6.5,-6s5.7,2 6.5,6"
+        android:strokeColor="#FF0F2A44"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M17,6.5a2.5,2.5 0,1 1,0 5a2.5,2.5 0,1 1,0 -5z"
+        android:strokeColor="#FF0F2A44"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M17.5,14c2.2,0.2 3.4,2 4,5"
+        android:strokeColor="#FF0F2A44"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

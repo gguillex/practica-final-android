@@ -11,7 +11,7 @@ import androidx.navigation.NavHostController
  * Devuelve un ViewModel compartido por todas las pantallas del grafo del juego.
  *
  * `hiltViewModel()` normal crea un ViewModel por pantalla, que desaparece al salir de ella.
- * Aquí se pide a la entrada del `GrafoJuego` en la pila: Inicio, Club, Detalle y Estadísticas
+ * Aquí se pide a la entrada del `GrafoJuego` en la pila: Inicio, Club, Detalle, Estadísticas y Perfil
  * reciben la misma instancia de `ClubViewModel`, que se crea una vez y lee Firestore una vez.
  * Se destruye al salir del grafo, por ejemplo al cerrar sesión.
  *

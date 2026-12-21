@@ -11,6 +11,7 @@ import androidx.navigation.toRoute
 import es.ucam.clubpadel.ui.auth.LoginRoute
 import es.ucam.clubpadel.ui.auth.RegistroRoute
 import es.ucam.clubpadel.ui.club.ClubRoute
+import es.ucam.clubpadel.ui.club.ClubViewModel
 import es.ucam.clubpadel.ui.club.DetalleRoute
 import es.ucam.clubpadel.ui.club.InicioRoute
 import es.ucam.clubpadel.ui.estadisticas.EstadisticasRoute
@@ -26,13 +27,15 @@ import es.ucam.clubpadel.ui.perfil.PerfilRoute
  * pantalla se puede previsualizar y probar sin navegación, y toda la lógica de la pila
  * de navegación está en este archivo.
  *
- * @param destinoInicial grafo por el que se empieza. Con sesión iniciada será `GrafoJuego` (HU-02).
+ * @param destinoInicial grafo por el que se empieza: `GrafoJuego` si Firebase recuerda la sesión (HU-02).
+ * @param anchoVentana clase de ancho de la ventana (HU-17): en Expanded, Inicio enseña lista y detalle a la vez (HU-18).
  */
 @Composable
 fun ClubPadelNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
     destinoInicial: Any = Rutas.GrafoAuth,
+    anchoVentana: AnchoVentana = AnchoVentana.COMPACT,
 ) {
     NavHost(
         navController = navController,
@@ -40,7 +43,7 @@ fun ClubPadelNavHost(
         modifier = modifier,
     ) {
         grafoAuth(navController)
-        grafoJuego(navController)
+        grafoJuego(navController, listaYDetalle = anchoVentana == AnchoVentana.EXPANDED)
     }
 }
 
@@ -61,21 +64,28 @@ private fun NavGraphBuilder.grafoAuth(navController: NavHostController) {
     }
 }
 
-private fun NavGraphBuilder.grafoJuego(navController: NavHostController) {
+private fun NavGraphBuilder.grafoJuego(navController: NavHostController, listaYDetalle: Boolean) {
     navigation<Rutas.GrafoJuego>(startDestination = Rutas.Inicio) {
-        composable<Rutas.Inicio> {
+        composable<Rutas.Inicio> { entrada ->
             InicioRoute(
+                viewModel = entrada.viewModelDelGrafoJuego<ClubViewModel>(navController),
                 onEntrarAlClub = { navController.navigate(Rutas.Club) },
                 onZonaClick = { zonaId -> navController.navigate(Rutas.Detalle(zonaId)) },
+                listaYDetalle = listaYDetalle,
             )
         }
-        composable<Rutas.Club> {
-            ClubRoute(onVolverAInicio = { navController.popBackStack() })
+        composable<Rutas.Club> { entrada ->
+            ClubRoute(
+                viewModel = entrada.viewModelDelGrafoJuego<ClubViewModel>(navController),
+                onVolverAInicio = { navController.popBackStack() },
+                onVerDetalle = { zonaId -> navController.navigate(Rutas.Detalle(zonaId)) },
+            )
         }
         composable<Rutas.Detalle> { entrada ->
             // El parámetro llega dentro de la propia ruta: toRoute() la reconstruye con sus valores.
             val detalle: Rutas.Detalle = entrada.toRoute()
             DetalleRoute(
+                viewModel = entrada.viewModelDelGrafoJuego<ClubViewModel>(navController),
                 zonaId = detalle.zonaId,
                 onVolver = { navController.popBackStack() },
             )
@@ -83,8 +93,11 @@ private fun NavGraphBuilder.grafoJuego(navController: NavHostController) {
         composable<Rutas.Estadisticas> {
             EstadisticasRoute()
         }
-        composable<Rutas.Perfil> {
-            PerfilRoute(onSesionCerrada = { navController.salirDelJuego() })
+        composable<Rutas.Perfil> { entrada ->
+            PerfilRoute(
+                clubViewModel = entrada.viewModelDelGrafoJuego<ClubViewModel>(navController),
+                onSesionCerrada = { navController.salirDelJuego() },
+            )
         }
     }
 }

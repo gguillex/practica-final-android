@@ -25,6 +25,3 @@ Thumbs.db
 
 # Claude Code: ajustes personales de cada uno (los comunes van en .claude/settings.json)
 .claude/settings.local.json
-
-# Firebase: pendiente de la decisión D7 (si google-services.json se sube o no)
-# app/google-services.json
