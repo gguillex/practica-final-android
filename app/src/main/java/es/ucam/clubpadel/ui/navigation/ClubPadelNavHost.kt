@@ -28,12 +28,14 @@ import es.ucam.clubpadel.ui.perfil.PerfilRoute
  * de navegación está en este archivo.
  *
  * @param destinoInicial grafo por el que se empieza: `GrafoJuego` si Firebase recuerda la sesión (HU-02).
+ * @param anchoVentana clase de ancho de la ventana (HU-17): en Expanded, Inicio enseña lista y detalle a la vez (HU-18).
  */
 @Composable
 fun ClubPadelNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
     destinoInicial: Any = Rutas.GrafoAuth,
+    anchoVentana: AnchoVentana = AnchoVentana.COMPACT,
 ) {
     NavHost(
         navController = navController,
