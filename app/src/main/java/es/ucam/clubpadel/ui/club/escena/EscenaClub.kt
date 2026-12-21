@@ -35,6 +35,11 @@ import androidx.compose.ui.unit.sp
 import es.ucam.clubpadel.R
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.ui.club.ZonaUi
+import es.ucam.clubpadel.ui.club.efectos.DestelloMejora
+import es.ucam.clubpadel.ui.club.efectos.NivelFlotante
+import es.ucam.clubpadel.ui.club.efectos.ReboteMejora
+import es.ucam.clubpadel.ui.club.efectos.VibracionCorta
+import es.ucam.clubpadel.ui.club.efectos.rememberSubidasDeNivel
 import es.ucam.clubpadel.ui.club.nombreDeZona
 import es.ucam.clubpadel.ui.club.zonasDeEjemplo
 import es.ucam.clubpadel.ui.theme.Azul
@@ -151,6 +156,8 @@ fun EscenaClub(
                     unidad = unidad,
                     seleccionada = zona.id == zonaSeleccionada,
                     onClick = onZonaClick?.let { alPulsar -> { alPulsar(zona.id) } },
+                    // Los efectos de juego solo en la escena con la que se juega, no en la vista previa.
+                    conEfectos = onZonaClick != null,
                 )
             }
         }
@@ -184,6 +191,7 @@ private fun ZonaEnEscena(
     unidad: Dp,
     seleccionada: Boolean,
     onClick: (() -> Unit)?,
+    conEfectos: Boolean,
 ) {
     val x = anchoMundo * hueco.x
     val y = altoMundo * hueco.y
@@ -207,22 +215,34 @@ private fun ZonaEnEscena(
     } else {
         Modifier.clearAndSetSemantics { }
     }
+    // Bloque 6: cuántas veces ha subido de nivel con la pantalla abierta; dispara los efectos.
+    val subidas = if (conEfectos) rememberSubidasDeNivel(zona.nivel) else 0
     Box(
         modifier = Modifier
             .offset(x, y)
             .size(ancho, alto)
             .then(pulsable),
     ) {
-        if (zona.id == ReglasJuego.PISTAS) {
-            ZonaPistas(zona = zona, unidad = unidad)
-        } else {
-            ZonaEdificio(zona = zona, unidad = unidad)
+        ReboteMejora(subidas = subidas, modifier = Modifier.fillMaxSize()) {
+            if (zona.id == ReglasJuego.PISTAS) {
+                ZonaPistas(zona = zona, unidad = unidad)
+            } else {
+                ZonaEdificio(zona = zona, unidad = unidad)
+            }
+            DestelloMejora(subidas = subidas)
         }
     }
     EtiquetaZona(
         texto = stringResource(R.string.escena_etiqueta_zona, nombre, zona.nivel),
         modifier = Modifier.offset(x + unidad * 8, y - unidad * 10),
     )
+    if (conEfectos) {
+        // Encima de la zona y sin clickable: los toques siguen llegando a la zona.
+        Box(modifier = Modifier.offset(x, y).size(ancho, alto), contentAlignment = Alignment.Center) {
+            NivelFlotante(subidas = subidas, nivel = zona.nivel)
+        }
+        VibracionCorta(disparo = subidas)
+    }
 }
 
 /** Píldora marino con el nombre y el nivel de la zona. */
