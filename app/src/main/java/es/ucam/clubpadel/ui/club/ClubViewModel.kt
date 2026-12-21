@@ -99,7 +99,12 @@ class ClubViewModel @Inject constructor(
             // La caja vuelve a estar vacía: el aviso de caja llena se reprograma desde cero (HU-13).
             if (resultado.isSuccess) programarAvisoConLaCajaVacia(uiState.value.nivelRecepcion)
             operaciones.update {
-                it.copy(recogiendo = false, errorOperacion = resultado.exceptionOrNull()?.let(::mensajeDe))
+                it.copy(
+                    recogiendo = false,
+                    errorOperacion = resultado.exceptionOrNull()?.let(::mensajeDe),
+                    // HU-20: lo cobrado se guarda como efecto puntual para animar la moneda.
+                    monedasRecogidas = resultado.getOrNull()?.takeIf { cobrado -> cobrado > 0 },
+                )
             }
         }
     }
@@ -173,6 +178,11 @@ class ClubViewModel @Inject constructor(
         intentos.update { it + 1 }
     }
 
+    /** La pantalla ya ha terminado la animación de la recogida (HU-20). */
+    fun animacionMostrada() {
+        operaciones.update { it.copy(monedasRecogidas = null) }
+    }
+
     /** La pantalla ya ha enseñado el error de la última operación. */
     fun errorMostrado() {
         operaciones.update { it.copy(errorOperacion = null) }
@@ -207,6 +217,7 @@ class ClubViewModel @Inject constructor(
             recogiendo = operaciones.recogiendo,
             zonaMejorando = operaciones.zonaMejorando,
             errorOperacion = operaciones.errorOperacion,
+            monedasRecogidas = operaciones.monedasRecogidas,
         )
     }
 
@@ -251,6 +262,7 @@ class ClubViewModel @Inject constructor(
         val recogiendo: Boolean = false,
         val zonaMejorando: String? = null,
         @param:StringRes val errorOperacion: Int? = null,
+        val monedasRecogidas: Long? = null,
     )
 
     private companion object {

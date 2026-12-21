@@ -593,4 +593,30 @@ class ClubViewModelTest {
         assertEquals(1, repositorio.llamadasARecoger)
         assertEquals(0L, estado.pendiente)
     }
+
+    // --- HU-20: animación al recoger ---
+
+    @Test
+    fun `al recoger se guarda lo cobrado para la animacion y se borra al terminarla`() = runTest {
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+
+        viewModel.recogerCaja()
+        runCurrent()
+        assertEquals(39_600L, estado.monedasRecogidas)
+
+        viewModel.animacionMostrada()
+        runCurrent()
+        assertNull(estado.monedasRecogidas)
+    }
+
+    @Test
+    fun `si recoger falla no hay animacion`() = runTest {
+        repositorio.errorAlRecoger = ErrorClub.Desconocido()
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+
+        viewModel.recogerCaja()
+        runCurrent()
+
+        assertNull(estado.monedasRecogidas)
+    }
 }

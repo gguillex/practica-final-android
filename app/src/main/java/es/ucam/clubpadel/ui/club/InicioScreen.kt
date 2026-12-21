@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.ucam.clubpadel.R
 import es.ucam.clubpadel.data.model.ReglasJuego
+import es.ucam.clubpadel.ui.components.AnimacionRecogida
 import es.ucam.clubpadel.ui.components.ContenidoSegunEstado
 import es.ucam.clubpadel.ui.components.EfectoErrorEnSnackbar
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
@@ -75,6 +76,7 @@ fun InicioRoute(
         listaYDetalle = listaYDetalle,
         zonaSeleccionada = zonaSeleccionada,
         onMejorarClick = viewModel::mejorarZona,
+        onAnimacionTerminada = viewModel::animacionMostrada,
     )
 }
 
@@ -94,6 +96,7 @@ fun InicioScreen(
     listaYDetalle: Boolean = false,
     zonaSeleccionada: String = ReglasJuego.PISTAS,
     onMejorarClick: (zonaId: String) -> Unit = {},
+    onAnimacionTerminada: () -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         ContenidoSegunEstado(
@@ -124,6 +127,14 @@ fun InicioScreen(
                 ContenidoInicio(uiState, onRecogerClick, onEntrarAlClub, onZonaClick)
             }
         }
+        // HU-20: la moneda sube desde la caja, por encima del contenido y sin bloquear los toques.
+        AnimacionRecogida(
+            monedas = uiState.monedasRecogidas,
+            onTerminada = onAnimacionTerminada,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 300.dp),
+        )
         SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }

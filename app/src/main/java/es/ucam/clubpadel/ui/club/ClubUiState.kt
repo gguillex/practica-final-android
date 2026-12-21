@@ -12,6 +12,7 @@ import androidx.annotation.StringRes
  * @property error error al cargar el club: la pantalla entera muestra el mensaje y "Reintentar".
  * @property errorOperacion error al recoger o mejorar: se muestra un momento y se limpia con
  * `errorMostrado()`, sin tapar la pantalla.
+ * @property monedasRecogidas lo cobrado en la última recogida, mientras se anima la moneda (HU-20).
  * @property zonaMejorando id de la zona que se está mejorando, para desactivar su botón.
  * @property segundosHastaLlenar segundos reales hasta que la caja llegue al tope (0 si ya está llena).
  * @property notificacionesActivas el jugador quiere el aviso de caja llena (HU-13, HU-14).
@@ -34,6 +35,7 @@ data class ClubUiState(
     val recogiendo: Boolean = false,
     val zonaMejorando: String? = null,
     @param:StringRes val errorOperacion: Int? = null,
+    val monedasRecogidas: Long? = null,
 ) {
     /** La caja ha llegado al tope: deja de sumar hasta que se recoja. */
     val cajaLlena: Boolean get() = topeCaja > 0 && pendiente >= topeCaja

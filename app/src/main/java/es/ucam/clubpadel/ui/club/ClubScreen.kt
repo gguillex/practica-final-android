@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.ucam.clubpadel.R
 import es.ucam.clubpadel.ui.club.escena.EscenaClub
+import es.ucam.clubpadel.ui.components.AnimacionRecogida
 import es.ucam.clubpadel.ui.components.BotonLima
 import es.ucam.clubpadel.ui.components.ContenidoSegunEstado
 import es.ucam.clubpadel.ui.components.EfectoErrorEnSnackbar
@@ -89,6 +90,7 @@ fun ClubRoute(
         onVolverAInicio = onVolverAInicio,
         onVerDetalle = onVerDetalle,
         onReintentarClick = viewModel::reintentar,
+        onAnimacionTerminada = viewModel::animacionMostrada,
         modifier = modifier,
     )
 }
@@ -107,6 +109,7 @@ fun ClubScreen(
     onVerDetalle: (zonaId: String) -> Unit,
     onReintentarClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onAnimacionTerminada: () -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize().background(Hierba)) {
         ContenidoSegunEstado(cargando = uiState.cargando, error = uiState.error, onReintentar = onReintentarClick) {
@@ -128,6 +131,15 @@ fun ClubScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                 .padding(horizontal = 16.dp, vertical = 14.dp)
                 .widthIn(max = 560.dp),
+        )
+        // HU-20: la moneda sube desde el botón Recoger.
+        AnimacionRecogida(
+            monedas = uiState.monedasRecogidas,
+            onTerminada = onAnimacionTerminada,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                .padding(top = 130.dp),
         )
         // HU-16: al tocar una zona se abre su panel de mejora.
         val zona = zonaSeleccionada?.let { uiState.zona(it) }
