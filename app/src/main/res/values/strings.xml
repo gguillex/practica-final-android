@@ -14,7 +14,6 @@
     <string name="titulo_inicio">Inicio</string>
     <string name="titulo_club">Tu club</string>
     <string name="titulo_estadisticas">Estadísticas</string>
-    <string name="titulo_perfil">Perfil</string>
 
     <!-- Formularios de cuenta (HU-01, HU-02) -->
     <string name="campo_nombre_club">Nombre del club</string>
