@@ -3,6 +3,7 @@ package es.ucam.clubpadel.capturas
 import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
@@ -102,8 +103,9 @@ class CapturasPantallaTest {
         capturar("inicio")
 
         composeRule.onNodeWithText(texto(R.string.inicio_entrar_al_club)).performClick()
+        composeRule.onNodeWithContentDescription(contexto.getString(R.string.zona_descripcion_accesible, texto(R.string.zona_pistas), 3)).performClick()
         capturar("club")
-        composeRule.onNodeWithText(texto(R.string.zona_pistas) + " · Nv 3").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(texto(R.string.panel_cerrar)).performClick()
         composeRule.onNodeWithText(texto(R.string.club_volver_inicio)).performClick()
 
         composeRule.onNodeWithText(texto(R.string.nav_estadisticas)).performClick()

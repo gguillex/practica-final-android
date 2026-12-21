@@ -163,6 +163,19 @@
     <string name="tiempo_horas">%1$d h</string>
     <string name="tiempo_horas_minutos">%1$d h %2$d min</string>
 
+    <!-- Panel de mejora (HU-16) -->
+    <string name="panel_subtitulo">Nivel %1$d → nivel %2$d</string>
+    <string name="panel_ingresos">Ingresos</string>
+    <string name="ingresos_con_signo">+%1$s /s</string>
+    <string name="panel_pistas_construidas">Pistas construidas</string>
+    <string name="panel_pistas_valor">%1$d de %2$d</string>
+    <string name="panel_tope_caja">Tope de la caja</string>
+    <string name="panel_mejorar_por">Mejorar por %1$s</string>
+    <string name="panel_te_quedaran">Te quedarán %1$s monedas</string>
+    <string name="panel_te_faltan">Te faltan %1$s monedas</string>
+    <string name="panel_ver_detalle">Ver detalle</string>
+    <string name="panel_cerrar">Cerrar panel</string>
+
     <!-- Escena del club (HU-15) -->
     <string name="escena_etiqueta_zona">%1$s · Nv %2$d</string>
     <string name="escena_nivel_corto">Nv %1$d</string>

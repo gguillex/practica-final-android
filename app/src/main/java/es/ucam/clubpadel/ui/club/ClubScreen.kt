@@ -129,7 +129,17 @@ fun ClubScreen(
                 .padding(horizontal = 16.dp, vertical = 14.dp)
                 .widthIn(max = 560.dp),
         )
-        // HU-16: aquí se abrirá el panel de mejora de la zona seleccionada.
+        // HU-16: al tocar una zona se abre su panel de mejora.
+        val zona = zonaSeleccionada?.let { uiState.zona(it) }
+        if (zona != null) {
+            PanelMejora(
+                zona = zona,
+                mejorando = uiState.zonaMejorando == zona.id,
+                onMejorarClick = { onMejorarClick(zona.id) },
+                onVerDetalleClick = { onVerDetalle(zona.id) },
+                onCerrar = onCerrarPanel,
+            )
+        }
         SnackbarHost(
             snackbarHostState,
             modifier = Modifier
