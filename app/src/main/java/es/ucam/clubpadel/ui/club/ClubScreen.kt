@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.ucam.clubpadel.R
 import es.ucam.clubpadel.ui.club.efectos.CifraAnimada
 import es.ucam.clubpadel.ui.club.efectos.MonedasVolando
+import es.ucam.clubpadel.ui.club.efectos.PalpitoCajaLlena
 import es.ucam.clubpadel.ui.club.efectos.VibracionCorta
 import es.ucam.clubpadel.ui.club.escena.EscenaClub
 import es.ucam.clubpadel.ui.components.AnimacionRecogida
@@ -221,19 +222,24 @@ private fun InterfazFlotante(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            BotonLima(
-                texto = stringResource(R.string.caja_recoger_cantidad, uiState.pendiente.comoMonedas()),
-                onClick = onRecogerClick,
-                enabled = uiState.sePuedeRecoger,
-                cargando = uiState.recogiendo,
-                conMoneda = true,
-                alto = 44.dp,
-                forma = RoundedCornerShape(22.dp),
-                sombra = true,
+            // Bloque 6: palpita mientras la caja está llena.
+            PalpitoCajaLlena(
+                llena = uiState.cajaLlena,
                 modifier = Modifier
                     .weight(1f)
                     .onGloballyPositioned { onPosicionRecoger(it.boundsInRoot().center) },
-            )
+            ) {
+                BotonLima(
+                    texto = stringResource(R.string.caja_recoger_cantidad, uiState.pendiente.comoMonedas()),
+                    onClick = onRecogerClick,
+                    enabled = uiState.sePuedeRecoger,
+                    cargando = uiState.recogiendo,
+                    conMoneda = true,
+                    alto = 44.dp,
+                    forma = RoundedCornerShape(22.dp),
+                    sombra = true,
+                )
+            }
             ChipVisitantes(visitantes = uiState.visitantes)
         }
     }

@@ -122,6 +122,32 @@ class CapturasEfectosTest {
         composeRule.mainClock.autoAdvance = true
     }
 
+    @Test
+    fun caja_llena_y_flechas_de_mejora() {
+        // Caja llena (10 h sin recoger) y 1.000 monedas: solo se pueden pagar algunas zonas.
+        clubRepository.club.value = clubRepository.club.value.copy(
+            dinero = 1_000L,
+            ultimaRecogidaMillis = System.currentTimeMillis() - 36_000_000L,
+        )
+        clubRepository.zonas.value = listOf(
+            Zona("pistas", 3), Zona("cafeteria", 2), Zona("tienda", 1), Zona("academia", 2), Zona("recepcion", 1),
+        )
+        composeRule.setContent {
+            ClubPadelTheme(oscuro = false) { ClubPadelApp() }
+        }
+        composeRule.mainClock.autoAdvance = false
+        dejarLlegarElEstado()
+        capturarEn("efecto_llena_inicio", 650)
+        composeRule.mainClock.autoAdvance = true
+        composeRule.onNodeWithText(contexto.getString(R.string.inicio_entrar_al_club)).performClick()
+        composeRule.mainClock.autoAdvance = false
+        dejarLlegarElEstado()
+        // El palpito va y vuelve en 650 ms: en reposo y en lo más grande.
+        capturarEn("efecto_llena_0", 1_300)
+        capturarEn("efecto_llena_650", 1_950, yaAdelantado = 1_300)
+        composeRule.mainClock.autoAdvance = true
+    }
+
     private companion object {
         const val FOTOGRAMAS_PARA_EL_ESTADO = 4
         const val UN_FOTOGRAMA_REAL = 100L

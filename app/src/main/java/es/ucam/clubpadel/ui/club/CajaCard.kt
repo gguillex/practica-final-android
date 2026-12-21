@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.ui.club.efectos.PalpitoCajaLlena
 import es.ucam.clubpadel.ui.components.BarraProgreso
 import es.ucam.clubpadel.ui.components.BotonLima
 import es.ucam.clubpadel.ui.components.IconoMoneda
@@ -62,18 +63,20 @@ fun CajaCard(
             )
         }
         val botonRecoger: @Composable (Modifier) -> Unit = { modificador ->
-            BotonLima(
-                texto = if (botonAlLado) {
-                    stringResource(R.string.caja_recoger)
-                } else {
-                    stringResource(R.string.caja_recoger_cantidad, uiState.pendiente.comoMonedas())
-                },
-                onClick = onRecogerClick,
-                enabled = uiState.sePuedeRecoger,
-                cargando = uiState.recogiendo,
-                conMoneda = !botonAlLado,
-                modifier = modificador,
-            )
+            // Bloque 6: palpita mientras la caja está llena.
+            PalpitoCajaLlena(llena = uiState.cajaLlena, modifier = modificador) {
+                BotonLima(
+                    texto = if (botonAlLado) {
+                        stringResource(R.string.caja_recoger)
+                    } else {
+                        stringResource(R.string.caja_recoger_cantidad, uiState.pendiente.comoMonedas())
+                    },
+                    onClick = onRecogerClick,
+                    enabled = uiState.sePuedeRecoger,
+                    cargando = uiState.recogiendo,
+                    conMoneda = !botonAlLado,
+                )
+            }
         }
         Row(
             modifier = Modifier.padding(top = 2.dp),

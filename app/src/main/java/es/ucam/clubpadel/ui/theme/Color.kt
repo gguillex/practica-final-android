@@ -32,6 +32,9 @@ val ArbolBrillo = Color(0xFFB7D8A5)
 val BordeVistaPrevia = Color(0xFFBCD3AA)
 val AsaPanel = Color(0xFFC5D1DD)
 
+// Efectos de juego (bloque 6): flecha de "esta zona ya se puede pagar".
+val VerdeMejora = Color(0xFF2E9D4E)
+
 // Roles de Material 3 derivados de la paleta (TT-10).
 // Regla: un color "on" (texto o icono) siempre contrasta con el color sobre el que va.
 // Lima y Oro son claros, así que en modo claro se usan como contenedores con texto oscuro

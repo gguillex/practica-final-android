@@ -36,6 +36,8 @@ import es.ucam.clubpadel.R
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.ui.club.ZonaUi
 import es.ucam.clubpadel.ui.club.efectos.DestelloMejora
+import es.ucam.clubpadel.ui.club.efectos.FlechaMejorable
+import es.ucam.clubpadel.ui.club.efectos.TAMANO_FLECHA
 import es.ucam.clubpadel.ui.club.efectos.NivelFlotante
 import es.ucam.clubpadel.ui.club.efectos.ReboteMejora
 import es.ucam.clubpadel.ui.club.efectos.VibracionCorta
@@ -242,6 +244,10 @@ private fun ZonaEnEscena(
             NivelFlotante(subidas = subidas, nivel = zona.nivel)
         }
         VibracionCorta(disparo = subidas)
+        // Flecha verde arriba a la derecha si ya hay dinero para mejorarla.
+        if (zona.sePuedeMejorar) {
+            FlechaMejorable(modifier = Modifier.offset(x + ancho - unidad * 6 - TAMANO_FLECHA, y + unidad * 6))
+        }
     }
 }
 
