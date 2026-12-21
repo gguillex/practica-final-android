@@ -1,16 +1,20 @@
 package es.ucam.clubpadel.fakes
 
 import es.ucam.clubpadel.data.model.Club
+import es.ucam.clubpadel.data.model.RegistroDia
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.data.model.Zona
 import es.ucam.clubpadel.data.repository.ClubRepository
 import es.ucam.clubpadel.data.repository.ErrorClub
 import es.ucam.clubpadel.data.repository.Reloj
+import es.ucam.clubpadel.data.repository.hoy
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 
 /**
  * [ClubRepository] falso para los tests.
@@ -26,6 +30,9 @@ class FakeClubRepository : ClubRepository {
     /** Si no es `null`, observar el club o las zonas falla con este error. */
     var errorAlObservar: ErrorClub? = null
 
+    /** El historial por fecha, como la colección `historial` (HU-11). */
+    val historial = MutableStateFlow<Map<LocalDate, RegistroDia>>(emptyMap())
+
     val clubesCreados = mutableListOf<String>()
     var errorAlCrear: ErrorClub? = null
 
@@ -37,6 +44,11 @@ class FakeClubRepository : ClubRepository {
     override fun observarZonas(): Flow<List<Zona>> = flow {
         errorAlObservar?.let { throw it }
         emitAll(zonas)
+    }
+
+    override fun observarHistorial(desde: LocalDate): Flow<List<RegistroDia>> = flow {
+        errorAlObservar?.let { throw it }
+        emitAll(historial.map { dias -> dias.values.filter { it.fecha >= desde }.sortedBy { it.fecha } })
     }
 
     override suspend fun crearClub(nombreClub: String): Result<Unit> {
@@ -61,10 +73,12 @@ class FakeClubRepository : ClubRepository {
         errorAlRecoger?.let { return Result.failure(it) }
         val ahora = reloj?.ahoraMillis() ?: 0L
         val actual = club.value
-        val cobrado = actual.ultimaRecogidaMillis
-            ?.let { ReglasJuego.pendiente((ahora - it) / 1_000, zonas.value) }
-            ?: 0L
+        val porZona = actual.ultimaRecogidaMillis
+            ?.let { ReglasJuego.pendientePorZona((ahora - it) / 1_000, zonas.value) }
+            .orEmpty()
+        val cobrado = porZona.values.sum()
         club.value = actual.copy(dinero = actual.dinero + cobrado, ultimaRecogidaMillis = ahora)
+        sumarAlHistorial(porZona)
         return Result.success(cobrado)
     }
 
@@ -84,13 +98,23 @@ class FakeClubRepository : ClubRepository {
         }
         val ahora = reloj?.ahoraMillis() ?: 0L
         val caja = actual.ultimaRecogidaMillis
-            ?.let { ReglasJuego.pendiente((ahora - it) / 1_000, zonas.value) }
-            ?: 0L
+            ?.let { ReglasJuego.pendientePorZona((ahora - it) / 1_000, zonas.value) }
+            .orEmpty()
+        sumarAlHistorial(caja)
         club.value = actual.copy(
-            dinero = actual.dinero - ReglasJuego.costeMejora(zonaId, nivel) + caja,
+            dinero = actual.dinero - ReglasJuego.costeMejora(zonaId, nivel) + caja.values.sum(),
             ultimaRecogidaMillis = ahora,
         )
         zonas.value = zonas.value.map { if (it.id == zonaId) it.copy(nivel = nivel + 1) else it }
         return Result.success(Unit)
+    }
+
+    /** Igual que `sumarAlHistorial` de la transacción: suma en el día de hoy, en total y por zona. */
+    private fun sumarAlHistorial(porZona: Map<String, Long>) {
+        val conIngresos = porZona.filterValues { it > 0 }
+        if (conIngresos.isEmpty()) return
+        val hoy = reloj?.hoy() ?: LocalDate.ofEpochDay(0)
+        val anterior = historial.value[hoy] ?: RegistroDia(hoy)
+        historial.value = historial.value + (hoy to anterior.mas(conIngresos))
     }
 }

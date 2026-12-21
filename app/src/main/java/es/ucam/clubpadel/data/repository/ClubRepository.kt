@@ -1,8 +1,10 @@
 package es.ucam.clubpadel.data.repository
 
 import es.ucam.clubpadel.data.model.Club
+import es.ucam.clubpadel.data.model.RegistroDia
 import es.ucam.clubpadel.data.model.Zona
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 
 /**
  * Datos del club del jugador en Firestore.
@@ -31,8 +33,15 @@ interface ClubRepository {
     suspend fun crearClub(nombreClub: String): Result<Unit>
 
     /**
+     * Lo recogido cada día desde [desde] (incluido) hasta hoy, en tiempo real (HU-11, HU-12).
+     * Solo están los días con alguna recogida, ordenados del más antiguo al más reciente.
+     */
+    fun observarHistorial(desde: LocalDate): Flow<List<RegistroDia>>
+
+    /**
      * Recoge la caja (HU-05): suma lo pendiente al dinero y pone `ultimaRecogida` a la hora
-     * del servidor, en una transacción. Devuelve las monedas cobradas.
+     * del servidor, en una transacción. En la misma transacción suma lo cobrado al historial
+     * del día, en total y por zona (HU-11). Devuelve las monedas cobradas.
      */
     suspend fun recogerCaja(): Result<Long>
 

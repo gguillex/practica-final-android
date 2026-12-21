@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
 import es.ucam.clubpadel.data.model.Club
+import es.ucam.clubpadel.data.model.RegistroDia
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.data.model.Zona
 import es.ucam.clubpadel.data.repository.AuthRepository
@@ -16,6 +17,8 @@ import es.ucam.clubpadel.data.repository.RelojDelSistema
 import es.ucam.clubpadel.di.RepositoryModule
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -81,6 +84,10 @@ class FakeClubRepository @Inject constructor() : ClubRepository {
     )
     val zonas = MutableStateFlow(ReglasJuego.zonasIniciales())
     val clubesCreados = mutableListOf<String>()
+    val historial = MutableStateFlow<Map<LocalDate, RegistroDia>>(emptyMap())
+
+    override fun observarHistorial(desde: LocalDate): Flow<List<RegistroDia>> =
+        historial.map { dias -> dias.values.filter { it.fecha >= desde }.sortedBy { it.fecha } }
 
     override fun observarClub(): Flow<Club> = club
 
@@ -94,10 +101,13 @@ class FakeClubRepository @Inject constructor() : ClubRepository {
     override suspend fun recogerCaja(): Result<Long> {
         val ahora = System.currentTimeMillis()
         val actual = club.value
-        val cobrado = actual.ultimaRecogidaMillis
-            ?.let { ReglasJuego.pendiente((ahora - it) / 1_000, zonas.value) }
-            ?: 0L
+        val porZona = actual.ultimaRecogidaMillis
+            ?.let { ReglasJuego.pendientePorZona((ahora - it) / 1_000, zonas.value) }
+            .orEmpty()
+        val cobrado = porZona.values.sum()
         club.value = actual.copy(dinero = actual.dinero + cobrado, ultimaRecogidaMillis = ahora)
+        val hoy = LocalDate.now()
+        historial.value = historial.value + (hoy to (historial.value[hoy] ?: RegistroDia(hoy)).mas(porZona.filterValues { it > 0 }))
         return Result.success(cobrado)
     }
 

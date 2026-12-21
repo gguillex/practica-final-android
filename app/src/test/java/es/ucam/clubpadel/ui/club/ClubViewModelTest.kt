@@ -188,6 +188,24 @@ class ClubViewModelTest {
     }
 
     @Test
+    fun `dos recogidas el mismo dia suman en el historial en total y por zona`() = runTest {
+        // HU-11: una hora de caja (11 monedas/s) y, 10 segundos después, otra recogida
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+        viewModel.recogerCaja()
+        runCurrent()
+        pasanSegundos(10)
+        viewModel.recogerCaja()
+        runCurrent()
+
+        val hoy = repositorio.historial.value.values.single()
+        assertEquals(39_600L + 110L, hoy.total)
+        assertEquals(18_000L + 50L, hoy.porZona[PISTAS])
+        assertEquals(7_200L + 20L, hoy.porZona[CAFETERIA])
+        // Recepción no genera dinero: no aparece en el reparto
+        assertNull(hoy.porZona[RECEPCION])
+    }
+
+    @Test
     fun `tras recoger la caja vuelve a llenarse`() = runTest {
         abrirPantalla(segundosDesdeRecogida = 3_600L)
         viewModel.recogerCaja()
