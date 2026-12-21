@@ -30,7 +30,7 @@ Las capturas salen del emulador en español de España con [`CapturasPantallaTes
 Requisitos: Android Studio reciente, JDK 17 y un emulador o móvil con Android 8.0 (API 26) o superior.
 
 1. Clona el repositorio y ábrelo en Android Studio.
-2. Descarga `google-services.json` del proyecto de Firebase (consola de Firebase → Configuración del proyecto → app `es.ucam.clubpadel`) y cópialo en `app/`. Sin él no compila. En el proyecto de Firebase tienen que estar activados **Authentication** (email y contraseña) y **Cloud Firestore**, con las reglas de [`firestore.rules`](firestore.rules).
+2. `app/google-services.json` ya viene incluido en el repositorio: conecta la app con el proyecto de Firebase del equipo (`club-padel-idle`), así que compila y funciona sin descargar nada. En el proyecto de Firebase tienen que estar activados **Authentication** (email y contraseña) y **Cloud Firestore**, con las reglas de [`firestore.rules`](firestore.rules).
 3. Ejecuta la configuración `app`, o desde la terminal:
 
 ```bash
