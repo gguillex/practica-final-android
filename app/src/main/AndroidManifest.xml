@@ -13,7 +13,7 @@
         android:name=".ClubPadelApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/reglas_extraccion_datos"
-        android:fullBackupContent="false"
+        android:fullBackupContent="@xml/reglas_copia_seguridad"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
