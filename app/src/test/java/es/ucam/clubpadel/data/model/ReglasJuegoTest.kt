@@ -171,6 +171,44 @@ class ReglasJuegoTest {
         assertEquals(16, ReglasJuego.visitantes(nivelPistas = 3, nivelRecepcion = 2))
     }
 
+    // --- Velocidad de la demo (HU-21) ---
+
+    @Test
+    fun `el modo demo esta desactivado en la version normal`() {
+        assertFalse(ReglasJuego.MODO_DEMO)
+        assertEquals(1L, ReglasJuego.factorVelocidad)
+    }
+
+    @Test
+    fun `en modo demo un minuto real da una hora de ingresos`() {
+        val unaHoraNormal = ReglasJuego.pendiente(3_600, zonasIniciales, factor = 1)
+        assertEquals(unaHoraNormal, ReglasJuego.pendiente(60, zonasIniciales, factor = 60))
+    }
+
+    @Test
+    fun `en modo demo la caja tampoco pasa del tope`() {
+        // Tope de 2 h con recepción en nivel 1: con x60 se llena en 120 s reales.
+        val tope = ReglasJuego.topeMonedas(zonasIniciales)
+        assertEquals(tope, ReglasJuego.pendiente(120, zonasIniciales, factor = 60))
+        assertEquals(tope, ReglasJuego.pendiente(10_000, zonasIniciales, factor = 60))
+    }
+
+    @Test
+    fun `la caja vacia tarda el tope en llenarse`() {
+        assertEquals(7_200L, ReglasJuego.segundosHastaLlenar(0, nivelRecepcion = 1, factor = 1))
+        assertEquals(14_400L, ReglasJuego.segundosHastaLlenar(0, nivelRecepcion = 2, factor = 1))
+        assertEquals(120L, ReglasJuego.segundosHastaLlenar(0, nivelRecepcion = 1, factor = 60))
+    }
+
+    @Test
+    fun `el tiempo hasta llenar descuenta lo que ya se ha acumulado`() {
+        assertEquals(1_800L, ReglasJuego.segundosHastaLlenar(5_400, nivelRecepcion = 1, factor = 1))
+        assertEquals(0L, ReglasJuego.segundosHastaLlenar(9_000, nivelRecepcion = 1, factor = 1))
+        assertEquals(1L, ReglasJuego.segundosHastaLlenar(119, nivelRecepcion = 1, factor = 60))
+        // Con factor 7, tras 1028 s reales faltan 4 s de juego: se redondea hacia arriba a 1 s real, no a 0.
+        assertEquals(1L, ReglasJuego.segundosHastaLlenar(1_028, nivelRecepcion = 1, factor = 7))
+    }
+
     @Test
     fun `nivelDe devuelve 0 si la zona no esta en la lista`() {
         assertEquals(1, ReglasJuego.nivelDe(zonasIniciales, PISTAS))

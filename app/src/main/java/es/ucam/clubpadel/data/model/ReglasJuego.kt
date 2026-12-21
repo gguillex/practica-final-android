@@ -36,6 +36,20 @@ object ReglasJuego {
     /** Cada nivel de recepción permite acumular 2 horas de ingresos en la caja. */
     const val SEGUNDOS_DE_TOPE_POR_NIVEL = 7_200L
 
+    /**
+     * Modo demo (HU-21): el tiempo del juego pasa 60 veces más rápido, así que la caja de 2 h se
+     * llena en 2 minutos y en clase se puede enseñar el aviso de caja llena (HU-13).
+     *
+     * Desactivado en la versión normal. Para la demo se pone a `true`, se compila y se instala.
+     */
+    const val MODO_DEMO = false
+
+    /** Segundos de juego que pasan por cada segundo real en modo demo. */
+    const val FACTOR_VELOCIDAD_DEMO = 60L
+
+    /** Segundos de juego por cada segundo real: 60 en modo demo y 1 en la versión normal. */
+    val factorVelocidad: Long = if (MODO_DEMO) FACTOR_VELOCIDAD_DEMO else 1L
+
     // Números de ambientación de la escena (HU-15): se calculan, no se guardan.
     const val PISTAS_MAXIMAS = 6
     const val JUGADORES_POR_PISTA = 4
@@ -95,26 +109,51 @@ object ReglasJuego {
         topeSegundos(nivelDe(zonas, RECEPCION)) * ingresosTotalesPorSegundo(zonas)
 
     /**
-     * Segundos que cuentan para la caja: los transcurridos desde la última recogida, sin pasar del tope.
+     * Segundos de juego que cuentan para la caja: los transcurridos desde la última recogida
+     * multiplicados por el [factor] de velocidad (HU-21), sin pasar del tope.
      *
      * Si el tiempo es negativo (el reloj del móvil va por detrás del servidor), cuenta como 0.
      */
-    fun segundosAcumulados(segundosDesdeRecogida: Long, nivelRecepcion: Int): Long =
-        segundosDesdeRecogida.coerceIn(0L, topeSegundos(nivelRecepcion))
+    fun segundosAcumulados(
+        segundosDesdeRecogida: Long,
+        nivelRecepcion: Int,
+        factor: Long = factorVelocidad,
+    ): Long = (segundosDesdeRecogida * factor).coerceIn(0L, topeSegundos(nivelRecepcion))
 
     /**
      * Lo que ha ganado cada zona desde la última recogida: `min(tiempo, tope) · ingresos de la zona`.
      *
-     * Se usa al recoger para sumar a la vez el total y el reparto por zona del historial.
+     * Se usa al recoger para sumar a la vez el total y el reparto por zona del historial (HU-11).
      */
-    fun pendientePorZona(segundosDesdeRecogida: Long, zonas: List<Zona>): Map<String, Long> {
-        val segundos = segundosAcumulados(segundosDesdeRecogida, nivelDe(zonas, RECEPCION))
+    fun pendientePorZona(
+        segundosDesdeRecogida: Long,
+        zonas: List<Zona>,
+        factor: Long = factorVelocidad,
+    ): Map<String, Long> {
+        val segundos = segundosAcumulados(segundosDesdeRecogida, nivelDe(zonas, RECEPCION), factor)
         return zonas.associate { it.id to segundos * ingresosPorSegundo(it.id, it.nivel) }
     }
 
     /** Dinero pendiente de recoger: `min(ahora − ultimaRecogida, tope) · Σ ingresos de las zonas`. */
-    fun pendiente(segundosDesdeRecogida: Long, zonas: List<Zona>): Long =
-        pendientePorZona(segundosDesdeRecogida, zonas).values.sum()
+    fun pendiente(segundosDesdeRecogida: Long, zonas: List<Zona>, factor: Long = factorVelocidad): Long =
+        pendientePorZona(segundosDesdeRecogida, zonas, factor).values.sum()
+
+    /**
+     * Segundos **reales** que faltan para que la caja llegue al tope, redondeando hacia arriba.
+     * Con la caja ya llena devuelve 0.
+     *
+     * Sirve para programar el aviso de caja llena (HU-13) y para el texto "Se llena en 30 min".
+     */
+    fun segundosHastaLlenar(
+        segundosDesdeRecogida: Long,
+        nivelRecepcion: Int,
+        factor: Long = factorVelocidad,
+    ): Long {
+        val faltanDeJuego = topeSegundos(nivelRecepcion) -
+            segundosAcumulados(segundosDesdeRecogida, nivelRecepcion, factor)
+        // División hacia arriba: con factor 60, faltan 61 s de juego → 2 s reales, no 1.
+        return (faltanDeJuego + factor - 1) / factor
+    }
 
     /** Aspecto con el que se dibuja una zona: 1 (niveles 1 a 4), 2 (5 a 9) o 3 (10 o más). */
     fun aspectoDe(nivel: Int): Int = when {
