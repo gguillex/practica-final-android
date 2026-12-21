@@ -174,7 +174,8 @@ class ClubViewModel @Inject constructor(
             cargando = false,
             nombreClub = club.nombreClub,
             dinero = club.dinero,
-            zonas = zonas.map { it.comoZonaUi(club.dinero) },
+            zonas = zonas.map { it.comoZonaUi(club.dinero, ReglasJuego.ingresosTotalesPorSegundo(zonas)) },
+            horasTope = ReglasJuego.topeSegundos(nivelRecepcion) / SEGUNDOS_POR_HORA,
             ingresosPorSegundo = ReglasJuego.ingresosTotalesPorSegundo(zonas),
             pendiente = ReglasJuego.pendiente(segundosDesdeRecogida, zonas),
             topeCaja = ReglasJuego.topeMonedas(zonas),
@@ -189,7 +190,7 @@ class ClubViewModel @Inject constructor(
         )
     }
 
-    private fun Zona.comoZonaUi(dinero: Long): ZonaUi {
+    private fun Zona.comoZonaUi(dinero: Long, ingresosTotales: Long): ZonaUi {
         val coste = ReglasJuego.costeMejora(id, nivel)
         val esRecepcion = id == ReglasJuego.RECEPCION
         return ZonaUi(
@@ -202,6 +203,16 @@ class ClubViewModel @Inject constructor(
             faltanParaMejorar = (coste - dinero).coerceAtLeast(0L),
             horasDeCaja = if (esRecepcion) ReglasJuego.topeSegundos(nivel) / SEGUNDOS_POR_HORA else 0L,
             horasDeCajaSiguienteNivel = if (esRecepcion) ReglasJuego.topeSegundos(nivel + 1) / SEGUNDOS_POR_HORA else 0L,
+            aspecto = ReglasJuego.aspectoDe(nivel),
+            pistasConstruidas = if (id == ReglasJuego.PISTAS) ReglasJuego.pistasConstruidas(nivel) else 0,
+            pistasSiguienteNivel = if (id == ReglasJuego.PISTAS) ReglasJuego.pistasConstruidas(nivel + 1) else 0,
+            porcentajeIngresos = if (ingresosTotales > 0) {
+                ((ReglasJuego.ingresosPorSegundo(id, nivel) * 100 + ingresosTotales / 2) / ingresosTotales).toInt()
+            } else {
+                0
+            },
+            ingresosTotales = ingresosTotales,
+            dineroTrasMejorar = dinero - coste,
         )
     }
 

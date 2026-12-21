@@ -1,10 +1,12 @@
 package es.ucam.clubpadel.ui
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -52,9 +55,13 @@ fun ClubPadelApp(
     val entradaActual by navController.currentBackStackEntryAsState()
     val destinoActual = entradaActual?.destination
     val mostrarBarra = DestinoPrincipal.entries.any { destinoActual.esDestino(it) }
+    // El Club se dibuja de borde a borde (la hierba llega bajo la barra de estado) y coloca él
+    // mismo su contenido en la zona segura; el resto de pantallas reciben el espacio ya descontado.
+    val esClub = destinoActual?.hasRoute(Rutas.Club::class) == true
 
     Scaffold(
         modifier = modifier,
+        contentWindowInsets = if (esClub) WindowInsets(0.dp) else ScaffoldDefaults.contentWindowInsets,
         bottomBar = {
             if (mostrarBarra) {
                 BarraNavegacion(

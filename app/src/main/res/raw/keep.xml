@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Las imágenes de la escena (HU-15) se cargan por su nombre en ImagenesClub.kt, no con R.drawable.
+    Con tools:keep el lint y el reductor de recursos saben que se usan aunque no aparezcan en el código.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/fondo_club,@drawable/pistas_*,@drawable/cafeteria_*,@drawable/tienda_*,@drawable/academia_*,@drawable/recepcion_*" />

@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icono de la zona "pistas" (HU-07): dibujo propio con trazos. El color lo pone el tinte de Icon. -->
+<!-- Pistas: una pista vista desde arriba. Trazos de los bocetos; el color lo pone el tint de Icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M6,3h12v18h-12z M6,12h12 M6,7.5h12 M6,16.5h12 M12,7.5v9"
-        android:strokeWidth="2"
-        android:strokeColor="#FF000000"
+        android:pathData="M4.5,5h15a1.5,1.5 0,0 1,1.5 1.5v11a1.5,1.5 0,0 1,-1.5 1.5h-15a1.5,1.5 0,0 1,-1.5 -1.5v-11a1.5,1.5 0,0 1,1.5 -1.5z"
+        android:strokeColor="#FF0F2A44"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M12,5v14M7,5v14M17,5v14M7,12h10"
+        android:strokeColor="#FF0F2A44"
+        android:strokeWidth="1.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

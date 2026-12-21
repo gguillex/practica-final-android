@@ -21,6 +21,17 @@ val AzulBarraSuave = Color(0xFFBFD3EA)
 val TextoNocheSuave = Color(0xFF9FB6D0)
 val TextoCabeceraSuave = Color(0xFFC9D8EA)
 
+// Escena del club (HU-15): suelos de las zonas, solares, árboles y bordes, sacados del SVG del boceto.
+val SueloGris = Color(0xFFE3EAF1)
+val SueloCafeteria = Color(0xFFFFF4DA)
+val SolarRelleno = Color(0xFFEEF3F8)
+val SolarBorde = Color(0xFF8FA6BD)
+val ArbolRelleno = Color(0xFF9CC58A)
+val ArbolBorde = Color(0xFF5E8F4B)
+val ArbolBrillo = Color(0xFFB7D8A5)
+val BordeVistaPrevia = Color(0xFFBCD3AA)
+val AsaPanel = Color(0xFFC5D1DD)
+
 // Roles de Material 3 derivados de la paleta (TT-10).
 // Regla: un color "on" (texto o icono) siempre contrasta con el color sobre el que va.
 // Lima y Oro son claros, así que en modo claro se usan como contenedores con texto oscuro

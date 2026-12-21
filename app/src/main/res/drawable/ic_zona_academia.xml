@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icono de la zona "academia" (HU-07): dibujo propio con trazos. El color lo pone el tinte de Icon. -->
+<!-- Academia: un birrete. Trazos de los bocetos; el color lo pone el tint de Icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M3,4h18v11h-18z M12,15v3 M8,21l4,-3l4,3 M7,8h6 M7,11h9"
-        android:strokeWidth="2"
-        android:strokeColor="#FF000000"
+        android:pathData="M2,9l10,-5 10,5 -10,5L2,9z"
+        android:strokeColor="#FF0F2A44"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M6,11.5V16c0,1.5 3,3 6,3s6,-1.5 6,-3v-4.5"
+        android:strokeColor="#FF0F2A44"
+        android:strokeWidth="1.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

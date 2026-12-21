@@ -71,8 +71,12 @@ private fun NavGraphBuilder.grafoJuego(navController: NavHostController) {
                 onZonaClick = { zonaId -> navController.navigate(Rutas.Detalle(zonaId)) },
             )
         }
-        composable<Rutas.Club> {
-            ClubRoute(onVolverAInicio = { navController.popBackStack() })
+        composable<Rutas.Club> { entrada ->
+            ClubRoute(
+                viewModel = entrada.viewModelDelGrafoJuego<ClubViewModel>(navController),
+                onVolverAInicio = { navController.popBackStack() },
+                onVerDetalle = { zonaId -> navController.navigate(Rutas.Detalle(zonaId)) },
+            )
         }
         composable<Rutas.Detalle> { entrada ->
             // El parámetro llega dentro de la propia ruta: toRoute() la reconstruye con sus valores.

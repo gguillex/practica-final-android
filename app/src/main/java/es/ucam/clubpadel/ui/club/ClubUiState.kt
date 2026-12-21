@@ -27,6 +27,7 @@ data class ClubUiState(
     val topeCaja: Long = 0L,
     val segundosHastaLlenar: Long = 0L,
     val nivelRecepcion: Int = 0,
+    val horasTope: Long = 0L,
     val notificacionesActivas: Boolean = false,
     val jugadoresEnPista: Int = 0,
     val visitantes: Int = 0,
@@ -53,6 +54,10 @@ data class ClubUiState(
  * @property faltanParaMejorar monedas que faltan para pagar la mejora (0 si ya hay saldo).
  * @property horasDeCaja horas de ingresos que caben en la caja con este nivel. Solo tiene
  * sentido en la recepción, que no genera dinero sino tope; en el resto es 0.
+ * @property aspecto 1, 2 o 3: con qué imagen se dibuja en la escena (HU-15).
+ * @property pistasConstruidas pistas dibujadas ahora y [pistasSiguienteNivel] tras mejorar (solo pistas).
+ * @property porcentajeIngresos lo que aporta a los ingresos del club, de 0 a 100 (Detalle).
+ * @property dineroTrasMejorar monedas que quedarían después de pagar la mejora ("Te quedarán…").
  */
 data class ZonaUi(
     val id: String,
@@ -64,4 +69,10 @@ data class ZonaUi(
     val faltanParaMejorar: Long = 0L,
     val horasDeCaja: Long = 0L,
     val horasDeCajaSiguienteNivel: Long = 0L,
+    val aspecto: Int = 1,
+    val pistasConstruidas: Int = 0,
+    val pistasSiguienteNivel: Int = 0,
+    val porcentajeIngresos: Int = 0,
+    val ingresosTotales: Long = 0L,
+    val dineroTrasMejorar: Long = 0L,
 )
