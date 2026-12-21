@@ -8,6 +8,7 @@ import es.ucam.clubpadel.data.model.ReglasJuego.RECEPCION
 import es.ucam.clubpadel.data.repository.ErrorClub
 import es.ucam.clubpadel.fakes.FakeClubRepository
 import es.ucam.clubpadel.fakes.MainDispatcherRule
+import es.ucam.clubpadel.fakes.ProgramadorAvisosFalso
 import es.ucam.clubpadel.fakes.RelojFalso
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -38,6 +39,8 @@ class ClubViewModelTest {
 
     private val repositorio = FakeClubRepository()
 
+    private val avisos = ProgramadorAvisosFalso()
+
     private lateinit var viewModel: ClubViewModel
 
     private val estado get() = viewModel.uiState.value
@@ -52,7 +55,7 @@ class ClubViewModelTest {
         repositorio.club.value = repositorio.club.value.copy(
             ultimaRecogidaMillis = RelojFalso.INICIO - segundosDesdeRecogida * 1_000,
         )
-        viewModel = ClubViewModel(repositorio, reloj)
+        viewModel = ClubViewModel(repositorio, reloj, avisos)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         runCurrent()
     }
@@ -66,7 +69,7 @@ class ClubViewModelTest {
 
     @Test
     fun `antes de suscribirse el estado es cargando`() {
-        viewModel = ClubViewModel(repositorio, RelojFalso(mainDispatcherRule.dispatcher.scheduler))
+        viewModel = ClubViewModel(repositorio, RelojFalso(mainDispatcherRule.dispatcher.scheduler), avisos)
         assertTrue(estado.cargando)
     }
 
@@ -427,5 +430,79 @@ class ClubViewModelTest {
 
         assertEquals(12, estado.jugadoresEnPista)
         assertEquals(16, estado.visitantes)
+    }
+
+    // --- HU-13: aviso de caja llena ---
+
+    private fun activarNotificaciones() {
+        repositorio.club.value = repositorio.club.value.copy(notificacionesActivas = true)
+    }
+
+    @Test
+    fun `con las notificaciones activas recoger programa el aviso para cuando se llene`() = runTest {
+        activarNotificaciones()
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+
+        viewModel.recogerCaja()
+        runCurrent()
+
+        // Caja vacía y recepción en nivel 1: se llena en 2 h
+        assertEquals(7_200L, avisos.avisoPendiente)
+    }
+
+    @Test
+    fun `dos recogidas dejan un unico aviso, el de la ultima`() = runTest {
+        activarNotificaciones()
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+        viewModel.recogerCaja()
+        runCurrent()
+        pasanSegundos(60)
+        viewModel.recogerCaja()
+        runCurrent()
+
+        assertEquals(2, avisos.vecesProgramado)
+        assertEquals(7_200L, avisos.avisoPendiente)
+    }
+
+    @Test
+    fun `sin notificaciones activas no se programa ningun aviso`() = runTest {
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+
+        viewModel.recogerCaja()
+        runCurrent()
+
+        assertNull(avisos.avisoPendiente)
+    }
+
+    @Test
+    fun `mejorar la recepcion programa el aviso con el tope nuevo`() = runTest {
+        activarNotificaciones()
+        repositorio.club.value = repositorio.club.value.copy(dinero = 1_000L)
+        abrirPantalla()
+
+        viewModel.mejorarZona(RECEPCION)
+        runCurrent()
+
+        // Recepción en nivel 2: 4 h de caja
+        assertEquals(14_400L, avisos.avisoPendiente)
+    }
+
+    @Test
+    fun `si recoger falla no se programa el aviso`() = runTest {
+        activarNotificaciones()
+        repositorio.errorAlRecoger = ErrorClub.SinConexion()
+        abrirPantalla(segundosDesdeRecogida = 3_600L)
+
+        viewModel.recogerCaja()
+        runCurrent()
+
+        assertNull(avisos.avisoPendiente)
+    }
+
+    @Test
+    fun `el estado sabe cuanto falta para que se llene la caja`() = runTest {
+        abrirPantalla(segundosDesdeRecogida = 5_400L)
+
+        assertEquals(1_800L, estado.segundosHastaLlenar)
     }
 }

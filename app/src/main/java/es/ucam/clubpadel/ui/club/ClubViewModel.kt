@@ -9,6 +9,7 @@ import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.data.model.Zona
 import es.ucam.clubpadel.data.repository.ClubRepository
 import es.ucam.clubpadel.data.repository.Reloj
+import es.ucam.clubpadel.notifications.ProgramadorAvisos
 import es.ucam.clubpadel.ui.components.mensajeDeErrorClub
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -45,6 +46,7 @@ import javax.inject.Inject
 class ClubViewModel @Inject constructor(
     private val clubRepository: ClubRepository,
     private val reloj: Reloj,
+    private val programadorAvisos: ProgramadorAvisos,
 ) : ViewModel() {
 
     /** Cada vez que cambia, se vuelve a empezar a observar Firestore (botón Reintentar). */
@@ -83,6 +85,8 @@ class ClubViewModel @Inject constructor(
         operaciones.update { it.copy(recogiendo = true, errorOperacion = null) }
         viewModelScope.launch {
             val resultado = clubRepository.recogerCaja()
+            // La caja vuelve a estar vacía: el aviso de caja llena se reprograma desde cero (HU-13).
+            if (resultado.isSuccess) programarAvisoConLaCajaVacia(uiState.value.nivelRecepcion)
             operaciones.update {
                 it.copy(recogiendo = false, errorOperacion = resultado.exceptionOrNull()?.let(::mensajeDe))
             }
@@ -101,10 +105,25 @@ class ClubViewModel @Inject constructor(
         operaciones.update { it.copy(zonaMejorando = zonaId, errorOperacion = null) }
         viewModelScope.launch {
             val resultado = clubRepository.mejorarZona(zonaId)
+            if (resultado.isSuccess) {
+                // Mejorar también recoge la caja. Si se ha mejorado la recepción, el tope ya es mayor.
+                val nivelRecepcion = zona.nivel.takeIf { zonaId == ReglasJuego.RECEPCION }?.plus(1)
+                programarAvisoConLaCajaVacia(nivelRecepcion ?: uiState.value.nivelRecepcion)
+            }
             operaciones.update {
                 it.copy(zonaMejorando = null, errorOperacion = resultado.exceptionOrNull()?.let(::mensajeDe))
             }
         }
+    }
+
+    /**
+     * Programa el aviso de caja llena (HU-13) para cuando se llene una caja que se acaba de vaciar,
+     * solo si el jugador tiene las notificaciones activadas. Con el modo demo (HU-21) el tiempo
+     * ya viene dividido entre 60. El programador sustituye el aviso anterior: siempre hay uno solo.
+     */
+    private fun programarAvisoConLaCajaVacia(nivelRecepcion: Int) {
+        if (!uiState.value.notificacionesActivas) return
+        programadorAvisos.programarCajaLlena(ReglasJuego.segundosHastaLlenar(0L, nivelRecepcion))
     }
 
     /** Vuelve a cargar el club después de un error. */
@@ -137,6 +156,9 @@ class ClubViewModel @Inject constructor(
             ingresosPorSegundo = ReglasJuego.ingresosTotalesPorSegundo(zonas),
             pendiente = ReglasJuego.pendiente(segundosDesdeRecogida, zonas),
             topeCaja = ReglasJuego.topeMonedas(zonas),
+            segundosHastaLlenar = ReglasJuego.segundosHastaLlenar(segundosDesdeRecogida, nivelRecepcion),
+            nivelRecepcion = nivelRecepcion,
+            notificacionesActivas = club.notificacionesActivas,
             jugadoresEnPista = ReglasJuego.jugadoresEnPista(nivelPistas),
             visitantes = ReglasJuego.visitantes(nivelPistas, nivelRecepcion),
             recogiendo = operaciones.recogiendo,

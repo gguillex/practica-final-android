@@ -13,6 +13,8 @@ import androidx.annotation.StringRes
  * @property errorOperacion error al recoger o mejorar: se muestra un momento y se limpia con
  * `errorMostrado()`, sin tapar la pantalla.
  * @property zonaMejorando id de la zona que se está mejorando, para desactivar su botón.
+ * @property segundosHastaLlenar segundos reales hasta que la caja llegue al tope (0 si ya está llena).
+ * @property notificacionesActivas el jugador quiere el aviso de caja llena (HU-13, HU-14).
  */
 data class ClubUiState(
     val cargando: Boolean = true,
@@ -23,6 +25,9 @@ data class ClubUiState(
     val ingresosPorSegundo: Long = 0L,
     val pendiente: Long = 0L,
     val topeCaja: Long = 0L,
+    val segundosHastaLlenar: Long = 0L,
+    val nivelRecepcion: Int = 0,
+    val notificacionesActivas: Boolean = false,
     val jugadoresEnPista: Int = 0,
     val visitantes: Int = 0,
     val recogiendo: Boolean = false,
