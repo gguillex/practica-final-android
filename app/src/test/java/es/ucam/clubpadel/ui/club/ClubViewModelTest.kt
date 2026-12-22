@@ -701,6 +701,47 @@ class ClubViewModelTest {
         assertEquals(0, repositorio.llamadasACambiarEscudo)
     }
 
+    // --- Ranking (HU-23) ---
+
+    @Test
+    fun `recoger suma lo cobrado al total del ranking`() = runTest {
+        abrirPantalla(segundosDesdeRecogida = 10)
+        viewModel.recogerCaja()
+        runCurrent()
+        pasanSegundos(5)
+        viewModel.recogerCaja()
+        runCurrent()
+
+        // 15 segundos a 11 monedas por segundo, sin las 100 iniciales: no se han ganado recogiendo.
+        assertEquals(165L, totalEnElRanking())
+        assertEquals(265L, estado.dinero)
+    }
+
+    @Test
+    fun `mejorar suma la caja al ranking y no resta lo gastado`() = runTest {
+        repositorio.club.value = repositorio.club.value.copy(dinero = 1_000L)
+        abrirPantalla(segundosDesdeRecogida = 10)
+
+        viewModel.mejorarZona(PISTAS)
+        runCurrent()
+
+        assertEquals(1_000L - 230L + 110L, estado.dinero)
+        assertEquals(110L, totalEnElRanking())
+    }
+
+    @Test
+    fun `mejorar con la caja vacia no mete el club en el ranking`() = runTest {
+        abrirPantalla(segundosDesdeRecogida = 0)
+
+        viewModel.mejorarZona(CAFETERIA)
+        runCurrent()
+
+        assertEquals(8L, estado.dinero)
+        assertNull(totalEnElRanking())
+    }
+
+    private fun totalEnElRanking(): Long? = repositorio.ranking.value[FakeClubRepository.MI_UID]?.totalGanado
+
     private companion object {
         /** Cualquier secuencia de bytes: al ViewModel le da igual que sea una foto de verdad. */
         val FOTO = byteArrayOf(1, 2, 3)

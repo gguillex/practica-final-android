@@ -1,6 +1,7 @@
 package es.ucam.clubpadel.data.repository
 
 import es.ucam.clubpadel.data.model.Club
+import es.ucam.clubpadel.data.model.PuestoRanking
 import es.ucam.clubpadel.data.model.RegistroDia
 import es.ucam.clubpadel.data.model.Zona
 import kotlinx.coroutines.flow.Flow
@@ -41,7 +42,8 @@ interface ClubRepository {
     /**
      * Recoge la caja (HU-05): suma lo pendiente al dinero y pone `ultimaRecogida` a la hora
      * del servidor, en una transacción. En la misma transacción suma lo cobrado al historial
-     * del día, en total y por zona (HU-11). Devuelve las monedas cobradas.
+     * del día, en total y por zona (HU-11), y al total ganado del ranking (HU-23). Devuelve las
+     * monedas cobradas.
      */
     suspend fun recogerCaja(): Result<Long>
 
@@ -51,6 +53,13 @@ interface ClubRepository {
      * Sin saldo suficiente falla con [ErrorClub.SaldoInsuficiente] y no cambia nada.
      */
     suspend fun mejorarZona(zonaId: String): Result<Unit>
+
+    /**
+     * Los [limite] clubes que más han ganado, de mayor a menor, en tiempo real (HU-23). Un club
+     * aparece tras su primera recogida. Sin conexión y sin nada guardado falla con
+     * [ErrorClub.SinConexion].
+     */
+    fun observarRanking(limite: Int): Flow<List<PuestoRanking>>
 
     /** Guarda si el jugador quiere el aviso de caja llena (HU-14), en `notificacionesActivas`. */
     suspend fun cambiarNotificaciones(activas: Boolean): Result<Unit>

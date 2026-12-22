@@ -8,6 +8,8 @@ AN-05 · Modelo de Cloud Firestore y fórmulas del juego, revisadas con la hoja 
 users/{uid}
 ├── zonas/{zonaId}             pistas, cafeteria, tienda, academia, recepcion
 └── historial/{yyyy-MM-dd}     un documento por día con recogidas
+
+ranking/{uid}                  la fila de cada club en el ranking global
 ```
 
 | Documento | Campo | Tipo | Notas |
@@ -20,10 +22,14 @@ users/{uid}
 | `zonas/{zonaId}` | `nivel` | Long | Empieza en 1 |
 | `historial/{fecha}` | `total` | Long | Monedas recogidas ese día |
 | | `porZona` | Map<String, Long> | Lo mismo, repartido por zona |
+| `ranking/{uid}` | `nombreClub` | String | Copia del nombre del club (HU-23) |
+| | `totalGanado` | Long | Todo lo cobrado, sin restar lo gastado |
 
 - **Solo se guarda lo que cambia.** Los ingresos, los costes y el tope se calculan con `ReglasJuego` a partir del nivel, así que la misma cifra nunca está en dos sitios.
 - **La caja no se guarda:** es el tiempo desde `ultimaRecogida` por los ingresos. Por eso gana dinero con la app cerrada sin tener nada en marcha.
 - **El escudo va dentro del documento** y no en Firebase Storage, que exige el plan de pago. Ocupa unos 10 o 20 KB y el máximo de un documento es 1 MiB. A cambio, se descarga con cada lectura del club.
+- **El ranking va en su propia colección** porque las reglas dan permiso a documentos enteros, no a campos: si los demás leyeran `users/{uid}`, verían también el dinero y el escudo. El precio es repetir el nombre del club.
+- **`totalGanado` no es el saldo:** así mejorar no hace bajar puestos. Empieza a contar con la primera recogida tras publicar el ranking; lo cobrado antes no se suma.
 - El id de cada día es su fecha: dos recogidas del mismo día suman en el mismo documento, y ordenado como texto queda ordenado por fecha.
 - Los nombres de campos y colecciones están una sola vez en `EsquemaFirestore`.
 
@@ -32,15 +38,20 @@ users/{uid}
 | Operación | Cómo se escribe |
 | --- | --- |
 | Crear el club | `WriteBatch`: el usuario y sus 5 zonas, todo o nada |
-| Recoger | Transacción: suma la caja a `dinero`, pone `ultimaRecogida` y suma al historial |
-| Mejorar | Transacción: comprueba el saldo con el dinero del servidor, cobra la caja, descuenta el coste, sube el nivel y suma al historial |
+| Recoger | Transacción: suma la caja a `dinero`, pone `ultimaRecogida` y suma al historial y al ranking |
+| Mejorar | Transacción: comprueba el saldo con el dinero del servidor, cobra la caja, descuenta el coste, sube el nivel y suma lo cobrado al historial y al ranking |
 | Notificaciones y escudo | `update` de un campo; quitar el escudo borra el campo con `FieldValue.delete()` |
 
-Recoger y mejorar son transacciones para no cobrar dos veces ni gastar dinero que no hay: si otro móvil cambia el club entretanto, Firestore repite la operación con los datos nuevos. El historial se suma con `FieldValue.increment` y `SetOptions.merge()`.
+Recoger y mejorar son transacciones para no cobrar dos veces ni gastar dinero que no hay: si otro móvil cambia el club entretanto, Firestore repite la operación con los datos nuevos. El historial y el ranking se suman con `FieldValue.increment` y `SetOptions.merge()`.
 
 ## Reglas de seguridad
 
-Todo está denegado salvo lo que permite [`firestore.rules`](../firestore.rules): cada usuario solo lee y escribe `users/{suUid}` y lo que cuelga de él.
+Todo está denegado salvo lo que permite [`firestore.rules`](../firestore.rules):
+
+- `users/{uid}` y lo que cuelga de él: solo lo lee y lo escribe su dueño.
+- `ranking/{uid}`: lo lee cualquiera con sesión. Cada uno escribe solo su fila, con exactamente esos dos campos y sus tipos (`totalGanado` entero y no negativo), y nadie puede borrarla.
+
+Punto débil: las reglas no comprueban que lo cobrado sea verdad, así que un cliente modificado podría ponerse un total falso. Evitarlo exige calcular en el servidor (Cloud Functions).
 
 ## Fórmulas (`ReglasJuego`)
 

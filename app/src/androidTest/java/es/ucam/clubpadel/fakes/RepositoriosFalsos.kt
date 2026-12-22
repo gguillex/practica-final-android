@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
 import es.ucam.clubpadel.data.model.Club
+import es.ucam.clubpadel.data.model.PuestoRanking
 import es.ucam.clubpadel.data.model.RegistroDia
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.data.model.Zona
@@ -115,6 +116,7 @@ class FakeClubRepository @Inject constructor() : ClubRepository {
         club.value = actual.copy(dinero = actual.dinero + cobrado, ultimaRecogidaMillis = ahora)
         val hoy = LocalDate.now()
         historial.value = historial.value + (hoy to (historial.value[hoy] ?: RegistroDia(hoy)).mas(porZona.filterValues { it > 0 }))
+        sumarAlRanking(cobrado)
         return Result.success(cobrado)
     }
 
@@ -137,6 +139,23 @@ class FakeClubRepository @Inject constructor() : ClubRepository {
     override suspend fun cambiarEscudo(jpeg: ByteArray?): Result<Unit> {
         club.value = club.value.copy(escudo = jpeg)
         return Result.success(Unit)
+    }
+
+    /** El total ganado por club, como la colección `ranking` (HU-23). El propio es [MI_UID]. */
+    val ranking = MutableStateFlow<Map<String, PuestoRanking>>(emptyMap())
+
+    override fun observarRanking(limite: Int): Flow<List<PuestoRanking>> =
+        ranking.map { clubes -> clubes.values.sortedByDescending { it.totalGanado }.take(limite) }
+
+    /** Igual que `sumarAlRanking` de la transacción: suma lo cobrado y nunca resta lo gastado. */
+    private fun sumarAlRanking(cobrado: Long) {
+        if (cobrado <= 0) return
+        val anterior = ranking.value[MI_UID]?.totalGanado ?: 0L
+        ranking.value += MI_UID to PuestoRanking(MI_UID, club.value.nombreClub, anterior + cobrado, esPropio = true)
+    }
+
+    companion object {
+        const val MI_UID = "mi-uid"
     }
 }
 
