@@ -12,7 +12,7 @@ AN-03 · Pantallas, navegación y adaptación a cada tamaño de pantalla.
 | Club | `Rutas.Club` | Ver la escena 2D a pantalla completa y mejorar tocando un edificio |
 | Detalle | `Rutas.Detalle(zonaId)` | Ver los números de una zona y mejorarla |
 | Estadísticas | `Rutas.Estadisticas` | Ver los ingresos de los últimos 7 días |
-| Perfil | `Rutas.Perfil` | Activar el aviso de caja llena y cerrar sesión |
+| Perfil | `Rutas.Perfil` | Poner el escudo del club con la cámara, activar el aviso de caja llena y cerrar sesión |
 
 ## Navegación
 
@@ -61,6 +61,15 @@ El ancho se mide con `BoxWithConstraints` (`AnchoVentana`), así que cambia al g
 - Material 3 con la paleta del juego: marino, azul, lima y oro, en modo claro y oscuro. `ThemeTest` comprueba el contraste.
 - Barlow para el texto y Barlow Condensed para títulos y cifras.
 - Tarjetas con borde fino y esquinas de 20 dp, y botones lima para las acciones del juego.
+
+## Permisos
+
+Los dos se piden al usar la función que los necesita, nunca al abrir la app, y con los dos denegados se puede jugar igual.
+
+| Permiso | Cuándo se pide | Si se deniega |
+| --- | --- | --- |
+| `POST_NOTIFICATIONS` (Android 13+) | Al activar el aviso en el Perfil | El interruptor queda desactivado, con una explicación y "Abrir ajustes" |
+| `CAMERA` | Al pulsar "Hacer foto" en el Perfil | Un mensaje lo explica; si Android ya no vuelve a preguntar, ofrece "Abrir ajustes" |
 
 ## Estados y accesibilidad
 

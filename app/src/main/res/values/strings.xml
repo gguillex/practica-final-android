@@ -41,6 +41,18 @@
     <string name="perfil_permiso_denegado">Has denegado el permiso, así que no podemos avisarte. Para activarlo, abre los ajustes de notificaciones de la app y permítelas.</string>
     <string name="perfil_abrir_ajustes">Abrir ajustes</string>
 
+    <!-- Escudo del club (HU-22) -->
+    <string name="escudo_titulo">Escudo del club</string>
+    <string name="escudo_explicacion">Hazle una foto a lo que quieras y será el escudo de tu club.</string>
+    <string name="escudo_descripcion">Escudo del club</string>
+    <string name="escudo_hacer_foto">Hacer foto</string>
+    <string name="escudo_cambiar_foto">Cambiar foto</string>
+    <string name="escudo_quitar">Quitar</string>
+    <string name="escudo_permiso_denegado">Sin el permiso de la cámara no se puede hacer la foto. Pulsa el botón si quieres volver a intentarlo.</string>
+    <string name="escudo_permiso_bloqueado">El permiso de la cámara está denegado. Para hacer la foto, actívalo en los ajustes de la app.</string>
+    <string name="escudo_foto_cancelada">No se ha hecho ninguna foto. El escudo sigue como estaba.</string>
+    <string name="escudo_sin_camara">No hay ninguna app de cámara en este dispositivo.</string>
+
     <!-- Errores de cuenta y sesión (HU-01, HU-02) -->
     <string name="error_campos_vacios">Rellena todos los campos.</string>
     <string name="error_nombre_club_largo">El nombre del club puede tener como mucho 30 caracteres.</string>

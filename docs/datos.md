@@ -16,12 +16,14 @@ users/{uid}
 | | `dinero` | Long | Monedas enteras; empieza en 100 |
 | | `ultimaRecogida` | Timestamp | Hora del servidor (D6): de aquí sale lo que hay en la caja |
 | | `notificacionesActivas` | Boolean | Aviso de caja llena |
+| | `escudo` | Blob | Opcional. Foto del escudo: JPEG de 256 × 256 px (HU-22) |
 | `zonas/{zonaId}` | `nivel` | Long | Empieza en 1 |
 | `historial/{fecha}` | `total` | Long | Monedas recogidas ese día |
 | | `porZona` | Map<String, Long> | Lo mismo, repartido por zona |
 
 - **Solo se guarda lo que cambia.** Los ingresos, los costes y el tope se calculan con `ReglasJuego` a partir del nivel, así que la misma cifra nunca está en dos sitios.
 - **La caja no se guarda:** es el tiempo desde `ultimaRecogida` por los ingresos. Por eso gana dinero con la app cerrada sin tener nada en marcha.
+- **El escudo va dentro del documento** y no en Firebase Storage, que exige el plan de pago. Ocupa unos 10 o 20 KB y el máximo de un documento es 1 MiB. A cambio, se descarga con cada lectura del club.
 - El id de cada día es su fecha: dos recogidas del mismo día suman en el mismo documento, y ordenado como texto queda ordenado por fecha.
 - Los nombres de campos y colecciones están una sola vez en `EsquemaFirestore`.
 
@@ -32,7 +34,7 @@ users/{uid}
 | Crear el club | `WriteBatch`: el usuario y sus 5 zonas, todo o nada |
 | Recoger | Transacción: suma la caja a `dinero`, pone `ultimaRecogida` y suma al historial |
 | Mejorar | Transacción: comprueba el saldo con el dinero del servidor, cobra la caja, descuenta el coste, sube el nivel y suma al historial |
-| Notificaciones | `update` de un campo |
+| Notificaciones y escudo | `update` de un campo; quitar el escudo borra el campo con `FieldValue.delete()` |
 
 Recoger y mejorar son transacciones para no cobrar dos veces ni gastar dinero que no hay: si otro móvil cambia el club entretanto, Firestore repite la operación con los datos nuevos. El historial se suma con `FieldValue.increment` y `SetOptions.merge()`.
 

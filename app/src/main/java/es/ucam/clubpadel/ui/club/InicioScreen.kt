@@ -171,6 +171,7 @@ fun ContenidoInicio(
             dinero = uiState.dinero,
             ingresosPorSegundo = uiState.ingresosPorSegundo,
             oscura = cabeceraOscura,
+            escudo = uiState.escudo,
         )
         CajaCard(
             uiState = uiState,

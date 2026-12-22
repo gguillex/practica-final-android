@@ -62,7 +62,7 @@ Los estados que salen de un `Flow` usan `stateIn(WhileSubscribed(5_000))`: con l
 | Interfaz | Implementación | Para qué |
 | --- | --- | --- |
 | `AuthRepository` | `FirebaseAuthRepository` | Registro, sesión y cierre de sesión |
-| `ClubRepository` | `FirestoreClubRepository` | Club, zonas, historial, recoger y mejorar |
+| `ClubRepository` | `FirestoreClubRepository` | Club, zonas, historial, recoger, mejorar y escudo |
 | `ConexionRepository` | `AndroidConexionRepository` | Si hay red |
 | `Reloj` | `RelojDelSistema` | La hora actual |
 | `ProgramadorAvisos` | `WorkManagerProgramadorAvisos` | Programar y cancelar el aviso de caja llena |

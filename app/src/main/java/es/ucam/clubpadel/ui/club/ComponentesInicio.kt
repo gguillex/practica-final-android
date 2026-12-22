@@ -47,8 +47,10 @@ import es.ucam.clubpadel.R
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.ui.club.escena.EscenaClub
 import es.ucam.clubpadel.ui.components.IconoMoneda
+import es.ucam.clubpadel.ui.components.ImagenEscudo
 import es.ucam.clubpadel.ui.components.comoMonedas
 import es.ucam.clubpadel.ui.components.conMiles
+import es.ucam.clubpadel.ui.components.rememberImagenEscudo
 import es.ucam.clubpadel.ui.theme.AzulHielo
 import es.ucam.clubpadel.ui.theme.BordeVistaPrevia
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
@@ -73,6 +75,7 @@ fun Modifier.solaparArriba(cantidad: Dp): Modifier = layout { medible, restricci
  *
  * @param oscura marino con esquinas inferiores redondeadas (móvil, boceto 03) o clara con
  * tarjetas blancas (tablet, boceto 08).
+ * @param escudo foto del escudo en JPEG (HU-22). Sin escudo, la cabecera queda como en el boceto.
  */
 @Composable
 fun CabeceraInicio(
@@ -82,7 +85,9 @@ fun CabeceraInicio(
     ingresosPorSegundo: Long,
     modifier: Modifier = Modifier,
     oscura: Boolean = true,
+    escudo: ByteArray? = null,
 ) {
+    val imagenEscudo = rememberImagenEscudo(escudo)
     val fondo = if (oscura) {
         Modifier.background(Marino, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
     } else {
@@ -96,6 +101,7 @@ fun CabeceraInicio(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (imagenEscudo != null) ImagenEscudo(imagen = imagenEscudo, tamano = 44.dp)
             Column(modifier = Modifier.weight(1f)) {
                 if (oscura) {
                     Text(stringResource(R.string.inicio_tu_club), style = MaterialTheme.typography.bodySmall, color = TextoNocheSuave)
