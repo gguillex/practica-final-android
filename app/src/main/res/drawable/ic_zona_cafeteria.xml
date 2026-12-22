@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cafetería: una taza. Trazos de los bocetos; el color lo pone el tint de Icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M5,9h11v5a4,4 0,0 1,-4 4H9a4,4 0,0 1,-4 -4V9z"
+        android:strokeColor="#FF0F2A44"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M16,10h1.5a2.5,2.5 0,0 1,0 5H16"
+        android:strokeColor="#FF0F2A44"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8,3v2M12,3v2"
+        android:strokeColor="#FF0F2A44"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

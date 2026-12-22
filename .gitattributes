@@ -1,0 +1,9 @@
+# Finales de línea coherentes entre Linux, macOS y Windows
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.webp binary
+*.pdf binary

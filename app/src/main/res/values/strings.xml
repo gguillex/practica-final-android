@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tools:locale: los textos están en español, para que el corrector del lint no los revise como inglés. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
+    <string name="app_name">Club de Pádel Idle</string>
+
+    <!-- Barra de navegación -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_estadisticas">Estadísticas</string>
+    <string name="nav_perfil">Perfil</string>
+
+    <!-- Títulos de las pantallas -->
+    <string name="titulo_login">Iniciar sesión</string>
+    <string name="titulo_registro">Crear cuenta</string>
+    <string name="titulo_estadisticas">Estadísticas</string>
+
+    <!-- Formularios de cuenta (HU-01, HU-02) -->
+    <string name="campo_nombre_club">Nombre del club</string>
+    <string name="campo_email">Email</string>
+    <string name="campo_contrasena">Contraseña</string>
+    <string name="contrasena_mostrar">Mostrar</string>
+    <string name="contrasena_ocultar">Ocultar</string>
+    <string name="cargando">Cargando</string>
+    <string name="reintentar">Reintentar</string>
+
+    <!-- Registro (HU-01) -->
+    <string name="registro_subtitulo">Ponle nombre a tu club: empezarás con 100 monedas y las 5 zonas en nivel 1.</string>
+    <string name="registro_boton">Crear mi club</string>
+    <string name="registro_ir_a_login">Ya tengo cuenta: iniciar sesión</string>
+
+    <!-- Login (HU-02) -->
+    <string name="login_subtitulo">Entra para recoger la caja de tu club.</string>
+    <string name="login_boton">Entrar</string>
+    <string name="login_ir_a_registro">No tengo cuenta: crear mi club</string>
+
+    <!-- Perfil (HU-03, HU-10) -->
+    <string name="perfil_cerrar_sesion">Cerrar sesión</string>
+    <string name="perfil_titulo">Perfil y ajustes</string>
+    <string name="perfil_notificaciones">Notificaciones</string>
+    <string name="perfil_notificaciones_descripcion">Avisarme cuando la caja esté llena</string>
+    <string name="perfil_permiso_explicacion">Android te pedirá permiso la primera vez que lo actives.</string>
+    <string name="perfil_permiso_denegado">Has denegado el permiso, así que no podemos avisarte. Para activarlo, abre los ajustes de notificaciones de la app y permítelas.</string>
+    <string name="perfil_abrir_ajustes">Abrir ajustes</string>
+
+    <!-- Errores de cuenta y sesión (HU-01, HU-02) -->
+    <string name="error_campos_vacios">Rellena todos los campos.</string>
+    <string name="error_nombre_club_largo">El nombre del club puede tener como mucho 30 caracteres.</string>
+    <string name="error_email_no_valido">El email no tiene un formato válido.</string>
+    <string name="error_contrasena_corta">La contraseña debe tener al menos 6 caracteres.</string>
+    <string name="error_email_repetido">Ya hay una cuenta con este email. Inicia sesión.</string>
+    <string name="error_credenciales">El email o la contraseña no son correctos.</string>
+    <string name="error_demasiados_intentos">Demasiados intentos. Espera un momento y vuelve a probar.</string>
+    <string name="error_crear_club">No se ha podido crear el club. Vuelve a intentarlo.</string>
+    <string name="error_sin_conexion">No hay conexión a internet. Comprueba la red y vuelve a intentarlo.</string>
+    <string name="error_desconocido">Algo ha fallado. Vuelve a intentarlo.</string>
+
+    <!-- Errores del club (TT-12, HU-04 a HU-06) -->
+    <string name="error_club_no_encontrado">No se encuentra tu club. Cierra sesión y vuelve a registrarte.</string>
+    <string name="error_sin_sesion">Tu sesión ha caducado. Vuelve a iniciar sesión.</string>
+    <string name="error_saldo_insuficiente">No tienes dinero suficiente para esta mejora.</string>
+    <string name="error_zona_no_encontrada">Esta zona no existe en tu club.</string>
+
+    <!-- Caja (HU-04, HU-05) -->
+    <string name="caja_cantidad">%1$s monedas</string>
+    <string name="caja_recoger">Recoger</string>
+    <string name="caja_descripcion_barra">Caja: %1$s de %2$s monedas</string>
+
+    <!-- Inicio (HU-07) -->
+    <string name="inicio_tus_zonas">Tus zonas</string>
+    <string name="inicio_entrar_al_club">Entrar al club</string>
+
+    <!-- Zonas (HU-07, HU-08) -->
+    <string name="zona_pistas">Pistas</string>
+    <string name="zona_cafeteria">Cafetería</string>
+    <string name="zona_tienda">Tienda</string>
+    <string name="zona_academia">Academia</string>
+    <string name="zona_recepcion">Recepción</string>
+    <string name="zona_desconocida">Zona desconocida</string>
+    <string name="zona_pistas_descripcion">Alquiler por hora</string>
+    <string name="zona_cafeteria_descripcion">Bebidas y tapas</string>
+    <string name="zona_tienda_descripcion">Palas, pelotas y ropa</string>
+    <string name="zona_academia_descripcion">Clases con entrenador</string>
+    <string name="zona_recepcion_descripcion">Cada nivel guarda 2 h más de caja</string>
+    <string name="zona_nivel">Nivel %1$d</string>
+    <string name="zona_descripcion_accesible">%1$s, nivel %2$d</string>
+
+    <!-- Detalle de una zona (HU-08) -->
+    <string name="detalle_volver">Volver</string>
+    <string name="detalle_ingresos_actuales">Ingresos actuales</string>
+    <string name="detalle_con_mejora">Con la mejora (nivel %1$d)</string>
+    <string name="detalle_tope_caja">Tope de la caja</string>
+    <string name="detalle_coste">Coste de la mejora</string>
+    <string name="detalle_tu_saldo">Tu saldo</string>
+    <string name="monedas_por_segundo">+%1$s monedas/s</string>
+    <string name="detalle_aporta">Aporta el %1$d %% de tus ingresos</string>
+    <string name="detalle_aporta_valor">%1$s de %2$s /s</string>
+    <string name="detalle_nombre_nivel">%1$s · Nivel %2$d</string>
+    <string name="inicio_zona_seleccionada">Zona seleccionada</string>
+
+    <!-- Estadísticas (HU-12) -->
+    <string name="estadisticas_grafico_titulo">Ingresos de los últimos 7 días</string>
+    <string name="estadisticas_grafico_subtitulo">Monedas recogidas cada día</string>
+    <string name="estadisticas_descripcion_grafico">Gráfico de ingresos de los últimos 7 días: %1$s</string>
+    <string name="estadisticas_por_zona">Ingresos por zona</string>
+    <string name="estadisticas_porcentaje">%1$d %%</string>
+    <string name="estadisticas_cada_dia">Lo ganado cada día</string>
+    <string name="estadisticas_hoy">Hoy</string>
+    <string name="estadisticas_ayer">Ayer</string>
+    <string name="estadisticas_fecha">%1$s, %2$d %3$s</string>
+    <string name="estadisticas_ganado">+%1$s</string>
+    <string name="estadisticas_sin_ingresos">Aún no has recogido la caja esta semana.</string>
+    <string-array name="dias_semana_cortos">
+        <item>Lun</item>
+        <item>Mar</item>
+        <item>Mié</item>
+        <item>Jue</item>
+        <item>Vie</item>
+        <item>Sáb</item>
+        <item>Dom</item>
+    </string-array>
+    <string-array name="meses_cortos">
+        <item>ene</item>
+        <item>feb</item>
+        <item>mar</item>
+        <item>abr</item>
+        <item>may</item>
+        <item>jun</item>
+        <item>jul</item>
+        <item>ago</item>
+        <item>sep</item>
+        <item>oct</item>
+        <item>nov</item>
+        <item>dic</item>
+    </string-array>
+
+    <!-- Animación al recoger (HU-20) -->
+    <string name="recogida_cantidad">+%1$s</string>
+    <string name="recogida_anuncio">Has recogido %1$s monedas</string>
+
+    <!-- Sin conexión (HU-19) -->
+    <string name="sin_conexion_aviso">Sin conexión. Ves tu club guardado, pero para recoger y mejorar hace falta internet.</string>
+
+    <!-- Aviso de caja llena (HU-13) -->
+    <string name="notificacion_canal_nombre">Caja llena</string>
+    <string name="notificacion_canal_descripcion">Avisa cuando la caja del club llega al tope y deja de sumar.</string>
+    <string name="notificacion_caja_llena_titulo">¡La caja de tu club está llena!</string>
+    <string name="notificacion_caja_llena_texto">Entra a recogerla para que vuelva a sumar.</string>
+
+    <!-- Inicio con el diseño de los bocetos (HU-07, HU-15) -->
+    <string name="inicio_tu_club">Tu club</string>
+    <string name="inicio_monedas">Monedas</string>
+    <string name="inicio_ingresos_titulo">Ingresos</string>
+    <string name="inicio_desliza">Desliza para ver más</string>
+    <string name="zona_resumen">Nv %1$d · +%2$s /s</string>
+    <string name="zona_resumen_recepcion">Nv %1$d · tope %2$s h</string>
+    <string name="caja_pendiente">Caja pendiente</string>
+    <string name="caja_llena_corto">¡Caja llena!</string>
+    <string name="caja_se_llena_en">Se llena en %1$s</string>
+    <string name="caja_porcentaje_tope">%1$d %% del tope de %2$s h</string>
+    <string name="tiempo_minutos">%1$d min</string>
+    <string name="tiempo_horas">%1$s h</string>
+    <string name="tiempo_horas_minutos">%1$s h %2$d min</string>
+
+    <!-- Panel de mejora (HU-16) -->
+    <string name="panel_subtitulo">Nivel %1$d → nivel %2$d</string>
+    <string name="panel_ingresos">Ingresos</string>
+    <string name="ingresos_con_signo">+%1$s /s</string>
+    <string name="panel_pistas_construidas">Pistas construidas</string>
+    <string name="panel_pistas_valor">%1$d de %2$d</string>
+    <string name="panel_tope_caja">Tope de la caja</string>
+    <string name="panel_mejorar_por">Mejorar por %1$s</string>
+    <string name="panel_te_quedaran">Te quedarán %1$s monedas</string>
+    <string name="panel_te_faltan">Te faltan %1$s monedas</string>
+    <string name="panel_ver_detalle">Ver detalle</string>
+    <string name="panel_cerrar">Cerrar panel</string>
+
+    <!-- Escena del club (HU-15) -->
+    <string name="escena_etiqueta_zona">%1$s · Nv %2$d</string>
+    <string name="escena_nivel_corto">Nv %1$d</string>
+    <string name="club_volver_inicio">Inicio</string>
+    <string name="club_volver_descripcion">Volver a Inicio</string>
+    <string name="ingresos_por_segundo">%1$s /s</string>
+    <string name="ingresos_descripcion">Ingresos: %1$s monedas por segundo</string>
+    <string name="caja_recoger_cantidad">Recoger %1$s</string>
+    <plurals name="visitantes">
+        <item quantity="one">%1$s visitante</item>
+        <item quantity="many">%1$s visitantes</item>
+        <item quantity="other">%1$s visitantes</item>
+    </plurals>
+    <plurals name="jugadores_en_pista">
+        <item quantity="one">%1$s jugador en pista</item>
+        <item quantity="many">%1$s jugadores en pista</item>
+        <item quantity="other">%1$s jugadores en pista</item>
+    </plurals>
+
+</resources>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "159310723181",
+    "project_id": "club-padel-idle",
+    "storage_bucket": "club-padel-idle.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:159310723181:android:69a9da0ab395340269e764",
+        "android_client_info": {
+          "package_name": "es.ucam.clubpadel"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZUL6qYWrzDTHDO3mGLOrhvmyZKBCd0k0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
