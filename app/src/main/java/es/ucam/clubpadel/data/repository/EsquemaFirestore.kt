@@ -4,7 +4,7 @@ package es.ucam.clubpadel.data.repository
  * Nombres de colecciones y campos de Firestore, escritos una sola vez.
  *
  * ```
- * users/{uid}                          nombreClub, dinero, ultimaRecogida, notificacionesActivas
+ * users/{uid}                          nombreClub, dinero, ultimaRecogida, notificacionesActivas, escudo
  * users/{uid}/zonas/{zonaId}           nivel
  * users/{uid}/historial/{yyyy-MM-dd}   total, porZona
  * ```
@@ -21,6 +21,7 @@ internal object EsquemaFirestore {
     const val DINERO = "dinero"
     const val ULTIMA_RECOGIDA = "ultimaRecogida"
     const val NOTIFICACIONES_ACTIVAS = "notificacionesActivas"
+    const val ESCUDO = "escudo"
 
     const val NIVEL = "nivel"
 

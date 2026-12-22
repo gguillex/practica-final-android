@@ -133,6 +133,11 @@ class FakeClubRepository @Inject constructor() : ClubRepository {
         club.value = club.value.copy(notificacionesActivas = activas)
         return Result.success(Unit)
     }
+
+    override suspend fun cambiarEscudo(jpeg: ByteArray?): Result<Unit> {
+        club.value = club.value.copy(escudo = jpeg)
+        return Result.success(Unit)
+    }
 }
 
 /** [ConexionRepository] que los tests ponen con o sin conexión cambiando [conectado]. */

@@ -117,6 +117,19 @@ class FakeClubRepository : ClubRepository {
         return Result.success(Unit)
     }
 
+    var errorAlCambiarEscudo: ErrorClub? = null
+    var demoraAlCambiarEscudo = 0L
+    var llamadasACambiarEscudo = 0
+        private set
+
+    override suspend fun cambiarEscudo(jpeg: ByteArray?): Result<Unit> {
+        llamadasACambiarEscudo++
+        delay(demoraAlCambiarEscudo)
+        errorAlCambiarEscudo?.let { return Result.failure(it) }
+        club.value = club.value.copy(escudo = jpeg)
+        return Result.success(Unit)
+    }
+
     /** Igual que `sumarAlHistorial` de la transacción: suma en el día de hoy, en total y por zona. */
     private fun sumarAlHistorial(porZona: Map<String, Long>) {
         val conIngresos = porZona.filterValues { it > 0 }

@@ -1,6 +1,7 @@
 package es.ucam.clubpadel.data.repository
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldPath
@@ -202,6 +203,18 @@ class FirestoreClubRepository @Inject constructor(
         documentoDelUsuario().update(EsquemaFirestore.NOTIFICACIONES_ACTIVAS, activas).await()
     }
 
+    /**
+     * Guarda el escudo (HU-22) como un `Blob` (bytes) dentro del propio documento del club.
+     *
+     * Lo normal para una foto sería Firebase Storage, pero exige el plan de pago. A 256 px y en
+     * JPEG ocupa unos 10 o 20 KB, muy por debajo del máximo de 1 MiB de un documento.
+     * `FieldValue.delete()` borra el campo: el club queda igual que uno que nunca tuvo escudo.
+     */
+    override suspend fun cambiarEscudo(jpeg: ByteArray?): Result<Unit> = conErroresDeClub {
+        val valor = jpeg?.let { Blob.fromBytes(it) } ?: FieldValue.delete()
+        documentoDelUsuario().update(EsquemaFirestore.ESCUDO, valor).await()
+    }
+
     /** El club tal y como se ha leído dentro de una transacción. */
     private data class ClubLeido(
         val dinero: Long,
@@ -262,6 +275,8 @@ private fun DocumentSnapshot.aClub(): Club = Club(
         DocumentSnapshot.ServerTimestampBehavior.ESTIMATE,
     )?.toDate()?.time,
     notificacionesActivas = getBoolean(EsquemaFirestore.NOTIFICACIONES_ACTIVAS) ?: false,
+    // Los clubes creados antes de HU-22 no tienen el campo: getBlob devuelve null.
+    escudo = getBlob(EsquemaFirestore.ESCUDO)?.toBytes(),
 )
 
 /** Convierte un documento de `historial` en un [RegistroDia]. Un id que no es una fecha se ignora. */

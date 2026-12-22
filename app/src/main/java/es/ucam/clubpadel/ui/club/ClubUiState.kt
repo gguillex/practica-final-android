@@ -16,6 +16,8 @@ import androidx.annotation.StringRes
  * @property zonaMejorando id de la zona que se está mejorando, para desactivar su botón.
  * @property segundosHastaLlenar segundos reales hasta que la caja llegue al tope (0 si ya está llena).
  * @property notificacionesActivas el jugador quiere el aviso de caja llena (HU-13, HU-14).
+ * @property escudo foto del escudo en JPEG (HU-22), o `null` si el club no tiene.
+ * @property guardandoEscudo se está guardando o quitando el escudo: sus botones se desactivan.
  */
 data class ClubUiState(
     val cargando: Boolean = true,
@@ -30,6 +32,8 @@ data class ClubUiState(
     val nivelRecepcion: Int = 0,
     val horasTope: Long = 0L,
     val notificacionesActivas: Boolean = false,
+    val escudo: ByteArray? = null,
+    val guardandoEscudo: Boolean = false,
     val jugadoresEnPista: Int = 0,
     val visitantes: Int = 0,
     val recogiendo: Boolean = false,

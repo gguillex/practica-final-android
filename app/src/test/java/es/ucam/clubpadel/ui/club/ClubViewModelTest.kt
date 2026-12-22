@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -618,5 +619,90 @@ class ClubViewModelTest {
         runCurrent()
 
         assertNull(estado.monedasRecogidas)
+    }
+
+    // --- Escudo del club (HU-22) ---
+
+    @Test
+    fun `un club sin escudo se carga igual que siempre`() = runTest {
+        abrirPantalla()
+
+        assertFalse(estado.cargando)
+        assertNull(estado.escudo)
+        assertFalse(estado.guardandoEscudo)
+    }
+
+    @Test
+    fun `cambiar el escudo guarda la foto y la muestra`() = runTest {
+        abrirPantalla()
+
+        viewModel.cambiarEscudo(FOTO)
+        runCurrent()
+
+        assertArrayEquals(FOTO, repositorio.club.value.escudo)
+        assertArrayEquals(FOTO, estado.escudo)
+        assertNull(estado.errorOperacion)
+    }
+
+    @Test
+    fun `quitar el escudo lo borra del club`() = runTest {
+        repositorio.club.value = repositorio.club.value.copy(escudo = FOTO)
+        abrirPantalla()
+
+        viewModel.quitarEscudo()
+        runCurrent()
+
+        assertNull(repositorio.club.value.escudo)
+        assertNull(estado.escudo)
+    }
+
+    @Test
+    fun `mientras se guarda el escudo no se guarda otro`() = runTest {
+        // Dado un repositorio que tarda en responder
+        repositorio.demoraAlCambiarEscudo = 2_000L
+        abrirPantalla()
+
+        // Cuando se pulsa dos veces seguidas
+        viewModel.cambiarEscudo(FOTO)
+        viewModel.quitarEscudo()
+        runCurrent()
+
+        // Entonces solo cuenta la primera
+        assertTrue(estado.guardandoEscudo)
+        pasanSegundos(3)
+        assertFalse(estado.guardandoEscudo)
+        assertEquals(1, repositorio.llamadasACambiarEscudo)
+        assertArrayEquals(FOTO, estado.escudo)
+    }
+
+    @Test
+    fun `si no se puede guardar el escudo se avisa y sigue el anterior`() = runTest {
+        repositorio.club.value = repositorio.club.value.copy(escudo = FOTO)
+        repositorio.errorAlCambiarEscudo = ErrorClub.Desconocido()
+        abrirPantalla()
+
+        viewModel.quitarEscudo()
+        runCurrent()
+
+        assertEquals(R.string.error_desconocido, estado.errorOperacion)
+        assertFalse(estado.guardandoEscudo)
+        assertArrayEquals(FOTO, estado.escudo)
+    }
+
+    @Test
+    fun `sin conexion cambiar el escudo avisa y no llama al repositorio`() = runTest {
+        conexion.conectado.value = false
+        abrirPantalla()
+
+        viewModel.cambiarEscudo(FOTO)
+        runCurrent()
+
+        assertEquals(R.string.error_sin_conexion, estado.errorOperacion)
+        assertEquals(0, repositorio.llamadasACambiarEscudo)
+    }
+
+    private companion object {
+        /** Cualquier secuencia de bytes: al ViewModel le da igual que sea una foto de verdad. */
+        val FOTO = byteArrayOf(1, 2, 3)
     }
 }

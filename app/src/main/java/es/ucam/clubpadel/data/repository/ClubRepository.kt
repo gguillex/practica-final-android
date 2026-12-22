@@ -54,6 +54,9 @@ interface ClubRepository {
 
     /** Guarda si el jugador quiere el aviso de caja llena (HU-14), en `notificacionesActivas`. */
     suspend fun cambiarNotificaciones(activas: Boolean): Result<Unit>
+
+    /** Guarda la foto del escudo (HU-22), ya recortada y en JPEG. Con `null` quita el escudo. */
+    suspend fun cambiarEscudo(jpeg: ByteArray?): Result<Unit>
 }
 
 /** Errores al leer o escribir el club que la interfaz sabe explicar al jugador. */
