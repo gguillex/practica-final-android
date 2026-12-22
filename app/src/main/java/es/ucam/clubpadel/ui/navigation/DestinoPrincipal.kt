@@ -7,8 +7,9 @@ import es.ucam.clubpadel.R
 /**
  * Destinos de la barra de navegación inferior.
  *
- * Login, Registro, Club y Detalle quedan fuera de la barra: el Club tiene su propio botón
- * para volver a Inicio y el Detalle se abre desde la lista de zonas.
+ * Login, Registro, Club, Detalle y Ranking quedan fuera de la barra: el Club tiene su propio
+ * botón para volver a Inicio, el Detalle se abre desde la lista de zonas y el Ranking, desde
+ * Estadísticas.
  */
 enum class DestinoPrincipal(
     val ruta: Any,

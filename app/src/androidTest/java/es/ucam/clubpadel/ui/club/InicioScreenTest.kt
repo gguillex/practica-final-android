@@ -16,7 +16,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.fakes.fotoDePrueba
 import es.ucam.clubpadel.ui.components.comoMonedas
+import es.ucam.clubpadel.ui.perfil.comoEscudoJpeg
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -81,6 +83,24 @@ class InicioScreenTest {
         composeRule.onNodeWithText(contexto.resources.getQuantityString(R.plurals.jugadores_en_pista, 12, 12)).assertIsDisplayed()
         composeRule.onNodeWithText(texto(R.string.inicio_tus_zonas)).performScrollTo()
         composeRule.onNodeWithText(texto(R.string.zona_pistas)).performScrollTo().assertIsDisplayed()
+    }
+
+    // --- HU-22: escudo en la cabecera ---
+
+    @Test
+    fun con_escudo_se_ve_en_la_cabecera_junto_al_nombre() {
+        mostrar(estadoDeEjemplo.copy(escudo = fotoDePrueba().comoEscudoJpeg()))
+
+        composeRule.onNodeWithContentDescription(texto(R.string.escudo_descripcion)).assertIsDisplayed()
+        composeRule.onNodeWithText("Club Ana").assertIsDisplayed()
+    }
+
+    @Test
+    fun sin_escudo_la_cabecera_queda_como_siempre() {
+        mostrar(estadoDeEjemplo)
+
+        composeRule.onNodeWithContentDescription(texto(R.string.escudo_descripcion)).assertDoesNotExist()
+        composeRule.onNodeWithText("Club Ana").assertIsDisplayed()
     }
 
     @Test

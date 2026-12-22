@@ -1,6 +1,7 @@
 package es.ucam.clubpadel.fakes
 
 import es.ucam.clubpadel.data.model.Club
+import es.ucam.clubpadel.data.model.PuestoRanking
 import es.ucam.clubpadel.data.model.RegistroDia
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.data.model.Zona
@@ -79,6 +80,7 @@ class FakeClubRepository : ClubRepository {
         val cobrado = porZona.values.sum()
         club.value = actual.copy(dinero = actual.dinero + cobrado, ultimaRecogidaMillis = ahora)
         sumarAlHistorial(porZona)
+        sumarAlRanking(cobrado)
         return Result.success(cobrado)
     }
 
@@ -101,6 +103,7 @@ class FakeClubRepository : ClubRepository {
             ?.let { ReglasJuego.pendientePorZona((ahora - it) / 1_000, zonas.value) }
             .orEmpty()
         sumarAlHistorial(caja)
+        sumarAlRanking(caja.values.sum())
         club.value = actual.copy(
             dinero = actual.dinero - ReglasJuego.costeMejora(zonaId, nivel) + caja.values.sum(),
             ultimaRecogidaMillis = ahora,
@@ -117,6 +120,19 @@ class FakeClubRepository : ClubRepository {
         return Result.success(Unit)
     }
 
+    var errorAlCambiarEscudo: ErrorClub? = null
+    var demoraAlCambiarEscudo = 0L
+    var llamadasACambiarEscudo = 0
+        private set
+
+    override suspend fun cambiarEscudo(jpeg: ByteArray?): Result<Unit> {
+        llamadasACambiarEscudo++
+        delay(demoraAlCambiarEscudo)
+        errorAlCambiarEscudo?.let { return Result.failure(it) }
+        club.value = club.value.copy(escudo = jpeg)
+        return Result.success(Unit)
+    }
+
     /** Igual que `sumarAlHistorial` de la transacción: suma en el día de hoy, en total y por zona. */
     private fun sumarAlHistorial(porZona: Map<String, Long>) {
         val conIngresos = porZona.filterValues { it > 0 }
@@ -124,5 +140,24 @@ class FakeClubRepository : ClubRepository {
         val hoy = reloj?.hoy() ?: LocalDate.ofEpochDay(0)
         val anterior = historial.value[hoy] ?: RegistroDia(hoy)
         historial.value = historial.value + (hoy to anterior.mas(conIngresos))
+    }
+
+    /** El total ganado por club, como la colección `ranking` (HU-23). El propio es [MI_UID]. */
+    val ranking = MutableStateFlow<Map<String, PuestoRanking>>(emptyMap())
+
+    override fun observarRanking(limite: Int): Flow<List<PuestoRanking>> = flow {
+        errorAlObservar?.let { throw it }
+        emitAll(ranking.map { clubes -> clubes.values.sortedByDescending { it.totalGanado }.take(limite) })
+    }
+
+    /** Igual que `sumarAlRanking` de la transacción: suma lo cobrado y nunca resta lo gastado. */
+    private fun sumarAlRanking(cobrado: Long) {
+        if (cobrado <= 0) return
+        val anterior = ranking.value[MI_UID]?.totalGanado ?: 0L
+        ranking.value += MI_UID to PuestoRanking(MI_UID, club.value.nombreClub, anterior + cobrado, esPropio = true)
+    }
+
+    companion object {
+        const val MI_UID = "mi-uid"
     }
 }

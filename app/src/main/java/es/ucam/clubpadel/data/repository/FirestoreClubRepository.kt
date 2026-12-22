@@ -1,15 +1,18 @@
 package es.ucam.clubpadel.data.repository
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Transaction
 import es.ucam.clubpadel.data.model.Club
+import es.ucam.clubpadel.data.model.PuestoRanking
 import es.ucam.clubpadel.data.model.RegistroDia
 import es.ucam.clubpadel.data.model.ReglasJuego
 import es.ucam.clubpadel.data.model.Zona
@@ -116,6 +119,7 @@ class FirestoreClubRepository @Inject constructor(
                 ),
             )
             transaccion.sumarAlHistorial(usuario, porZona)
+            transaccion.sumarAlRanking(usuario, leido.nombreClub, cobrado)
             cobrado
         }.await()
     }
@@ -161,6 +165,46 @@ class FirestoreClubRepository @Inject constructor(
     }
 
     /**
+     * Suma lo cobrado al total del club en `ranking/{uid}` (HU-23), dentro de la transacción que recoge.
+     *
+     * Está en una colección aparte porque los demás jugadores tienen que poder leerlo, y las reglas
+     * de Firestore dan permiso a documentos enteros, no a campos sueltos: abrir `users/{uid}`
+     * enseñaría también el saldo. El nombre se repite aquí por lo mismo.
+     *
+     * Se suma lo cobrado y nunca se resta lo gastado: mejorar no hace bajar puestos.
+     */
+    private fun Transaction.sumarAlRanking(usuario: DocumentReference, nombreClub: String, cobrado: Long) {
+        // Con la caja vacía no se escribe: el club aparece en el ranking tras su primera recogida.
+        if (cobrado <= 0) return
+        set(
+            firestore.collection(EsquemaFirestore.RANKING).document(usuario.id),
+            mapOf(
+                EsquemaFirestore.NOMBRE_CLUB to nombreClub,
+                EsquemaFirestore.TOTAL_GANADO to FieldValue.increment(cobrado),
+            ),
+            SetOptions.merge(),
+        )
+    }
+
+    /** Ordena y corta en el servidor: solo se descargan [limite] documentos, no todos los clubes. */
+    override fun observarRanking(limite: Int): Flow<List<PuestoRanking>> = callbackFlow {
+        val miUid = documentoDelUsuario().id
+        val registro = firestore.collection(EsquemaFirestore.RANKING)
+            .orderBy(EsquemaFirestore.TOTAL_GANADO, Query.Direction.DESCENDING)
+            .limit(limite.toLong())
+            .addSnapshotListener { consulta, error ->
+                when {
+                    error != null -> close(error.comoErrorClub())
+                    consulta == null -> close(ErrorClub.Desconocido())
+                    // Vacío desde la caché es "no se ha podido leer"; vacío desde el servidor, "aún no hay nadie".
+                    consulta.isEmpty && consulta.metadata.isFromCache -> close(ErrorClub.SinConexion())
+                    else -> trySend(consulta.documents.map { it.aPuestoRanking(miUid) })
+                }
+            }
+        awaitClose { registro.remove() }
+    }
+
+    /**
      * Mejora una zona en una transacción (HU-06).
      *
      * El saldo se comprueba con el dinero leído **dentro** de la transacción, no con el que
@@ -191,6 +235,7 @@ class FirestoreClubRepository @Inject constructor(
             transaccion.update(documentoZona, EsquemaFirestore.NIVEL, nivel + 1)
             // Lo que se cobra al mejorar también es una recogida: va al historial (HU-11).
             transaccion.sumarAlHistorial(usuario, caja)
+            transaccion.sumarAlRanking(usuario, leido.nombreClub, caja.values.sum())
         }.await()
     }
 
@@ -202,8 +247,21 @@ class FirestoreClubRepository @Inject constructor(
         documentoDelUsuario().update(EsquemaFirestore.NOTIFICACIONES_ACTIVAS, activas).await()
     }
 
+    /**
+     * Guarda el escudo (HU-22) como un `Blob` (bytes) dentro del propio documento del club.
+     *
+     * Lo normal para una foto sería Firebase Storage, pero exige el plan de pago. A 256 px y en
+     * JPEG ocupa unos 10 o 20 KB, muy por debajo del máximo de 1 MiB de un documento.
+     * `FieldValue.delete()` borra el campo: el club queda igual que uno que nunca tuvo escudo.
+     */
+    override suspend fun cambiarEscudo(jpeg: ByteArray?): Result<Unit> = conErroresDeClub {
+        val valor = jpeg?.let { Blob.fromBytes(it) } ?: FieldValue.delete()
+        documentoDelUsuario().update(EsquemaFirestore.ESCUDO, valor).await()
+    }
+
     /** El club tal y como se ha leído dentro de una transacción. */
     private data class ClubLeido(
+        val nombreClub: String,
         val dinero: Long,
         val ultimaRecogidaMillis: Long?,
         val zonas: List<Zona>,
@@ -222,6 +280,7 @@ class FirestoreClubRepository @Inject constructor(
             Zona(id = zonaId, nivel = nivel.toInt())
         }
         return ClubLeido(
+            nombreClub = club.getString(EsquemaFirestore.NOMBRE_CLUB).orEmpty(),
             dinero = club.getLong(EsquemaFirestore.DINERO) ?: 0L,
             ultimaRecogidaMillis = club.getTimestamp(EsquemaFirestore.ULTIMA_RECOGIDA)?.toDate()?.time,
             zonas = zonas,
@@ -262,6 +321,8 @@ private fun DocumentSnapshot.aClub(): Club = Club(
         DocumentSnapshot.ServerTimestampBehavior.ESTIMATE,
     )?.toDate()?.time,
     notificacionesActivas = getBoolean(EsquemaFirestore.NOTIFICACIONES_ACTIVAS) ?: false,
+    // Los clubes creados antes de HU-22 no tienen el campo: getBlob devuelve null.
+    escudo = getBlob(EsquemaFirestore.ESCUDO)?.toBytes(),
 )
 
 /** Convierte un documento de `historial` en un [RegistroDia]. Un id que no es una fecha se ignora. */
@@ -275,6 +336,14 @@ private fun DocumentSnapshot.aRegistroDia(): RegistroDia? {
         .toMap()
     return RegistroDia(fecha = fecha, total = getLong(EsquemaFirestore.TOTAL) ?: 0L, porZona = porZona)
 }
+
+/** Convierte un documento de `ranking` en un [PuestoRanking]. Su id es el uid del dueño del club. */
+private fun DocumentSnapshot.aPuestoRanking(miUid: String): PuestoRanking = PuestoRanking(
+    id = id,
+    nombreClub = getString(EsquemaFirestore.NOMBRE_CLUB).orEmpty(),
+    totalGanado = getLong(EsquemaFirestore.TOTAL_GANADO) ?: 0L,
+    esPropio = id == miUid,
+)
 
 /** Convierte los documentos de `zonas` en la lista de [Zona] en el orden de `ReglasJuego.ZONAS`. */
 private fun List<DocumentSnapshot>.aZonas(): List<Zona> =

@@ -58,7 +58,7 @@ class EstadisticasScreenTest {
     @Test
     fun se_ven_las_tres_tarjetas_y_se_llega_al_dia_mas_antiguo() {
         composeRule.setContent {
-            ClubPadelTheme(oscuro = false) { EstadisticasScreen(uiState = semana, onReintentarClick = {}) }
+            ClubPadelTheme(oscuro = false) { EstadisticasScreen(uiState = semana, onReintentarClick = {}, onVerRankingClick = {}) }
         }
         composeRule.onNodeWithText(texto(R.string.estadisticas_grafico_titulo)).assertIsDisplayed()
         composeRule.onNodeWithText(texto(R.string.estadisticas_por_zona)).assertIsDisplayed()

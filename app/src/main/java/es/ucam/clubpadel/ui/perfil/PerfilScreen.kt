@@ -2,6 +2,7 @@ package es.ucam.clubpadel.ui.perfil
 
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -12,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -47,10 +50,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,20 +71,23 @@ import es.ucam.clubpadel.ui.auth.AuthViewModel
 import es.ucam.clubpadel.ui.club.ClubViewModel
 import es.ucam.clubpadel.ui.components.ContenidoSegunEstado
 import es.ucam.clubpadel.ui.components.EfectoErrorEnSnackbar
+import es.ucam.clubpadel.ui.components.ImagenEscudo
 import es.ucam.clubpadel.ui.components.TarjetaClub
+import es.ucam.clubpadel.ui.components.rememberImagenEscudo
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 import es.ucam.clubpadel.ui.theme.Lima
 import es.ucam.clubpadel.ui.theme.Marino
 import es.ucam.clubpadel.ui.theme.TextoCabeceraSuave
 
 /**
- * Perfil (HU-10) con el interruptor de notificaciones (HU-14).
+ * Perfil (HU-10) con el escudo del club (HU-22) y el interruptor de notificaciones (HU-14).
  *
  * Usa dos ViewModels, cada uno para lo suyo: el [ClubViewModel] compartido para el club y la
  * preferencia de notificaciones, y un [AuthViewModel] para el email y cerrar sesión (HU-03).
  *
  * El permiso `POST_NOTIFICATIONS` se pide aquí y no en el ViewModel: pedir un permiso necesita
  * la `Activity` (lo hace `rememberLauncherForActivityResult`), y el ViewModel no puede conocerla.
+ * Por lo mismo, la cámara y su permiso están en [rememberCamaraEscudo].
  */
 @Composable
 fun PerfilRoute(
@@ -105,6 +115,8 @@ fun PerfilRoute(
         if (concedido) clubViewModel.cambiarNotificaciones(true) else permisoDenegado = true
     }
 
+    val camara = rememberCamaraEscudo(onFoto = clubViewModel::cambiarEscudo)
+
     LaunchedEffect(authUiState.sesionCerrada) {
         if (authUiState.sesionCerrada) {
             authViewModel.navegacionRealizada()
@@ -124,7 +136,17 @@ fun PerfilRoute(
         email = authViewModel.emailActual,
         notificacionesActivas = clubUiState.notificacionesActivas && tienePermiso,
         permisoDenegado = permisoDenegado,
+        escudo = clubUiState.escudo,
+        guardandoEscudo = clubUiState.guardandoEscudo,
+        avisoCamara = camara.aviso,
         snackbarHostState = snackbarHostState,
+        onHacerFotoClick = camara.hacerFoto,
+        onQuitarEscudoClick = clubViewModel::quitarEscudo,
+        onAbrirAjustesAppClick = {
+            // La ficha de la app: desde ella se llega al permiso de la cámara.
+            val ajustes = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", contexto.packageName, null))
+            contexto.startActivity(ajustes)
+        },
         onNotificacionesChange = { activar ->
             when {
                 !activar -> clubViewModel.cambiarNotificaciones(false)
@@ -151,6 +173,8 @@ fun PerfilRoute(
  *
  * @param permisoDenegado el usuario ha denegado el permiso: el interruptor queda desactivado
  * y un texto explica cómo activarlo desde los ajustes (HU-14).
+ * @param escudo foto del escudo en JPEG, o `null`: entonces se ven las iniciales (HU-22).
+ * @param avisoCamara por qué no se ha hecho la última foto, si es que ha fallado.
  */
 @Composable
 fun PerfilScreen(
@@ -162,9 +186,15 @@ fun PerfilScreen(
     permisoDenegado: Boolean,
     onNotificacionesChange: (Boolean) -> Unit,
     onAbrirAjustesClick: () -> Unit,
+    onHacerFotoClick: () -> Unit,
+    onQuitarEscudoClick: () -> Unit,
+    onAbrirAjustesAppClick: () -> Unit,
     onReintentarClick: () -> Unit,
     onCerrarSesionClick: () -> Unit,
     modifier: Modifier = Modifier,
+    escudo: ByteArray? = null,
+    guardandoEscudo: Boolean = false,
+    avisoCamara: AvisoCamara? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -193,7 +223,15 @@ fun PerfilScreen(
                 modifier = Modifier.heightIn(max = 320.dp),
             ) {
                 Column(modifier = ancho, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    CabeceraClub(nombreClub = nombreClub, email = email)
+                    CabeceraClub(nombreClub = nombreClub, email = email, escudo = escudo)
+                    TarjetaEscudo(
+                        tieneEscudo = escudo != null,
+                        guardando = guardandoEscudo,
+                        aviso = avisoCamara,
+                        onHacerFotoClick = onHacerFotoClick,
+                        onQuitarClick = onQuitarEscudoClick,
+                        onAbrirAjustesClick = onAbrirAjustesAppClick,
+                    )
                     TarjetaNotificaciones(
                         activas = notificacionesActivas,
                         permisoDenegado = permisoDenegado,
@@ -209,30 +247,35 @@ fun PerfilScreen(
 }
 
 /**
- * Tarjeta marino con las iniciales del club en un círculo lima, el nombre y el email.
+ * Tarjeta marino con el escudo (o las iniciales del club en un círculo lima), el nombre y el email.
  * Es marino en los dos modos, como en el boceto, así que sus textos son siempre claros.
  */
 @Composable
-private fun CabeceraClub(nombreClub: String, email: String, modifier: Modifier = Modifier) {
+private fun CabeceraClub(nombreClub: String, email: String, escudo: ByteArray?, modifier: Modifier = Modifier) {
+    val imagenEscudo = rememberImagenEscudo(escudo)
     Surface(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Marino) {
         Row(
             modifier = Modifier.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(64.dp)
-                    .background(Lima, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                // Las iniciales repiten el nombre, que se lee justo al lado: para TalkBack son decorativas.
-                Text(
-                    text = inicialesDelClub(nombreClub),
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = Marino,
-                    modifier = Modifier.clearAndSetSemantics { },
-                )
+            if (imagenEscudo != null) {
+                ImagenEscudo(imagen = imagenEscudo, tamano = 64.dp)
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .background(Lima, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    // Las iniciales repiten el nombre, que se lee justo al lado: para TalkBack son decorativas.
+                    Text(
+                        text = inicialesDelClub(nombreClub),
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = Marino,
+                        modifier = Modifier.clearAndSetSemantics { },
+                    )
+                }
             }
             Column {
                 Text(
@@ -251,6 +294,87 @@ private fun CabeceraClub(nombreClub: String, email: String, modifier: Modifier =
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Tarjeta para poner o quitar el escudo (HU-22). Si la foto no se ha podido hacer, explica por
+ * qué; si el permiso está bloqueado, ofrece abrir los ajustes. `FlowRow` baja el segundo botón a
+ * otra línea cuando no caben los dos, por ejemplo con el texto grande.
+ */
+@Composable
+private fun TarjetaEscudo(
+    tieneEscudo: Boolean,
+    guardando: Boolean,
+    aviso: AvisoCamara?,
+    onHacerFotoClick: () -> Unit,
+    onQuitarClick: () -> Unit,
+    onAbrirAjustesClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TarjetaClub(modifier = modifier) {
+        Text(text = stringResource(R.string.escudo_titulo), style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.escudo_explicacion),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(
+            modifier = Modifier.padding(top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(
+                onClick = onHacerFotoClick,
+                enabled = !guardando,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_camara),
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                )
+                Text(
+                    text = stringResource(if (tieneEscudo) R.string.escudo_cambiar_foto else R.string.escudo_hacer_foto),
+                    modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
+                )
+            }
+            if (tieneEscudo) {
+                TextButton(onClick = onQuitarClick, enabled = !guardando, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.escudo_quitar))
+                }
+            }
+            if (guardando) {
+                val descripcion = stringResource(R.string.cargando)
+                CircularProgressIndicator(
+                    strokeWidth = 2.dp,
+                    modifier = Modifier
+                        .size(24.dp)
+                        .semantics { contentDescription = descripcion },
+                )
+            }
+        }
+        if (aviso != null) {
+            Text(
+                text = stringResource(aviso.mensaje),
+                style = MaterialTheme.typography.bodySmall,
+                // Cancelar la foto no es un error: solo lo son los otros tres casos.
+                color = if (aviso == AvisoCamara.FOTO_CANCELADA) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        if (aviso == AvisoCamara.PERMISO_BLOQUEADO) {
+            TextButton(onClick = onAbrirAjustesClick, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.perfil_abrir_ajustes))
             }
         }
     }
@@ -361,6 +485,9 @@ private fun PerfilScreenPreview() {
             permisoDenegado = false,
             onNotificacionesChange = {},
             onAbrirAjustesClick = {},
+            onHacerFotoClick = {},
+            onQuitarEscudoClick = {},
+            onAbrirAjustesAppClick = {},
             onReintentarClick = {},
             onCerrarSesionClick = {},
         )
@@ -378,8 +505,12 @@ private fun PerfilPermisoDenegadoPreview() {
             email = "jugador@ejemplo.com",
             notificacionesActivas = false,
             permisoDenegado = true,
+            avisoCamara = AvisoCamara.PERMISO_BLOQUEADO,
             onNotificacionesChange = {},
             onAbrirAjustesClick = {},
+            onHacerFotoClick = {},
+            onQuitarEscudoClick = {},
+            onAbrirAjustesAppClick = {},
             onReintentarClick = {},
             onCerrarSesionClick = {},
         )

@@ -12,12 +12,15 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import es.ucam.clubpadel.HiltTestActivity
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.data.model.PuestoRanking
 import es.ucam.clubpadel.data.model.RegistroDia
 import es.ucam.clubpadel.data.model.Zona
 import es.ucam.clubpadel.fakes.ConexionFalsa
 import es.ucam.clubpadel.fakes.FakeAuthRepository
 import es.ucam.clubpadel.fakes.FakeClubRepository
+import es.ucam.clubpadel.fakes.fotoDePrueba
 import es.ucam.clubpadel.ui.ClubPadelApp
+import es.ucam.clubpadel.ui.perfil.comoEscudoJpeg
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -71,7 +74,16 @@ class CapturasPantallaTest {
             // Recepción en el nivel 4: tope de 8 h. 5 h 36 min sin recoger = 70 % de la caja.
             ultimaRecogidaMillis = ahora - 20_160_000L,
             notificacionesActivas = true,
+            escudo = fotoDePrueba().comoEscudoJpeg(),
         )
+        clubRepository.ranking.value = listOf(
+            PuestoRanking("a", "Pádel Norte", 1_204_500L),
+            PuestoRanking("b", "Smash Murcia", 862_140L),
+            PuestoRanking(FakeClubRepository.MI_UID, "Club Los Pinos", 566_720L, esPropio = true),
+            PuestoRanking("c", "La Red", 431_900L),
+            PuestoRanking("d", "Bandeja y Víbora", 98_350L),
+            PuestoRanking("e", "Pista Central", 12_300L),
+        ).associateBy { it.id }
         // Niveles variados: pistas y tienda con el aspecto 2, cafetería con el 3, el resto con el 1.
         clubRepository.zonas.value = listOf(
             Zona("pistas", NIVEL_PISTAS), Zona("cafeteria", 10), Zona("tienda", 6), Zona("academia", 3), Zona("recepcion", 4),
@@ -121,6 +133,9 @@ class CapturasPantallaTest {
 
         composeRule.onNodeWithText(texto(R.string.nav_estadisticas)).performClick()
         capturar("estadisticas")
+        composeRule.onNodeWithText(texto(R.string.estadisticas_ver_ranking)).performClick()
+        capturar("ranking")
+        composeRule.onNodeWithContentDescription(texto(R.string.detalle_volver)).performClick()
 
         composeRule.onNodeWithText(texto(R.string.nav_perfil)).performClick()
         capturar("perfil")

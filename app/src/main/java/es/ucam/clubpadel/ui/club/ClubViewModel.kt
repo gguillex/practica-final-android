@@ -165,6 +165,31 @@ class ClubViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Guarda la foto del escudo (HU-22). Llega como `ByteArray` y no como `Bitmap`: la pantalla
+     * ya la ha recortado y convertido a JPEG, y así el ViewModel no depende de Android.
+     */
+    fun cambiarEscudo(jpeg: ByteArray) = guardarEscudo(jpeg)
+
+    /** Quita el escudo: vuelven a verse las iniciales del club. */
+    fun quitarEscudo() = guardarEscudo(null)
+
+    /**
+     * Sin red se avisa y no se intenta: `update` esperaría a que volviera la conexión y los
+     * botones se quedarían desactivados hasta entonces.
+     */
+    private fun guardarEscudo(jpeg: ByteArray?) {
+        if (operaciones.value.guardandoEscudo) return
+        if (!avisarSiNoHayConexion()) return
+        operaciones.update { it.copy(guardandoEscudo = true, errorOperacion = null) }
+        viewModelScope.launch {
+            val resultado = clubRepository.cambiarEscudo(jpeg)
+            operaciones.update {
+                it.copy(guardandoEscudo = false, errorOperacion = resultado.exceptionOrNull()?.let(::mensajeDe))
+            }
+        }
+    }
+
     /** Devuelve `true` si hay red; si no, deja el error "sin conexión" para el Snackbar. */
     private fun avisarSiNoHayConexion(): Boolean {
         if (!conectado.value) {
@@ -212,6 +237,8 @@ class ClubViewModel @Inject constructor(
             segundosHastaLlenar = ReglasJuego.segundosHastaLlenar(segundosDesdeRecogida, nivelRecepcion),
             nivelRecepcion = nivelRecepcion,
             notificacionesActivas = club.notificacionesActivas,
+            escudo = club.escudo,
+            guardandoEscudo = operaciones.guardandoEscudo,
             jugadoresEnPista = ReglasJuego.jugadoresEnPista(nivelPistas),
             visitantes = ReglasJuego.visitantes(nivelPistas, nivelRecepcion),
             recogiendo = operaciones.recogiendo,
@@ -263,6 +290,7 @@ class ClubViewModel @Inject constructor(
         val zonaMejorando: String? = null,
         @param:StringRes val errorOperacion: Int? = null,
         val monedasRecogidas: Long? = null,
+        val guardandoEscudo: Boolean = false,
     )
 
     private companion object {

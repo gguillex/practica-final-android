@@ -1,0 +1,60 @@
+# Integración continua (TT-11): compila la app y pasa los tests unitarios y el lint en cada PR
+# y en cada push a main, en una máquina limpia de GitHub.
+#
+# Los tests instrumentados no están aquí: necesitan un emulador, tardan mucho más y fallan a
+# veces por el propio emulador. Se pasan a mano con `./gradlew connectedDebugAndroidTest`.
+name: Android
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# El token del workflow solo puede leer el código: no necesita escribir nada en el repositorio.
+permissions:
+  contents: read
+
+# Si se sube otro commit a la misma PR, se cancela la ejecución anterior, que ya no sirve.
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  comprobar:
+    name: Compilar, tests y lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      # `cache: gradle` guarda las dependencias y el propio Gradle entre ejecuciones. La clave
+      # depende de los *.gradle.kts, del wrapper y del catálogo de versiones: si cambian, se renueva.
+      - name: Preparar JDK 17 con caché de Gradle
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      # En Windows el permiso de ejecución se pierde con facilidad: aquí se asegura siempre.
+      - name: Dar permiso de ejecución a gradlew
+        run: chmod +x gradlew
+
+      # Un solo comando con --continue: aunque falle un test, el lint también se ejecuta y se ven
+      # todos los fallos a la vez. Si algo falla, el paso (y la PR) queda en rojo.
+      - name: Compilar, pasar los tests unitarios y el lint
+        run: ./gradlew assembleDebug testDebugUnitTest lintDebug --continue --stacktrace
+
+      - name: Subir los informes si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-tests-y-lint
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+            app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+          retention-days: 7

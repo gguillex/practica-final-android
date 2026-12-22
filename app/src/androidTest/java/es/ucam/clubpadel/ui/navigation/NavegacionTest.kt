@@ -34,7 +34,7 @@ import org.junit.Test
 import javax.inject.Inject
 
 /**
- * Criterios de aceptación de TT-07, HU-01, HU-02 y HU-03: se navega entre las 7 pantallas,
+ * Criterios de aceptación de TT-07, HU-01, HU-02 y HU-03: se navega entre las pantallas,
  * la sesión se recuerda al abrir la app y la pila se limpia
  * tras iniciar y cerrar sesión.
  *
@@ -280,6 +280,23 @@ class NavegacionTest {
         // Inicio se queda en la base de la pila: Atrás desde una pestaña vuelve a Inicio.
         assertTrue(estaEnLaPila<Rutas.Inicio>())
         assertFalse(estaEnLaPila<Rutas.Estadisticas>())
+    }
+
+    @Test
+    fun el_ranking_se_abre_desde_estadisticas_y_volver_regresa() {
+        montarLaApp()
+        iniciarSesion()
+
+        pulsar(R.string.nav_estadisticas)
+        pulsar(R.string.estadisticas_ver_ranking)
+        composeRule.waitForIdle()
+
+        assertTrue(estaEn<Rutas.Ranking>())
+        composeRule.onNodeWithText(texto(R.string.ranking_vacio)).assertIsDisplayed()
+
+        composeRule.onNodeWithContentDescription(texto(R.string.detalle_volver)).performClick()
+        composeRule.waitForIdle()
+        assertTrue(estaEn<Rutas.Estadisticas>())
     }
 
     @Test

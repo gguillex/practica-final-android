@@ -7,7 +7,7 @@ import es.ucam.clubpadel.data.repository.ErrorClub
 /**
  * Texto de `strings.xml` que explica al jugador un error del club.
  *
- * Lo usan todos los ViewModels del juego (`ClubViewModel`, `EstadisticasViewModel`), así que el
+ * Lo usan todos los ViewModels del juego (`ClubViewModel`, `EstadisticasViewModel`, `RankingViewModel`), así que el
  * mismo error se explica igual en todas las pantallas. Solo devuelve un id de recurso: el
  * ViewModel no necesita `Context` y la pantalla convierte el id en texto.
  */

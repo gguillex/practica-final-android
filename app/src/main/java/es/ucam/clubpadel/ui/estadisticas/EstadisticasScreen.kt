@@ -3,6 +3,7 @@ package es.ucam.clubpadel.ui.estadisticas
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,8 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,11 +54,17 @@ import java.time.LocalDate
 /** Estadísticas de los últimos 7 días (HU-12): recoge el estado de su ViewModel. */
 @Composable
 fun EstadisticasRoute(
+    onVerRanking: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EstadisticasViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    EstadisticasScreen(uiState = uiState, onReintentarClick = viewModel::reintentar, modifier = modifier)
+    EstadisticasScreen(
+        uiState = uiState,
+        onReintentarClick = viewModel::reintentar,
+        onVerRankingClick = onVerRanking,
+        modifier = modifier,
+    )
 }
 
 /**
@@ -71,16 +80,11 @@ fun EstadisticasRoute(
 fun EstadisticasScreen(
     uiState: EstadisticasUiState,
     onReintentarClick: () -> Unit,
+    onVerRankingClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        Text(
-            text = stringResource(R.string.titulo_estadisticas),
-            style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-                .semantics { heading() },
-        )
+        CabeceraEstadisticas(onVerRankingClick = onVerRankingClick)
         ContenidoSegunEstado(cargando = uiState.cargando, error = uiState.error, onReintentar = onReintentarClick) {
             val dias = uiState.diasConIngresos
             LazyColumn(
@@ -103,6 +107,34 @@ fun EstadisticasScreen(
                     FilaDia(dia = dia, primera = indice == 0, ultima = indice == dias.lastIndex, modifier = ANCHO_TARJETA)
                 }
             }
+        }
+    }
+}
+
+/**
+ * Título y botón del ranking (HU-23). Está fuera de la lista para que se pueda abrir aunque las
+ * estadísticas no carguen. Con `FlowRow`, si el texto es grande el botón baja a otra línea.
+ */
+@Composable
+private fun CabeceraEstadisticas(onVerRankingClick: () -> Unit, modifier: Modifier = Modifier) {
+    FlowRow(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.titulo_estadisticas),
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.semantics { heading() },
+        )
+        OutlinedButton(
+            onClick = onVerRankingClick,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Text(stringResource(R.string.estadisticas_ver_ranking))
         }
     }
 }
@@ -322,7 +354,7 @@ private fun semanaDeEjemplo(): EstadisticasUiState {
 @Composable
 private fun EstadisticasScreenPreview() {
     ClubPadelTheme(oscuro = false) {
-        EstadisticasScreen(uiState = semanaDeEjemplo(), onReintentarClick = {})
+        EstadisticasScreen(uiState = semanaDeEjemplo(), onReintentarClick = {}, onVerRankingClick = {})
     }
 }
 
@@ -334,6 +366,7 @@ private fun EstadisticasVaciasPreview() {
         EstadisticasScreen(
             uiState = EstadisticasUiState(cargando = false, dias = (6L downTo 0L).map { DiaUi(hoy.minusDays(it), 0L, it == 0L) }),
             onReintentarClick = {},
+            onVerRankingClick = {},
         )
     }
 }

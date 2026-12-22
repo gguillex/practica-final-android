@@ -9,6 +9,16 @@
     <!-- Aviso de caja llena (HU-13). Desde Android 13 hay que pedirlo al usuario (HU-14). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Foto del escudo del club (HU-22). Se pide al pulsar el botón. El permiso implica que hace falta
+         cámara: con required="false" la app se puede instalar también en dispositivos sin ella. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+
     <application
         android:name=".ClubPadelApplication"
         android:allowBackup="false"

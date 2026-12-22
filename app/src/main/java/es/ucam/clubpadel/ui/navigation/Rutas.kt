@@ -46,6 +46,10 @@ object Rutas {
     @Serializable
     data object Estadisticas
 
+    /** Los clubes que más han ganado (HU-23). Se abre desde Estadísticas. */
+    @Serializable
+    data object Ranking
+
     @Serializable
     data object Perfil
 }
