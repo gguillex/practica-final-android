@@ -2,6 +2,7 @@ package es.ucam.clubpadel.ui.club
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,12 +44,16 @@ fun CajaCard(
     botonAlLado: Boolean = false,
 ) {
     TarjetaClub(modifier = modifier, relleno = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        // FlowRow: con el texto grande, "Se llena en…" baja a otra línea en vez de partir palabras.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 text = stringResource(R.string.caja_pendiente),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
             )
             Text(
                 text = if (uiState.cajaLlena) {

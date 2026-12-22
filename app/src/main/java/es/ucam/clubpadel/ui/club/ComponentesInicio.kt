@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,7 +52,6 @@ import es.ucam.clubpadel.ui.components.ImagenEscudo
 import es.ucam.clubpadel.ui.components.comoMonedas
 import es.ucam.clubpadel.ui.components.conMiles
 import es.ucam.clubpadel.ui.components.rememberImagenEscudo
-import es.ucam.clubpadel.ui.theme.AzulHielo
 import es.ucam.clubpadel.ui.theme.BordeVistaPrevia
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
 import es.ucam.clubpadel.ui.theme.Lima
@@ -100,19 +100,27 @@ fun CabeceraInicio(
             .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = if (oscura) 48.dp else 0.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (imagenEscudo != null) ImagenEscudo(imagen = imagenEscudo, tamano = 44.dp)
-            Column(modifier = Modifier.weight(1f)) {
-                if (oscura) {
-                    Text(stringResource(R.string.inicio_tu_club), style = MaterialTheme.typography.bodySmall, color = TextoNocheSuave)
+        // FlowRow: con un nombre largo o el texto grande, los jugadores bajan a otra línea.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (imagenEscudo != null) ImagenEscudo(imagen = imagenEscudo, tamano = 44.dp)
+                Column {
+                    if (oscura) {
+                        Text(stringResource(R.string.inicio_tu_club), style = MaterialTheme.typography.bodySmall, color = TextoNocheSuave)
+                    }
+                    Text(
+                        text = nombreClub,
+                        style = if (oscura) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
+                        color = if (oscura) Color.White else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                Text(
-                    text = nombreClub,
-                    style = if (oscura) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
-                    color = if (oscura) Color.White else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
             ChipJugadores(jugadoresEnPista)
         }
@@ -352,7 +360,7 @@ fun ZonaCard(
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .background(AzulHielo, CircleShape),
+                    .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
