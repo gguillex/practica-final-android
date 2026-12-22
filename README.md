@@ -1,6 +1,6 @@
 # Club de Pádel Idle
 
-Juego *idle* para Android: diriges un club de pádel cuyas cinco zonas (pistas, cafetería, tienda, academia y recepción) ganan monedas aunque la app esté cerrada. Vuelves para recoger la caja, mejoras las zonas y el club crece.
+Juego *idle* para Android: diriges un club de pádel con cinco zonas. Cuatro (pistas, cafetería, tienda y academia) ganan monedas aunque la app esté cerrada, y la quinta, la recepción, amplía la caja donde se guardan. Vuelves para recoger la caja, mejoras las zonas y el club crece.
 
 Práctica final de Aplicaciones para Dispositivos Móviles (UCAM), hecha en equipo con Scrum.
 
@@ -92,6 +92,8 @@ users/{uid}/historial/{yyyy-MM-dd}   total, porZona
 ```
 
 Recoger y mejorar son transacciones que también suman lo cobrado al historial del día con `FieldValue.increment`. Cada usuario solo puede leer y escribir lo suyo (`firestore.rules`).
+
+Más detalle en [`docs/arquitectura.md`](docs/arquitectura.md), [`docs/datos.md`](docs/datos.md) y [`docs/diseno.md`](docs/diseno.md). La hoja [`docs/equilibrado.xlsx`](docs/equilibrado.xlsx) simula la primera semana de juego con las mismas fórmulas.
 
 ## Stack
 
