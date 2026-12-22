@@ -2,15 +2,9 @@ package es.ucam.clubpadel.ui.club
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -21,12 +15,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.ucam.clubpadel.R
+import es.ucam.clubpadel.ui.components.BarraSuperior
 import es.ucam.clubpadel.ui.components.ContenidoSegunEstado
 import es.ucam.clubpadel.ui.components.EfectoErrorEnSnackbar
 import es.ucam.clubpadel.ui.theme.ClubPadelTheme
@@ -108,29 +101,6 @@ fun DetalleScreen(
             }
         }
         SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
-    }
-}
-
-/**
- * Fila con el botón de volver y el título. No es un `TopAppBar` de Material porque sigue
- * marcado como experimental y aquí basta con esto.
- */
-@Composable
-private fun BarraSuperior(
-    titulo: String,
-    onVolverClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = 8.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = onVolverClick) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.detalle_volver))
-        }
-        Text(text = titulo, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
     }
 }
 

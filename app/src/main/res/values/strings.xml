@@ -144,6 +144,16 @@
         <item>dic</item>
     </string-array>
 
+    <!-- Ranking global (HU-23) -->
+    <string name="estadisticas_ver_ranking">Ver ranking</string>
+    <string name="ranking_titulo">Ranking</string>
+    <string name="ranking_explicacion">Los 20 clubes que más han ganado. Cuenta todo lo recogido, aunque lo gastes en mejoras.</string>
+    <string name="ranking_falta_el_propio">Tu club aún no está entre los 20 primeros. Cada vez que recoges la caja, sumas.</string>
+    <string name="ranking_vacio">Todavía no hay ningún club en el ranking. Recoge la caja y serás el primero.</string>
+    <string name="ranking_tu_club">Tu club</string>
+    <string name="ranking_descripcion">Puesto %1$d: %2$s, %3$s monedas</string>
+    <string name="ranking_descripcion_propio">Puesto %1$d: %2$s, tu club, %3$s monedas</string>
+
     <!-- Animación al recoger (HU-20) -->
     <string name="recogida_cantidad">+%1$s</string>
     <string name="recogida_anuncio">Has recogido %1$s monedas</string>

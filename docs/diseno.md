@@ -12,6 +12,7 @@ AN-03 · Pantallas, navegación y adaptación a cada tamaño de pantalla.
 | Club | `Rutas.Club` | Ver la escena 2D a pantalla completa y mejorar tocando un edificio |
 | Detalle | `Rutas.Detalle(zonaId)` | Ver los números de una zona y mejorarla |
 | Estadísticas | `Rutas.Estadisticas` | Ver los ingresos de los últimos 7 días |
+| Ranking | `Rutas.Ranking` | Ver los 20 clubes que más han ganado, con el propio destacado |
 | Perfil | `Rutas.Perfil` | Poner el escudo del club con la cámara, activar el aviso de caja llena y cerrar sesión |
 
 ## Navegación
@@ -33,6 +34,7 @@ flowchart TD
         Inicio -- "Entrar al club" --> Club
         Inicio -- "tocar una zona (zonaId)" --> Detalle
         Club -- "Ver detalle (zonaId)" --> Detalle
+        Estadisticas -- "Ver ranking" --> Ranking
     end
 
     Login -- "sesión iniciada" --> Inicio
@@ -43,7 +45,7 @@ flowchart TD
 - Las rutas son tipos `@Serializable` (D9): una ruta mal escrita o un parámetro que falta no compilan.
 - **Al entrar y al salir se limpia la pila** con `popUpTo` del grafo entero: Atrás no vuelve al Login después de entrar, ni al juego después de cerrar sesión.
 - La barra guarda el estado de cada pestaña (`saveState` y `restoreState`) y deja Inicio en la base: Atrás desde una pestaña vuelve a Inicio.
-- Club y Detalle no están en la barra: tienen su propio botón para volver.
+- Club, Detalle y Ranking no están en la barra: tienen su propio botón para volver.
 - Las pantallas no reciben el `NavController`, solo lambdas. Toda la navegación está en `ClubPadelNavHost`.
 
 ## Diseño adaptativo

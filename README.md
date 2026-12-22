@@ -4,9 +4,9 @@ Juego *idle* para Android: diriges un club de pádel con cinco zonas. Cuatro (pi
 
 Práctica final de Aplicaciones para Dispositivos Móviles (UCAM), hecha en equipo con Scrum.
 
-| Inicio | Club | Estadísticas | Perfil |
-| --- | --- | --- | --- |
-| ![Inicio](docs/capturas/inicio.png) | ![Club con el panel de mejora](docs/capturas/club.png) | ![Estadísticas](docs/capturas/estadisticas.png) | ![Perfil](docs/capturas/perfil.png) |
+| Inicio | Club | Estadísticas | Ranking | Perfil |
+| --- | --- | --- | --- | --- |
+| ![Inicio](docs/capturas/inicio.png) | ![Club con el panel de mejora](docs/capturas/club.png) | ![Estadísticas](docs/capturas/estadisticas.png) | ![Ranking](docs/capturas/ranking.png) | ![Perfil](docs/capturas/perfil.png) |
 
 En tablet (ancho Expanded) la navegación pasa a un rail lateral y Inicio enseña la lista y el detalle a la vez:
 
@@ -21,6 +21,8 @@ Las capturas salen del emulador en español de España con [`CapturasPantallaTes
 - **Zonas:** cada nivel sube los ingresos; el coste crece un 15 % por nivel. Se mejoran desde el Detalle o desde el panel de la escena.
 - **Escena 2D del club** con las cinco zonas en su sitio; las pistas construidas son `min(nivel, 6)` y su aspecto cambia en los niveles 5 y 10.
 - **Estadísticas** de los últimos 7 días: gráfico de barras dibujado con `Canvas`, reparto por zona y lista diaria.
+- **Ranking global** de los 20 clubes que más han ganado, con el propio destacado. Cuenta todo lo recogido, no el saldo: gastar en mejoras no hace bajar puestos.
+- **Escudo del club:** una foto hecha con la cámara desde el Perfil, que también sale en la cabecera de Inicio. El permiso se pide al pulsar el botón y sin cámara se juega igual.
 - **Aviso de caja llena** con WorkManager, activable desde el Perfil (pide `POST_NOTIFICATIONS` en Android 13+).
 - **Sin conexión:** se ve el club guardado en caché y un aviso explica que recoger y mejorar necesitan internet.
 - **Adaptativo:** barra inferior en móvil, rail en tablet y lista con detalle en pantallas anchas.
@@ -70,14 +72,14 @@ Pantallas (Compose) → ViewModels (StateFlow) → Repositorios (interfaces) →
 
 ```
 app/src/main/java/es/ucam/clubpadel/
-├── data/model/          Club, Zona, RegistroDia, ReglasJuego
+├── data/model/          Club, Zona, RegistroDia, PuestoRanking, ReglasJuego
 ├── data/repository/     Auth, Club (Firestore), Conexión, Reloj
 ├── di/                  Módulos de Hilt
 ├── notifications/       Canal, CajaLlenaWorker y ProgramadorAvisos (WorkManager)
 └── ui/
     ├── ClubPadelApp.kt  Barra inferior o rail según el ancho, aviso sin conexión y NavHost
     ├── navigation/      Rutas type-safe, NavHost, AnchoVentana
-    ├── auth/  club/  estadisticas/  perfil/   Una carpeta por funcionalidad
+    ├── auth/  club/  estadisticas/  ranking/  perfil/   Una carpeta por funcionalidad
     ├── club/escena/     Escena 2D: huecos, imágenes por nombre y solares
     ├── components/      Tarjetas, botones, estados de carga y error, animación de recogida
     └── theme/           Material 3 con la paleta y la tipografía Barlow de los bocetos
@@ -86,12 +88,15 @@ app/src/main/java/es/ucam/clubpadel/
 ### Datos en Firestore
 
 ```
-users/{uid}                          nombreClub, dinero, ultimaRecogida (hora del servidor), notificacionesActivas
+users/{uid}                          nombreClub, dinero, ultimaRecogida (hora del servidor), notificacionesActivas, escudo (opcional)
 users/{uid}/zonas/{zonaId}           nivel
 users/{uid}/historial/{yyyy-MM-dd}   total, porZona
+ranking/{uid}                        nombreClub, totalGanado
 ```
 
-Recoger y mejorar son transacciones que también suman lo cobrado al historial del día con `FieldValue.increment`. Cada usuario solo puede leer y escribir lo suyo (`firestore.rules`).
+Recoger y mejorar son transacciones que también suman lo cobrado al historial del día y al ranking con `FieldValue.increment`. Cada usuario solo puede leer y escribir lo suyo; el ranking lo lee cualquiera con sesión (`firestore.rules`).
+
+**Las reglas se publican a mano** en la consola de Firebase. Si las publicadas no incluyen `ranking`, recoger y mejorar fallan, porque la transacción también escribe ahí.
 
 Más detalle en [`docs/arquitectura.md`](docs/arquitectura.md), [`docs/datos.md`](docs/datos.md) y [`docs/diseno.md`](docs/diseno.md). La hoja [`docs/equilibrado.xlsx`](docs/equilibrado.xlsx) simula la primera semana de juego con las mismas fórmulas.
 
@@ -101,8 +106,10 @@ Kotlin 2.4 (integrado en AGP 9) · Jetpack Compose con Material 3 · Navigation 
 
 ## Tests
 
-- **Unitarios (JVM):** `ReglasJuegoTest`, `RegistroDiaTest`, `ClubViewModelTest`, `AuthViewModelTest`, `EstadisticasViewModelTest`, `ConexionViewModelTest`, `ThemeTest` (contraste WCAG) y otros. Usan repositorios falsos y un reloj falso que avanza con el reloj virtual de las corrutinas.
-- **Instrumentados (emulador):** pantallas sin estado (Inicio, Club, Perfil, Login), navegación completa y recoger la caja con Hilt y repositorios falsos (`@TestInstallIn`), el aviso real de WorkManager y el modo avión real. Pasan en móvil y en tablet.
+- **Unitarios (JVM):** `ReglasJuegoTest`, `RegistroDiaTest`, `ClubViewModelTest`, `AuthViewModelTest`, `EstadisticasViewModelTest`, `RankingViewModelTest`, `ConexionViewModelTest`, `ThemeTest` (contraste WCAG) y otros. Usan repositorios falsos y un reloj falso que avanza con el reloj virtual de las corrutinas.
+- **Instrumentados (emulador):** pantallas sin estado (Inicio, Club, Perfil, Ranking, Login), el flujo de la cámara con respuestas simuladas, navegación completa y recoger la caja con Hilt y repositorios falsos (`@TestInstallIn`), el aviso real de WorkManager y el modo avión real. Pasan en móvil y en tablet.
+
+GitHub Actions ([`android.yml`](.github/workflows/android.yml)) compila y pasa los unitarios y el lint en cada PR y en cada push a `main`. Los instrumentados se ejecutan en local.
 
 ## Licencias
 

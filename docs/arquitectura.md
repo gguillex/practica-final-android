@@ -30,7 +30,7 @@ flowchart LR
 app/src/main/java/es/ucam/clubpadel/
 ├── ClubPadelApplication.kt  @HiltAndroidApp y canal de notificaciones
 ├── MainActivity.kt          @AndroidEntryPoint; solo monta ClubPadelApp()
-├── data/model/              Club, Zona, RegistroDia y ReglasJuego
+├── data/model/              Club, Zona, RegistroDia, PuestoRanking y ReglasJuego
 ├── data/repository/         Repositorios, EsquemaFirestore (nombres de campos) y Reloj
 ├── di/                      Módulos de Hilt
 ├── notifications/           Canal, CajaLlenaWorker y ProgramadorAvisos (WorkManager)
@@ -39,7 +39,7 @@ app/src/main/java/es/ucam/clubpadel/
     ├── navigation/          Rutas, NavHost, destinos de la barra y AnchoVentana
     ├── auth/                Login y Registro
     ├── club/                Inicio, Club y Detalle; escena/ y efectos/
-    ├── estadisticas/  perfil/
+    ├── estadisticas/  ranking/  perfil/
     ├── components/          Composables compartidos
     └── theme/               Material 3: colores y tipografía
 ```
@@ -51,6 +51,7 @@ app/src/main/java/es/ucam/clubpadel/
 | `AuthViewModel` | Login, Registro y Perfil (email y cerrar sesión) | `MutableStateFlow` que cambian sus propias funciones |
 | `ClubViewModel` | Inicio, Club, Detalle y Perfil | `combine` de los datos de Firestore, un tic por segundo (la caja sube sola) y las operaciones en marcha |
 | `EstadisticasViewModel` | Estadísticas | Historial de los últimos 7 días |
+| `RankingViewModel` | Ranking | Los 20 primeros clubes, en tiempo real |
 | `ConexionViewModel` | `ClubPadelApp` (aviso sin conexión) | Si hay red |
 
 `ClubViewModel` se **comparte**: `viewModelDelGrafoJuego()` lo pide a la entrada de `GrafoJuego` en la pila de navegación, no a cada pantalla. Hay una sola instancia, el club se escucha una sola vez y todo se destruye al cerrar sesión. El resto se piden con `hiltViewModel()` normal.
@@ -62,7 +63,7 @@ Los estados que salen de un `Flow` usan `stateIn(WhileSubscribed(5_000))`: con l
 | Interfaz | Implementación | Para qué |
 | --- | --- | --- |
 | `AuthRepository` | `FirebaseAuthRepository` | Registro, sesión y cierre de sesión |
-| `ClubRepository` | `FirestoreClubRepository` | Club, zonas, historial, recoger, mejorar y escudo |
+| `ClubRepository` | `FirestoreClubRepository` | Club, zonas, historial, recoger, mejorar, escudo y ranking |
 | `ConexionRepository` | `AndroidConexionRepository` | Si hay red |
 | `Reloj` | `RelojDelSistema` | La hora actual |
 | `ProgramadorAvisos` | `WorkManagerProgramadorAvisos` | Programar y cancelar el aviso de caja llena |

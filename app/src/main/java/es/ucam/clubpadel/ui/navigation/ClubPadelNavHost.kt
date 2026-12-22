@@ -16,12 +16,13 @@ import es.ucam.clubpadel.ui.club.DetalleRoute
 import es.ucam.clubpadel.ui.club.InicioRoute
 import es.ucam.clubpadel.ui.estadisticas.EstadisticasRoute
 import es.ucam.clubpadel.ui.perfil.PerfilRoute
+import es.ucam.clubpadel.ui.ranking.RankingRoute
 
 /**
- * Grafo de navegación de la app: 7 destinos en dos grafos anidados.
+ * Grafo de navegación de la app: 8 destinos en dos grafos anidados.
  *
  * - `GrafoAuth`: Login y Registro.
- * - `GrafoJuego`: Inicio, Club, Detalle, Estadísticas y Perfil.
+ * - `GrafoJuego`: Inicio, Club, Detalle, Estadísticas, Ranking y Perfil.
  *
  * Las pantallas no reciben el `NavController`: solo lambdas como `onZonaClick`. Así cada
  * pantalla se puede previsualizar y probar sin navegación, y toda la lógica de la pila
@@ -91,7 +92,10 @@ private fun NavGraphBuilder.grafoJuego(navController: NavHostController, listaYD
             )
         }
         composable<Rutas.Estadisticas> {
-            EstadisticasRoute()
+            EstadisticasRoute(onVerRanking = { navController.navigate(Rutas.Ranking) })
+        }
+        composable<Rutas.Ranking> {
+            RankingRoute(onVolver = { navController.popBackStack() })
         }
         composable<Rutas.Perfil> { entrada ->
             PerfilRoute(
